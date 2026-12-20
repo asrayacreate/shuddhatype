@@ -1,0 +1,80 @@
+package com.shuddhatype.data.storage
+
+import com.google.common.truth.Truth.assertThat
+import com.shuddhatype.core.common.KeyboardSettings
+import com.shuddhatype.core.common.ThemeMode
+import com.shuddhatype.core.suggest.LearningEvent.BigramUsed
+import com.shuddhatype.core.suggest.LearningEvent.WordUsed
+import com.shuddhatype.core.suggest.PersonalSnapshot
+import com.shuddhatype.core.suggest.Shortcut
+import com.shuddhatype.data.storage.ShuddhaStorage.Companion.PERSONAL_MODEL_FILE
+import com.shuddhatype.data.storage.ShuddhaStorage.Companion.SETTINGS_FILE
+import com.shuddhatype.data.storage.ShuddhaStorage.Companion.SHORTCUTS_FILE
+import kotlinx.coroutines.flow.first
+import org.junit.Test
+
+class ShuddhaStorageTest : StorageTestBase() {
+
+    private suspend fun fill(storage: ShuddhaStorage) {
+        storage.settings.update {
+            it.copy(onboardingDone = true, incognito = true, appearance = it.appearance.copy(themeMode = ThemeMode.DARK))
+        }
+        storage.personalModel.apply(listOf(WordUsed("सिकेकोशब्द", 900), BigramUsed("मेरो", "सिकेकोशब्द", 900)))
+        storage.shortcuts.upsert(Shortcut(trigger = "addr", expansion = "मेरोठेगाना, काठमाडौं"))
+    }
+
+    @Test
+    fun `erasing learned data keeps settings and shortcuts`() = storageTest {
+        val storage = open()
+        fill(storage)
+
+        storage.clearLearnedData()
+
+        assertThat(storage.personalModel.load()).isEqualTo(PersonalSnapshot())
+        assertThat(raw(PERSONAL_MODEL_FILE)).doesNotContain("सिकेकोशब्द")
+        assertThat(storage.shortcuts.shortcuts.first()).hasSize(1)
+        assertThat(storage.settings.settings.first().appearance.themeMode).isEqualTo(ThemeMode.DARK)
+    }
+
+    @Test
+    fun `one reset erases learned data and shortcuts and restores the default settings`() = storageTest {
+        val storage = open()
+        fill(storage)
+
+        val result = storage.resetEverything()
+
+        assertThat(result).isEqualTo(ResetResult(learnedDataCleared = true, shortcutsCleared = true, settingsReset = true))
+        assertThat(result.complete).isTrue()
+        assertThat(storage.personalModel.load()).isEqualTo(PersonalSnapshot())
+        assertThat(storage.shortcuts.shortcuts.first()).isEmpty()
+        assertThat(storage.settings.settings.first()).isEqualTo(KeyboardSettings(onboardingDone = true))
+        for (name in listOf(SETTINGS_FILE, PERSONAL_MODEL_FILE, SHORTCUTS_FILE)) {
+            assertThat(raw(name)).doesNotContain("सिकेकोशब्द")
+            assertThat(raw(name)).doesNotContain("मेरोठेगाना")
+        }
+    }
+
+    @Test
+    fun `nothing comes back after a reset and a restart`() = storageTest {
+        fill(open())
+        open().resetEverything(keepOnboarding = false)
+
+        val storage = open()
+        assertThat(storage.personalModel.load()).isEqualTo(PersonalSnapshot())
+        assertThat(storage.shortcuts.shortcuts.first()).isEmpty()
+        assertThat(storage.settings.settings.first()).isEqualTo(KeyboardSettings())
+    }
+
+    @Test
+    fun `only the three storage files are created, inside the storage folder`() = storageTest {
+        assertThat(dir.exists()).isFalse()
+        val storage = open()
+        fill(storage)
+        storage.resetEverything()
+        fill(storage)
+        close()
+
+        assertThat(dir.list()!!.toList()).containsExactly(SETTINGS_FILE, PERSONAL_MODEL_FILE, SHORTCUTS_FILE)
+        assertThat(temp.root.list()!!.toList()).containsExactly(dir.name)
+    }
+}

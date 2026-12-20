@@ -1,6 +1,6 @@
 package com.shuddhatype.core.translation
 
-/** Durable cache of past translations (Room on Android). Calls run off the main thread. */
+/** Durable cache of past translations. Calls run off the main thread. */
 interface TranslationDiskCache {
     suspend fun get(key: String): String?
     suspend fun put(key: String, value: String)

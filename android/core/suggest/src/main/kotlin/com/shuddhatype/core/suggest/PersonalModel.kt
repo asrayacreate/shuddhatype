@@ -28,7 +28,7 @@ sealed interface LearningEvent {
     data class RomanChosen(val phoneticKey: String, val word: String, override val atMillis: Long) : LearningEvent
 }
 
-/** Durable storage of the personal model (Room on Android). All methods run off the main thread. */
+/** Durable storage of the personal model (data:storage on Android). All methods run off the main thread. */
 interface PersonalModelStore {
     suspend fun load(): PersonalSnapshot
     suspend fun apply(events: List<LearningEvent>)

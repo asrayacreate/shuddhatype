@@ -11,7 +11,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Applies learning to the in-memory model at once (so the next suggestion already reflects it)
- * and writes it to disk in batches on [ioDispatcher], so a keystroke never waits for SQLite.
+ * and writes it to disk in batches on [ioDispatcher], so a keystroke never waits for the disk.
  * Pending events are flushed when [scope] is cancelled.
  */
 class LearningRecorder(

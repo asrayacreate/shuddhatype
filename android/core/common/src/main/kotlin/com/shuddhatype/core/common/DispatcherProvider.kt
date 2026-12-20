@@ -10,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
  * - [main]: InputConnection calls and View updates. Never block it; a key press must reach the
  *   editor in well under one frame.
  * - [default]: CPU work such as suggestion ranking, glide decoding and transliteration of long text.
- * - [io]: Room, DataStore, asset loading and network.
+ * - [io]: storage files, asset loading and network.
  */
 interface DispatcherProvider {
     val main: CoroutineDispatcher

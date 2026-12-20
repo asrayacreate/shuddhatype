@@ -1,0 +1,134 @@
+package com.shuddhatype.data.storage
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.DataStoreFactory
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import com.shuddhatype.core.common.DefaultDispatcherProvider
+import com.shuddhatype.core.common.DispatcherProvider
+import com.shuddhatype.core.common.SafeLog
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.serialization.KSerializer
+import java.io.File
+import java.io.IOException
+
+/** What [ShuddhaStorage.resetEverything] managed to erase. */
+data class ResetResult(
+    val learnedDataCleared: Boolean,
+    val shortcutsCleared: Boolean,
+    val settingsReset: Boolean,
+) {
+    val complete: Boolean get() = learnedDataCleared && shortcutsCleared && settingsReset
+}
+
+/**
+ * Everything the keyboard keeps on the phone: settings, the personal learned-word model and the
+ * user's shortcuts. Three small JSON files in the app's private no-backup folder.
+ *
+ * Privacy by construction:
+ * - local only: this module has no network code and asks for no permission;
+ * - no cloud backup or device transfer: the files live in `noBackupFilesDir`, and the manifest
+ *   of this module switches backup off as well;
+ * - nothing sensitive is written: see [PersistencePolicy];
+ * - one tap erases it: [clearLearnedData] and [resetEverything].
+ *
+ * Use [get] in the app: there must be only one instance per process.
+ */
+class ShuddhaStorage private constructor(
+    val settings: FileSettingsRepository,
+    val personalModel: FilePersonalModelStore,
+    val shortcuts: FileShortcutRepository,
+) {
+
+    /**
+     * Erases every learned word, word pair and Roman choice. Settings and shortcuts stay.
+     * Learning steps that were still waiting to be written are dropped, not written afterwards.
+     */
+    suspend fun clearLearnedData() = personalModel.clearAll()
+
+    /**
+     * One tap, everything gone: learned data and shortcuts are erased and settings return to
+     * their defaults. Every part is attempted even when another one fails.
+     */
+    suspend fun resetEverything(keepOnboarding: Boolean = true): ResetResult = ResetResult(
+        learnedDataCleared = attempt("learned data") { personalModel.clearAll() },
+        shortcutsCleared = attempt("shortcuts") { shortcuts.clearAll() },
+        settingsReset = attempt("settings") { settings.resetToDefaults(keepOnboarding) },
+    )
+
+    private suspend fun attempt(what: String, block: suspend () -> Unit): Boolean = try {
+        block()
+        true
+    } catch (e: IOException) {
+        SafeLog.w(TAG, e) { "Erasing $what failed" }
+        false
+    }
+
+    companion object {
+        private const val TAG = "ShuddhaStorage"
+        private const val DIRECTORY = "shuddhatype"
+        internal const val SETTINGS_FILE = "settings.json"
+        internal const val PERSONAL_MODEL_FILE = "personal_model.json"
+        internal const val SHORTCUTS_FILE = "shortcuts.json"
+
+        @Volatile
+        private var instance: ShuddhaStorage? = null
+
+        /** The one storage of this process. Cheap to call; files are opened on first use. */
+        fun get(context: Context, dispatchers: DispatcherProvider = DefaultDispatcherProvider): ShuddhaStorage =
+            instance ?: synchronized(this) {
+                instance ?: create(
+                    directory = File(context.applicationContext.noBackupFilesDir, DIRECTORY),
+                    scope = CoroutineScope(SupervisorJob() + dispatchers.io),
+                ).also { instance = it }
+            }
+
+        /**
+         * Opens the storage in [directory]. File reads and writes run in [scope], which must use
+         * an I/O dispatcher; cancelling it closes the files. Only one storage may be open per
+         * directory at a time.
+         */
+        fun create(
+            directory: File,
+            scope: CoroutineScope,
+            clock: () -> Long = System::currentTimeMillis,
+            limits: PersonalModelLimits = PersonalModelLimits(),
+        ): ShuddhaStorage {
+            val storage = ShuddhaStorage(
+                settings = FileSettingsRepository(
+                    open(File(directory, SETTINGS_FILE), SettingsFile.serializer(), SettingsFile(), scope),
+                ),
+                personalModel = FilePersonalModelStore(
+                    open(File(directory, PERSONAL_MODEL_FILE), PersonalModelFile.serializer(), PersonalModelFile(), scope),
+                    clock,
+                    limits,
+                ),
+                shortcuts = FileShortcutRepository(
+                    open(File(directory, SHORTCUTS_FILE), ShortcutsFile.serializer(), ShortcutsFile(), scope),
+                ),
+            )
+            // The personal model is cleaned by load(); the shortcut file is cleaned here.
+            scope.launch {
+                try {
+                    storage.shortcuts.scrub()
+                } catch (e: IOException) {
+                    SafeLog.w(TAG, e) { "Cleaning the shortcut file failed" }
+                }
+            }
+            return storage
+        }
+
+        private fun <T> open(file: File, serializer: KSerializer<T>, default: T, scope: CoroutineScope): DataStore<T> =
+            DataStoreFactory.create(
+                serializer = JsonFileSerializer(serializer, default),
+                corruptionHandler = ReplaceFileCorruptionHandler {
+                    SafeLog.w(TAG) { "${file.name} was unreadable and has been reset" }
+                    default
+                },
+                scope = scope,
+                produceFile = { file },
+            )
+    }
+}
