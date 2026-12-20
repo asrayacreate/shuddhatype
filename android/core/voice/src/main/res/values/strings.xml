@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_permission_denied">Voice typing needs the microphone permission.</string>
+</resources>
