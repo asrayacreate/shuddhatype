@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No permissions: the settings screen only reads and writes the app's own local files. -->
+    <application>
+        <!--
+            Not exported: only this app (the launcher screen and the keyboard's own tools row)
+            can open it. The intent filters let the keyboard name the page it wants.
+        -->
+        <activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_title"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="com.shuddhatype.action.SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.shuddhatype.action.SHORTCUTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

@@ -1,6 +1,8 @@
 [versions]
 # Android SDK levels (Play Store: new apps/updates must target API 36+ since 31 Aug 2026)
 compileSdk = "37"
+# Minor platform release for the modules that use Jetpack Compose, which needs 37.1 or later.
+compileSdkMinor = "1"
 targetSdk = "36"
 minSdk = "26"
 

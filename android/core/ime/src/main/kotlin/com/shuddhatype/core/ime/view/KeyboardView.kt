@@ -65,6 +65,9 @@ class KeyboardView(context: Context) : View(context) {
     var showHints = true
     var previewEnabled = true
 
+    /** False for a keyboard that is only shown as a picture (the preview in settings). */
+    var interactive = true
+
     private var layout: KeyboardLayout? = null
     private var frames: KeyFrames? = null
     private var theme: KeyboardTheme? = null
@@ -238,6 +241,7 @@ class KeyboardView(context: Context) : View(context) {
 
     @Suppress("ClickableViewAccessibility") // TalkBack users are served by KeyAccess below.
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!interactive) return false
         val f = frames() ?: return false
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> down(f, event, event.actionIndex)

@@ -1,0 +1,85 @@
+package com.shuddhatype.feature.settings
+
+import com.shuddhatype.core.common.AppearanceSettings
+import com.shuddhatype.core.common.InputLanguage
+import com.shuddhatype.core.common.KeyboardSettings
+import com.shuddhatype.core.suggest.Shortcut
+import com.shuddhatype.core.suggest.ShortcutError
+import com.shuddhatype.data.storage.SaveShortcutResult
+import com.shuddhatype.data.storage.ShortcutRejection
+import kotlin.math.roundToInt
+
+/** Why a shortcut cannot be saved, in terms the screen can explain. */
+enum class ShortcutFormError {
+    EMPTY_TRIGGER,
+    TRIGGER_HAS_SPACE,
+    TRIGGER_TOO_LONG,
+    EMPTY_EXPANSION,
+    EXPANSION_TOO_LONG,
+
+    /** Named after a password, OTP or PIN, or holds one. */
+    SECRET,
+
+    /** The maximum number of shortcuts is already saved. */
+    LIMIT,
+
+    /** The phone could not write the file (for example, storage is full). */
+    STORAGE,
+}
+
+/** The decisions behind the settings screen, kept free of UI so they are unit-tested. */
+object SettingsRules {
+
+    /**
+     * Switches a typing language on or off. At least one language always stays on, and the
+     * language the keyboard opens in is moved along if it was the one switched off.
+     */
+    fun setLanguageEnabled(settings: KeyboardSettings, language: InputLanguage, enabled: Boolean): KeyboardSettings {
+        val wanted = if (enabled) settings.enabledLanguages + language else settings.enabledLanguages - language
+        if (wanted.isEmpty()) return settings
+        val changed = settings.copy(enabledLanguages = wanted)
+        return if (changed.lastLanguage in wanted) changed else changed.copy(lastLanguage = changed.languageCycle.first())
+    }
+
+    /** True when [language] is the only one left, so its switch must not turn off. */
+    fun isLastLanguage(settings: KeyboardSettings, language: InputLanguage): Boolean =
+        settings.enabledLanguages.size == 1 && language in settings.enabledLanguages
+
+    fun withHeightScale(appearance: AppearanceSettings, scale: Float): AppearanceSettings = appearance.copy(
+        heightScale = snap(scale).coerceIn(AppearanceSettings.MIN_HEIGHT_SCALE, AppearanceSettings.MAX_HEIGHT_SCALE),
+    )
+
+    fun withLabelScale(appearance: AppearanceSettings, scale: Float): AppearanceSettings = appearance.copy(
+        labelScale = snap(scale).coerceIn(AppearanceSettings.MIN_LABEL_SCALE, AppearanceSettings.MAX_LABEL_SCALE),
+    )
+
+    /** Key-sound volume, 0..1 in steps of five percent. */
+    fun snapVolume(volume: Float): Float = snap(volume).coerceIn(0f, 1f)
+
+    /** "100%" style label for a size slider. */
+    fun percent(scale: Float): Int = (scale * 100).roundToInt()
+
+    /** Sliders move in steps of five percent, so the same position always stores the same value. */
+    private fun snap(scale: Float): Float = (scale * 20).roundToInt() / 20f
+
+    /** Problems the form can show while the user is still typing. */
+    fun checkShortcut(trigger: String, expansion: String): ShortcutFormError? = Shortcut.validate(trigger, expansion)?.toFormError()
+
+    /** What storage said about a save; null when it was saved. */
+    fun errorOf(result: SaveShortcutResult): ShortcutFormError? = when (result) {
+        is SaveShortcutResult.Saved -> null
+        is SaveShortcutResult.Rejected -> when (val reason = result.reason) {
+            is ShortcutRejection.Invalid -> reason.error.toFormError()
+            ShortcutRejection.SensitiveContent -> ShortcutFormError.SECRET
+            ShortcutRejection.LimitReached -> ShortcutFormError.LIMIT
+        }
+    }
+
+    private fun ShortcutError.toFormError(): ShortcutFormError = when (this) {
+        ShortcutError.EMPTY_TRIGGER -> ShortcutFormError.EMPTY_TRIGGER
+        ShortcutError.TRIGGER_HAS_SPACE -> ShortcutFormError.TRIGGER_HAS_SPACE
+        ShortcutError.TRIGGER_TOO_LONG -> ShortcutFormError.TRIGGER_TOO_LONG
+        ShortcutError.EMPTY_EXPANSION -> ShortcutFormError.EMPTY_EXPANSION
+        ShortcutError.EXPANSION_TOO_LONG -> ShortcutFormError.EXPANSION_TOO_LONG
+    }
+}

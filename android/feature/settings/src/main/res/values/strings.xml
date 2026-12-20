@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">ShuddhaType settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_cancel">Cancel</string>
+    <string name="settings_percent">%1$d%%</string>
+    <string name="settings_storage_failed">Could not save. The phone storage may be full.</string>
+
+    <!-- First page -->
+    <string name="settings_home_languages">Languages</string>
+    <string name="settings_home_typing">Typing</string>
+    <string name="settings_home_typing_summary">Suggestions, correction, glide typing</string>
+    <string name="settings_home_appearance">Look and size</string>
+    <string name="settings_home_feedback">Vibration and sound</string>
+    <string name="settings_home_feedback_summary">What you feel and hear on each key</string>
+    <string name="settings_home_voice">Voice typing</string>
+    <string name="settings_home_voice_summary">Speak in Nepali or English</string>
+    <string name="settings_home_shortcuts">Shortcuts</string>
+    <string name="settings_home_privacy">Privacy and learned words</string>
+    <string name="settings_home_offline">ShuddhaType has no internet permission. Learned words, shortcuts and settings are kept only on this phone.</string>
+
+    <!-- Languages -->
+    <string name="settings_lang_section_keyboards">Keyboards</string>
+    <string name="settings_lang_roman">Nepali (Roman)</string>
+    <string name="settings_lang_roman_summary">Type “namaste” and get नमस्ते</string>
+    <string name="settings_lang_devanagari">Nepali (Devanagari keys)</string>
+    <string name="settings_lang_devanagari_summary">The keys themselves are क ख ग</string>
+    <string name="settings_lang_english">English</string>
+    <string name="settings_lang_english_summary">Plain English keyboard</string>
+    <string name="settings_lang_note">At least one keyboard stays on. To change language while typing, tap the language key to the left of the space bar.</string>
+    <string name="settings_lang_section_nepali">Nepali writing</string>
+    <string name="settings_lang_digits">Nepali digits (०-९)</string>
+    <string name="settings_lang_digits_summary">In Nepali, number keys type ०१२३</string>
+    <string name="settings_lang_purna">Purna biram (।)</string>
+    <string name="settings_lang_purna_summary">In Nepali, the full-stop key types ।</string>
+
+    <!-- Typing -->
+    <string name="settings_typing_section_words">Words</string>
+    <string name="settings_typing_suggestions">Word suggestions</string>
+    <string name="settings_typing_suggestions_summary">Shows words above the keys while you type</string>
+    <string name="settings_typing_autocorrect">Auto-correct</string>
+    <string name="settings_typing_autocorrect_summary">Space puts in the correct spelling</string>
+    <string name="settings_typing_next_word">Suggest the next word</string>
+    <string name="settings_typing_learning">Learn my words</string>
+    <string name="settings_typing_learning_summary">Remembers words you use often, on this phone only. Never in password fields.</string>
+    <string name="settings_typing_shortcuts">Expand shortcuts while typing</string>
+    <string name="settings_typing_section_gestures">Finger movements</string>
+    <string name="settings_typing_glide">Glide typing</string>
+    <string name="settings_typing_glide_summary">Slide your finger across the letters to write a word</string>
+    <string name="settings_typing_trail">Show the line under your finger</string>
+    <string name="settings_typing_cursor">Slide on the space bar to move the cursor</string>
+    <string name="settings_typing_section_punctuation">Sentences</string>
+    <string name="settings_typing_double_space">Two spaces end the sentence</string>
+    <string name="settings_typing_capitalize">Capital letter at the start of English sentences</string>
+
+    <!-- Look -->
+    <string name="settings_look_preview">Preview</string>
+    <string name="settings_look_theme">Colours</string>
+    <string name="settings_look_theme_system">Same as the phone</string>
+    <string name="settings_look_theme_light">Light</string>
+    <string name="settings_look_theme_dark">Dark</string>
+    <string name="settings_look_contrast">High contrast</string>
+    <string name="settings_look_contrast_summary">Stronger colours that are easier to read</string>
+    <string name="settings_look_section_size">Size</string>
+    <string name="settings_look_height">Key height</string>
+    <string name="settings_look_label">Letter size</string>
+    <string name="settings_look_section_keys">Keys</string>
+    <string name="settings_look_number_row">Number row on top</string>
+    <string name="settings_look_borders">Key borders</string>
+    <string name="settings_look_hints">Devanagari hints on keys</string>
+    <string name="settings_look_hints_summary">A small क ख ग on the letters in Roman Nepali</string>
+
+    <!-- Vibration and sound -->
+    <string name="settings_feedback_haptic">Vibration on key press</string>
+    <string name="settings_haptic_off">Off</string>
+    <string name="settings_haptic_system">Phone default</string>
+    <string name="settings_haptic_light">Light</string>
+    <string name="settings_haptic_medium">Medium</string>
+    <string name="settings_haptic_strong">Strong</string>
+    <string name="settings_feedback_section_sound">Sound</string>
+    <string name="settings_feedback_sound">Sound on key press</string>
+    <string name="settings_feedback_volume">Volume</string>
+    <string name="settings_feedback_section_popup">Pressed key</string>
+    <string name="settings_feedback_popup">Show the pressed letter larger</string>
+    <string name="settings_feedback_popup_summary">Never shown in password fields</string>
+
+    <!-- Voice -->
+    <string name="settings_voice_offline">Prefer offline recognition</string>
+    <string name="settings_voice_offline_summary">Uses the speech pack on the phone when one is installed</string>
+    <string name="settings_voice_section_about">Good to know</string>
+    <string name="settings_voice_note_service">Your speech is turned into text by the speech service of your phone, not by ShuddhaType. That service may use the internet. ShuddhaType never records or keeps audio.</string>
+    <string name="settings_voice_note_permission">The microphone permission is asked the first time you tap the mic on the keyboard.</string>
+    <string name="settings_voice_note_private">The mic is switched off in password, OTP and PIN fields.</string>
+
+    <!-- Shortcuts -->
+    <string name="settings_shortcuts_intro">Save text you write often, such as your address, phone number or a greeting. Type the short name and press space, or pick it from the tools row of the keyboard.</string>
+    <string name="settings_shortcuts_add">Add a shortcut</string>
+    <string name="settings_shortcuts_empty">No shortcuts yet.</string>
+    <string name="settings_shortcuts_examples">Examples: “addr” for your address, “ph” for your phone number, “gm” for शुभ प्रभात.</string>
+    <string name="settings_shortcuts_count">%1$d saved</string>
+    <string name="settings_shortcut_new">New shortcut</string>
+    <string name="settings_shortcut_edit">Change shortcut</string>
+    <string name="settings_shortcut_trigger">Short name</string>
+    <string name="settings_shortcut_trigger_hint">addr</string>
+    <string name="settings_shortcut_text">Full text</string>
+    <string name="settings_shortcut_text_hint">The text this name stands for</string>
+    <string name="settings_shortcut_save">Save</string>
+    <string name="settings_shortcut_delete">Delete</string>
+    <string name="settings_shortcut_saved">Shortcut saved</string>
+    <string name="settings_shortcut_deleted">Shortcut deleted</string>
+    <string name="settings_shortcut_secret_note">Do not keep passwords, OTPs or PINs here. Names such as pw, otp, pin or password are not accepted.</string>
+    <string name="settings_shortcut_error_empty_trigger">Write a short name.</string>
+    <string name="settings_shortcut_error_space">The short name cannot have a space in it.</string>
+    <string name="settings_shortcut_error_long_trigger">The short name is too long. Use %1$d letters or fewer.</string>
+    <string name="settings_shortcut_error_empty_text">Write the full text.</string>
+    <string name="settings_shortcut_error_long_text">The text is too long. Use %1$d letters or fewer.</string>
+    <string name="settings_shortcut_error_secret">This looks like a password, OTP or PIN, so it was not saved.</string>
+    <string name="settings_shortcut_error_limit">You already have the most shortcuts allowed. Delete one first.</string>
+
+    <!-- Privacy -->
+    <string name="settings_privacy_incognito">Private mode</string>
+    <string name="settings_privacy_incognito_summary">While this is on, nothing you type is learned</string>
+    <string name="settings_privacy_incognito_on">Private mode is on</string>
+    <string name="settings_privacy_section_learned">Learned words</string>
+    <string name="settings_privacy_learned">Learned words: %1$d</string>
+    <string name="settings_privacy_learned_note">The keyboard remembers words you use so it can suggest them sooner. They are kept only on this phone.</string>
+    <string name="settings_privacy_clear">Clear learned data</string>
+    <string name="settings_privacy_cleared">Learned data cleared</string>
+    <string name="settings_privacy_section_reset">Start again</string>
+    <string name="settings_privacy_reset_note">Forgets learned words, deletes your shortcuts and puts every setting back to how it started.</string>
+    <string name="settings_privacy_reset">Reset everything</string>
+    <string name="settings_privacy_reset_title">Reset everything?</string>
+    <string name="settings_privacy_reset_message">All learned words and all your shortcuts will be deleted, and every setting goes back to how it started. This cannot be undone.</string>
+    <string name="settings_privacy_reset_confirm">Reset</string>
+    <string name="settings_privacy_reset_done">Everything was reset</string>
+    <string name="settings_privacy_section_promises">How your typing is protected</string>
+    <string name="settings_privacy_never">In password, OTP and PIN fields the keyboard does not suggest, learn or listen.</string>
+    <string name="settings_privacy_backup">Your learned words and shortcuts are not copied to cloud backups.</string>
+</resources>
