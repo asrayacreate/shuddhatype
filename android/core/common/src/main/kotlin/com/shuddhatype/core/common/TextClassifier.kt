@@ -29,6 +29,8 @@ object TextClassifier {
         if (EMAIL.containsMatchIn(s) || URL.containsMatchIn(s)) return true
         var digits = 0
         for (c in s) if (c.isDigit()) digits++
-        return digits >= 4 || (digits > 0 && digits * 2 >= s.length)
+        // OTPs, PINs, phone and card numbers have 4+ digits; short mixed codes ("ab12", "x9k2")
+        // are mostly digits. Plain small numbers ("5", "25") in a sentence are not sensitive.
+        return digits >= 4 || (s.length >= 4 && digits >= 2 && digits * 2 >= s.length)
     }
 }

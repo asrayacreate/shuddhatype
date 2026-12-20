@@ -18,6 +18,8 @@ class TextClassifierTest {
         assertThat(TextClassifier.looksSensitive("namaste")).isFalse()
         assertThat(TextClassifier.looksSensitive("नमस्ते")).isFalse()
         assertThat(TextClassifier.looksSensitive("2nd")).isFalse()
+        assertThat(TextClassifier.looksSensitive("5")).isFalse()
+        assertThat(TextClassifier.looksSensitive("25")).isFalse()
     }
 
     @Test

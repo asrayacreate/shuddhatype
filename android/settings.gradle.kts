@@ -29,7 +29,7 @@ include(":core:common")
 include(":core:transliteration")
 include(":core:suggest")
 include(":core:gesture")
+include(":core:translation")
 
 // Planned modules, added as their code lands:
-//   JVM:     :core:translation
 //   Android: :app, :core:theme, :core:voice, :core:ime, :data:storage, :feature:settings
