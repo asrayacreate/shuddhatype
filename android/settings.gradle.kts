@@ -1,0 +1,33 @@
+// Maven Central is read through Google's GCS mirror of Maven Central (same artifacts as
+// mavenCentral()); the Maven Central CDN rate-limits some build networks with HTTP 429.
+pluginManagement {
+    repositories {
+        google {
+            content {
+                includeGroupByRegex("com\\.android.*")
+                includeGroupByRegex("com\\.google.*")
+                includeGroupByRegex("androidx.*")
+            }
+        }
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentralGcsMirror" }
+        gradlePluginPortal()
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        maven("https://maven-central.storage-download.googleapis.com/maven2/") { name = "MavenCentralGcsMirror" }
+    }
+}
+
+rootProject.name = "ShuddhaType"
+
+// Pure Kotlin/JVM engines: no Android dependency, unit-tested on the JVM.
+include(":core:common")
+include(":core:transliteration")
+
+// Planned modules, added as their code lands:
+//   JVM:     :core:suggest, :core:gesture, :core:translation
+//   Android: :app, :core:theme, :core:voice, :core:ime, :data:storage, :feature:settings

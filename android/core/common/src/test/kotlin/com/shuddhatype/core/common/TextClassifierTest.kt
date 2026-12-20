@@ -1,0 +1,28 @@
+package com.shuddhatype.core.common
+
+import com.google.common.truth.Truth.assertThat
+import org.junit.Test
+
+class TextClassifierTest {
+    @Test
+    fun detectsSensitiveTokens() {
+        assertThat(TextClassifier.looksSensitive("ram@example.com")).isTrue()
+        assertThat(TextClassifier.looksSensitive("https://bank.example")).isTrue()
+        assertThat(TextClassifier.looksSensitive("483920")).isTrue()
+        assertThat(TextClassifier.looksSensitive("98410xxxxx")).isTrue()
+        assertThat(TextClassifier.looksSensitive("ab12")).isTrue()
+    }
+
+    @Test
+    fun ordinaryWordsAreNotSensitive() {
+        assertThat(TextClassifier.looksSensitive("namaste")).isFalse()
+        assertThat(TextClassifier.looksSensitive("नमस्ते")).isFalse()
+        assertThat(TextClassifier.looksSensitive("2nd")).isFalse()
+    }
+
+    @Test
+    fun scriptDetection() {
+        assertThat(TextClassifier.containsDevanagari("ke cha")).isFalse()
+        assertThat(TextClassifier.containsDevanagari("के छ")).isTrue()
+    }
+}
