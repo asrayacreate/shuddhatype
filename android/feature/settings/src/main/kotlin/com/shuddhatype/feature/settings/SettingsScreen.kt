@@ -37,7 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.shuddhatype.core.common.AppearanceSettings
@@ -71,11 +71,12 @@ fun SettingsApp(state: SettingsUiState?, actions: SettingsActions, startPage: Se
     var page by rememberSaveable(startPage) { mutableStateOf(startPage) }
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+    // Resources, not the context: these follow a language change while the screen is open.
+    val resources = LocalResources.current
     val notify: (Int) -> Unit = { message ->
         scope.launch {
             snackbars.currentSnackbarData?.dismiss()
-            snackbars.showSnackbar(context.getString(message))
+            snackbars.showSnackbar(resources.getString(message))
         }
     }
     val goBack: () -> Unit = { if (page == startPage) onClose() else page = startPage }

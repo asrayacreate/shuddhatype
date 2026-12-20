@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -74,7 +75,7 @@ private fun isAboutText(error: ShortcutFormError?): Boolean = when (error) {
 internal fun ShortcutsPage(shortcuts: List<Shortcut>, actions: SettingsActions, padding: PaddingValues, notify: (Int) -> Unit) {
     // The form survives rotation, so a long address is not lost when the phone is turned.
     var formOpen by rememberSaveable { mutableStateOf(false) }
-    var editId by rememberSaveable { mutableStateOf(NEW_SHORTCUT) }
+    var editId by rememberSaveable { mutableLongStateOf(NEW_SHORTCUT) }
     var trigger by rememberSaveable { mutableStateOf("") }
     var text by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf<ShortcutFormError?>(null) }
