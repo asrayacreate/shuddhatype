@@ -31,5 +31,8 @@ include(":core:suggest")
 include(":core:gesture")
 include(":core:translation")
 
+// Android library modules.
+include(":core:theme")
+
 // Planned modules, added as their code lands:
-//   Android: :app, :core:theme, :core:voice, :core:ime, :data:storage, :feature:settings
+//   Android: :core:voice, :data:storage, :core:ime, :feature:settings, :app
