@@ -28,7 +28,8 @@ rootProject.name = "ShuddhaType"
 include(":core:common")
 include(":core:transliteration")
 include(":core:suggest")
+include(":core:gesture")
 
 // Planned modules, added as their code lands:
-//   JVM:     :core:gesture, :core:translation
+//   JVM:     :core:translation
 //   Android: :app, :core:theme, :core:voice, :core:ime, :data:storage, :feature:settings
