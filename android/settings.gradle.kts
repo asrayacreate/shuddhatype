@@ -35,6 +35,7 @@ include(":core:translation")
 include(":core:theme")
 include(":core:voice")
 include(":data:storage")
+include(":core:ime")
 
 // Planned modules, added as their code lands:
-//   Android: :core:ime, :feature:settings, :app
+//   Android: :feature:settings, :app

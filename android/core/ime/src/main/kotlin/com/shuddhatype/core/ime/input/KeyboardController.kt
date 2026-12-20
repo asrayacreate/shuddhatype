@@ -1,0 +1,810 @@
+package com.shuddhatype.core.ime.input
+
+import com.shuddhatype.core.common.InputLanguage
+import com.shuddhatype.core.common.KeyboardSettings
+import com.shuddhatype.core.common.TextClassifier
+import com.shuddhatype.core.gesture.GlideCandidate
+import com.shuddhatype.core.ime.layout.KeyAction
+import com.shuddhatype.core.ime.layout.Layer
+import com.shuddhatype.core.ime.layout.LayoutRequest
+import com.shuddhatype.core.ime.layout.ShiftState
+import com.shuddhatype.core.ime.privacy.EnterAction
+import com.shuddhatype.core.ime.privacy.FieldKind
+import com.shuddhatype.core.ime.privacy.FieldPolicy
+import com.shuddhatype.core.suggest.Suggestion
+import com.shuddhatype.core.suggest.SuggestionEngine
+import com.shuddhatype.core.suggest.SuggestionKind
+import com.shuddhatype.core.suggest.SuggestionRequest
+import com.shuddhatype.core.suggest.SuggestionResult
+import com.shuddhatype.core.transliteration.Devanagari
+import com.shuddhatype.core.transliteration.PhoneticKey
+import com.shuddhatype.core.transliteration.Transliterator
+
+/** What the controller needs from the service. All calls happen on the main thread. */
+interface ControllerHost {
+    fun render(state: KeyboardViewState)
+
+    /**
+     * Work out suggestions away from the main thread and hand them to
+     * [KeyboardController.onSuggestions]. A newer request replaces an older one.
+     */
+    fun requestSuggestions(request: SuggestionRequest)
+
+    fun cancelSuggestions()
+
+    /** A word was typed that may be remembered. Only called where the field policy allows it. */
+    fun learn(word: String, previous: String?, phoneticKey: String?)
+
+    fun onShortcutUsed(id: Long)
+
+    /** The user changed language with the language key; remember it for next time. */
+    fun onLanguageChanged(language: InputLanguage)
+}
+
+/**
+ * The typing rules: what a key press does to the text field. Plain Kotlin with no Android
+ * classes, driven entirely through [EditorBridge] and [ControllerHost], so every rule here is
+ * unit-tested on the JVM. Main thread only.
+ *
+ * A word is "composing" while it is being typed. In Roman Nepali the field shows the Devanagari
+ * the space bar will commit, so what the user sees is what they get.
+ */
+class KeyboardController(
+    private val editor: EditorBridge,
+    private val host: ControllerHost,
+    private val engine: SuggestionEngine,
+    private val romanToDevanagari: Transliterator,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    private var settings = KeyboardSettings()
+    private var policy = DEFAULT_POLICY
+    private var enter = EnterAction.NEWLINE
+    private var language = InputLanguage.NEPALI_ROMAN
+    private var layer = Layer.LETTERS
+    private var shift = ShiftState.OFF
+    private var shiftByUser = false
+
+    /** Keys of the word being typed: Roman letters in Roman Nepali, the letters themselves otherwise. */
+    private val composing = StringBuilder()
+
+    /** What the field shows for [composing]. */
+    private var shown = ""
+
+    private var request: SuggestionRequest? = null
+    private var result = SuggestionResult.EMPTY
+    private var resultReady = false
+
+    private var stripSource = StripSource.NONE
+    private var stripItems: List<Suggestion> = emptyList()
+    private var stripHighlight: Int? = null
+
+    private var previousWord: String? = null
+    private var pendingLearn: PendingLearn? = null
+    private var lastCommit: LastCommit? = null
+
+    /** The word being typed sits inside an address, code or other joined-up token. */
+    private var wordTainted = false
+
+    /** This word was put back by backspace: commit it exactly as shown. */
+    private var keepAsTyped = false
+
+    /** The last space was added by the keyboard after a picked suggestion. */
+    private var autoSpace = false
+    private var lastSpaceMillis = 0L
+    private var periodOnNextSpace = false
+
+    private var voicePrefix: String? = null
+    private var voicePreview = false
+
+    private enum class StripSource { NONE, COMPOSING, NEXT_WORD, GLIDE }
+
+    private enum class CommitReason(val mayCorrect: Boolean) {
+        SPACE(true),
+        SEPARATOR(true),
+        ENTER(true),
+
+        /** Something else took over (language key, glide, voice): keep the word as shown. */
+        INTERRUPT(false),
+    }
+
+    private class PendingLearn(
+        val word: String,
+        val previous: String?,
+        val phoneticKey: String?,
+        /** Learn only if the next key is a space or the end of a sentence, not more of the same token. */
+        val needsBoundary: Boolean,
+    )
+
+    private class LastCommit(
+        val committed: String,
+        val tail: String,
+        /** The keys that were typed, to put the word back; null for a glided word. */
+        val typed: String?,
+        val glide: Boolean,
+    )
+
+    val state: KeyboardViewState get() = buildState()
+
+    // ---- Field life cycle ------------------------------------------------------------------
+
+    fun onStartInput(policy: FieldPolicy, enter: EnterAction, settings: KeyboardSettings) {
+        settle()
+        resetWord()
+        this.policy = policy
+        this.enter = enter
+        this.settings = settings
+        language = when {
+            policy.latinOnly || policy.startInEnglish -> InputLanguage.ENGLISH
+            settings.lastLanguage in settings.languageCycle -> settings.lastLanguage
+            else -> settings.languageCycle.first()
+        }
+        layer = Layer.LETTERS
+        shift = ShiftState.OFF
+        shiftByUser = false
+        previousWord = null
+        autoSpace = false
+        periodOnNextSpace = false
+        voicePrefix = null
+        voicePreview = false
+        clearStrip()
+        autoShift()
+        render()
+    }
+
+    fun onFinishInput() {
+        settle()
+        resetWord()
+        clearStrip()
+        previousWord = null
+        voicePrefix = null
+        voicePreview = false
+    }
+
+    /** Settings changed while the keyboard is open. The field's policy is passed in again. */
+    fun onSettingsChanged(settings: KeyboardSettings, policy: FieldPolicy) {
+        val wasLiteral = this.policy.literal
+        this.settings = settings
+        this.policy = policy
+        if (policy.literal && !wasLiteral) commitWord(CommitReason.INTERRUPT)
+        if (!policy.suggestions) clearStrip()
+        if (!policy.latinOnly && language !in languageCycle()) language = languageCycle().first()
+        render()
+    }
+
+    // ---- Keys ------------------------------------------------------------------------------
+
+    fun onKey(action: KeyAction) {
+        when (action) {
+            is KeyAction.Input -> editor.batch { onInput(action.text) }
+            KeyAction.Space -> editor.batch { onSpace() }
+            KeyAction.Backspace -> editor.batch { onBackspace() }
+            KeyAction.Enter -> editor.batch { onEnter() }
+            KeyAction.Shift -> onShift()
+            KeyAction.NextLanguage -> editor.batch { onNextLanguage() }
+            is KeyAction.ShowLayer -> {
+                layer = action.layer
+                if (layer != Layer.LETTERS && shift != ShiftState.LOCKED) shift = ShiftState.OFF
+            }
+        }
+        render()
+    }
+
+    private fun onInput(text: String) {
+        if (text.isEmpty()) return
+        if (policy.literal) {
+            editor.commitText(text)
+            consumeShift()
+            return
+        }
+        if (isWordInput(text)) onWordInput(text) else onSeparator(text)
+    }
+
+    private fun onWordInput(text: String) {
+        val afterGlide = lastCommit?.glide == true
+        // A glided word gets its own space below, so it stands as a whole word.
+        settle(joined = !afterGlide)
+        if (composing.isEmpty()) {
+            if (afterGlide) editor.commitText(" ")
+            wordTainted = tokenBeforeCursorIsJoined()
+            if (wordTainted) previousWord = null
+        }
+        composing.append(text)
+        autoSpace = false
+        periodOnNextSpace = false
+        showComposing()
+        requestSuggestions()
+        consumeShift()
+    }
+
+    private fun onSeparator(text: String) {
+        val closer = text.all { it in CLOSERS }
+        if (composing.isNotEmpty()) {
+            commitWord(CommitReason.SEPARATOR, separator = text)
+            editor.commitText(text)
+        } else {
+            settle(joined = !closer)
+            // "word " + "." becomes "word. " when the keyboard itself added that space.
+            if (autoSpace && closer && text.length == 1 && editor.textBeforeCursor(1) == " ") {
+                editor.deleteBeforeCursor(1)
+                editor.commitText("$text ")
+            } else {
+                editor.commitText(text)
+            }
+        }
+        autoSpace = false
+        periodOnNextSpace = false
+        previousWord = null
+        clearStrip()
+        if (language == InputLanguage.NEPALI_DEVANAGARI) consumeShift()
+        autoShift()
+    }
+
+    private fun onSpace() {
+        val now = clock()
+        if (policy.literal) {
+            editor.commitText(" ")
+            return
+        }
+        if (composing.isNotEmpty()) {
+            commitWord(CommitReason.SPACE, separator = " ")
+            editor.commitText(" ")
+            periodOnNextSpace = true
+        } else {
+            val afterWord = periodOnNextSpace || lastCommit?.glide == true
+            settle()
+            val quick = now - lastSpaceMillis <= DOUBLE_SPACE_MILLIS
+            if (periodOnNextSpace && quick && settings.typing.doubleSpacePeriod && endsWithWordAndSpace()) {
+                editor.deleteBeforeCursor(1)
+                editor.commitText("${sentenceEnd()} ")
+                previousWord = null
+                periodOnNextSpace = false
+            } else {
+                editor.commitText(" ")
+                periodOnNextSpace = afterWord && !periodOnNextSpace
+            }
+        }
+        lastSpaceMillis = now
+        autoSpace = false
+        showNextWords()
+        autoShift()
+    }
+
+    private fun onBackspace() {
+        if (policy.literal) {
+            editor.sendBackspace()
+            return
+        }
+        periodOnNextSpace = false
+        autoSpace = false
+        if (composing.isNotEmpty()) {
+            settle()
+            val cut = Character.charCount(composing.codePointBefore(composing.length))
+            composing.setLength(composing.length - cut)
+            if (composing.isEmpty()) {
+                editor.commitText("")
+                resetWord()
+                clearStrip()
+                autoShift()
+            } else {
+                showComposing()
+                requestSuggestions()
+            }
+            return
+        }
+        val last = lastCommit
+        if (last != null) {
+            lastCommit = null
+            pendingLearn = null
+            val expected = last.committed + last.tail
+            if (editor.textBeforeCursor(expected.length) == expected) {
+                editor.deleteBeforeCursor(expected.length)
+                clearStrip()
+                if (last.typed != null) {
+                    // Undo an auto-correction or a shortcut: put back what was typed, and keep it.
+                    composing.append(last.typed)
+                    keepAsTyped = true
+                    wordTainted = tokenBeforeCursorIsJoined()
+                    showComposing()
+                    requestSuggestions()
+                }
+                return
+            }
+        }
+        settle()
+        editor.sendBackspace()
+        clearStrip()
+        autoShift()
+    }
+
+    private fun onEnter() {
+        if (!policy.literal) {
+            commitWord(CommitReason.ENTER, separator = "\n")
+            settle()
+            previousWord = null
+            autoSpace = false
+            periodOnNextSpace = false
+            clearStrip()
+        }
+        editor.performEnter(enter)
+        autoShift()
+    }
+
+    private fun onShift() {
+        shift = when (shift) {
+            ShiftState.OFF -> ShiftState.ON
+            ShiftState.ON -> if (shiftByUser) ShiftState.LOCKED else ShiftState.OFF
+            ShiftState.LOCKED -> ShiftState.OFF
+        }
+        shiftByUser = shift != ShiftState.OFF
+    }
+
+    private fun onNextLanguage() {
+        if (policy.latinOnly) return
+        val cycle = languageCycle()
+        commitWord(CommitReason.INTERRUPT)
+        settle()
+        language = cycle[(cycle.indexOf(language) + 1).mod(cycle.size)]
+        layer = Layer.LETTERS
+        shift = ShiftState.OFF
+        shiftByUser = false
+        clearStrip()
+        host.onLanguageChanged(language)
+        autoShift()
+    }
+
+    /** Space bar swipe. The word in progress is finished first so the cursor can leave it. */
+    fun onCursorMove(steps: Int) {
+        if (steps == 0) return
+        commitWord(CommitReason.INTERRUPT)
+        settle()
+        clearStrip()
+        previousWord = null
+        editor.moveCursor(steps)
+        render()
+    }
+
+    // ---- Suggestions -----------------------------------------------------------------------
+
+    /** Result of a [ControllerHost.requestSuggestions]. Late answers for an older word are dropped. */
+    fun onSuggestions(request: SuggestionRequest, result: SuggestionResult) {
+        if (request != this.request || composing.isEmpty()) return
+        this.result = result
+        resultReady = true
+        applyResult()
+        render()
+    }
+
+    fun onSuggestionPicked(index: Int) {
+        val item = stripItems.getOrNull(index) ?: return
+        editor.batch {
+            when (stripSource) {
+                StripSource.COMPOSING -> pickForComposing(item)
+                StripSource.NEXT_WORD -> pickNextWord(item)
+                StripSource.GLIDE -> pickGlideAlternative(item)
+                StripSource.NONE -> Unit
+            }
+        }
+        render()
+    }
+
+    private fun pickForComposing(item: Suggestion) {
+        if (composing.isEmpty()) return
+        val typed = composing.toString()
+        settle()
+        val shortcut = item.kind == SuggestionKind.SHORTCUT
+        editor.commitText(if (shortcut) item.text else item.text + " ")
+        if (shortcut) {
+            item.shortcutId?.let(host::onShortcutUsed)
+            previousWord = null
+        } else {
+            learnNow(item.text, phoneticKeyFor(typed))
+            previousWord = item.text
+        }
+        resetWord()
+        autoSpace = !shortcut
+        periodOnNextSpace = !shortcut
+        lastSpaceMillis = clock()
+        if (shortcut) clearStrip() else showNextWords()
+        autoShift()
+    }
+
+    private fun pickNextWord(item: Suggestion) {
+        settle()
+        editor.commitText(item.text + " ")
+        learnNow(item.text, null)
+        previousWord = item.text
+        autoSpace = true
+        periodOnNextSpace = true
+        lastSpaceMillis = clock()
+        showNextWords()
+        autoShift()
+    }
+
+    private fun pickGlideAlternative(item: Suggestion) {
+        val last = lastCommit?.takeIf { it.glide } ?: return
+        if (editor.textBeforeCursor(last.committed.length) != last.committed) return
+        editor.deleteBeforeCursor(last.committed.length)
+        editor.commitText(item.text)
+        val before = pendingLearn
+        lastCommit = LastCommit(item.text, "", null, glide = true)
+        pendingLearn = before?.let { PendingLearn(item.text, it.previous, null, needsBoundary = true) }
+        previousWord = item.text
+        stripItems = stripItems.filter { it.text != item.text }
+        stripHighlight = null
+    }
+
+    // ---- Glide typing ----------------------------------------------------------------------
+
+    fun onGlide(candidates: List<GlideCandidate>) {
+        if (candidates.isEmpty() || !policy.glide || layer != Layer.LETTERS) return
+        editor.batch {
+            commitWord(CommitReason.INTERRUPT)
+            settle()
+            val capital = language == InputLanguage.ENGLISH && shift != ShiftState.OFF
+            fun cased(word: String) = if (capital) word.replaceFirstChar { it.uppercaseChar() } else word
+            val word = cased(candidates.first().output)
+            val before = editor.textBeforeCursor(1)
+            val gap = if (before.isNotEmpty() && !before[0].isWhitespace() && before[0] !in OPENERS) " " else ""
+            editor.commitText(gap + word)
+            lastCommit = LastCommit(word, "", null, glide = true)
+            if (policy.learning) pendingLearn = PendingLearn(word, previousWord, null, needsBoundary = true)
+            previousWord = word
+            stripSource = StripSource.GLIDE
+            stripItems = candidates.drop(1).take(STRIP_SIZE)
+                .map { Suggestion(cased(it.output), SuggestionKind.DICTIONARY, it.score) }
+            stripHighlight = null
+            autoSpace = false
+            periodOnNextSpace = false
+            consumeShift()
+        }
+        render()
+    }
+
+    // ---- Voice typing ----------------------------------------------------------------------
+
+    /** Call before the microphone opens. Returns false where the field does not allow dictation. */
+    fun onVoiceStarting(): Boolean {
+        if (!policy.voice) return false
+        editor.batch {
+            commitWord(CommitReason.INTERRUPT)
+            settle()
+        }
+        val before = editor.textBeforeCursor(1)
+        voicePrefix = if (before.isNotEmpty() && !before[0].isWhitespace()) " " else ""
+        clearStrip()
+        render()
+        return true
+    }
+
+    fun onVoicePartial(text: String) {
+        val prefix = voicePrefix ?: return
+        if (!policy.voice || text.isEmpty()) return
+        voicePreview = true
+        editor.setComposingText(prefix + text)
+    }
+
+    fun onVoiceFinal(text: String, learnableWords: List<String>) {
+        val prefix = voicePrefix ?: return
+        voicePrefix = null
+        if (!policy.voice) {
+            onVoiceCleared()
+            return
+        }
+        if (text.isEmpty()) {
+            onVoiceCleared()
+            return
+        }
+        editor.commitText(prefix + text)
+        voicePreview = false
+        var previous: String? = null
+        if (policy.learning) {
+            learnableWords.forEach { word ->
+                host.learn(word, previous, null)
+                previous = word
+            }
+        }
+        previousWord = learnableWords.lastOrNull()
+        render()
+    }
+
+    /** Dictation stopped with nothing to keep: remove the preview. */
+    fun onVoiceCleared() {
+        voicePrefix = null
+        if (voicePreview) {
+            editor.commitText("")
+            voicePreview = false
+        }
+    }
+
+    // ---- Cursor moved by the user or the app -----------------------------------------------
+
+    /**
+     * From InputMethodService.onUpdateSelection. When the cursor leaves the word being typed
+     * (a tap elsewhere, or the app changed the text), the word is left as it stands.
+     */
+    fun onSelectionChanged(selectionStart: Int, selectionEnd: Int, composingStart: Int, composingEnd: Int) {
+        if (composing.isEmpty() && !voicePreview) return
+        val hasSpan = composingStart >= 0 && composingEnd >= 0
+        if (hasSpan && selectionStart == composingEnd && selectionEnd == composingEnd) return
+        if (!hasSpan) {
+            // Usually late news about an edit the keyboard made itself. It is a real change only
+            // when the word is no longer in front of the cursor (the app cleared the field).
+            if (voicePreview || editor.textBeforeCursor(shown.length) == shown) return
+        }
+        editor.finishComposing()
+        voicePreview = false
+        voicePrefix = null
+        settle()
+        resetWord()
+        clearStrip()
+        previousWord = null
+        autoShift()
+        render()
+    }
+
+    // ---- Word commit -----------------------------------------------------------------------
+
+    private fun commitWord(reason: CommitReason, separator: String = "") {
+        if (composing.isEmpty()) return
+        val typed = composing.toString()
+        var output = shown
+        var shortcutId: Long? = null
+        if (reason.mayCorrect && policy.suggestions && !keepAsTyped) {
+            val current = resultFor(typed)
+            val shortcut = if (policy.shortcuts) current.items.firstOrNull { it.kind == SuggestionKind.SHORTCUT } else null
+            if (shortcut != null) {
+                output = shortcut.text
+                shortcutId = shortcut.shortcutId
+            } else {
+                current.default?.let { output = it.text }
+            }
+        }
+        editor.commitText(output)
+        shortcutId?.let(host::onShortcutUsed)
+
+        val changed = output != shown
+        lastCommit = if (reason == CommitReason.SPACE && changed) LastCommit(output, separator, typed, glide = false) else null
+        pendingLearn = null
+        if (shortcutId == null && policy.learning && !wordTainted) {
+            val spaced = separator.isNotEmpty() && separator.all { it.isWhitespace() }
+            val closed = separator.isNotEmpty() && separator.all { it in CLOSERS }
+            if (reason != CommitReason.INTERRUPT && (spaced || closed)) {
+                pendingLearn = PendingLearn(output, previousWord, phoneticKeyFor(typed), needsBoundary = closed)
+            }
+        }
+        previousWord = if (shortcutId == null && !wordTainted) output else null
+        resetWord()
+    }
+
+    private fun resultFor(typed: String): SuggestionResult {
+        val wanted = buildRequest(typed)
+        return if (resultReady && wanted == request) result else engine.suggest(wanted)
+    }
+
+    /**
+     * Decides the fate of the word committed just before: learn it, unless the key that follows
+     * shows it was part of a longer token ("example." followed directly by "com").
+     */
+    private fun settle(joined: Boolean = false) {
+        lastCommit = null
+        val pending = pendingLearn ?: return
+        pendingLearn = null
+        if (pending.needsBoundary && joined) return
+        host.learn(pending.word, pending.previous, pending.phoneticKey)
+    }
+
+    private fun learnNow(word: String, phoneticKey: String?) {
+        if (policy.learning && !wordTainted) host.learn(word, previousWord, phoneticKey)
+    }
+
+    private fun phoneticKeyFor(typed: String): String? =
+        if (language == InputLanguage.NEPALI_ROMAN) PhoneticKey.fromRoman(typed).takeIf { it.isNotEmpty() } else null
+
+    // ---- Composing text and strip ----------------------------------------------------------
+
+    private fun showComposing() {
+        shown = if (language == InputLanguage.NEPALI_ROMAN) romanToDevanagari.transliterate(composing) else composing.toString()
+        editor.setComposingText(shown)
+    }
+
+    private fun requestSuggestions() {
+        resultReady = false
+        if (!policy.suggestions && language != InputLanguage.NEPALI_ROMAN) {
+            request = null
+            clearStrip()
+            return
+        }
+        val wanted = buildRequest(composing.toString())
+        request = wanted
+        stripSource = StripSource.COMPOSING
+        if (!policy.suggestions) {
+            stripItems = emptyList()
+            stripHighlight = null
+            return
+        }
+        host.requestSuggestions(wanted)
+    }
+
+    private fun buildRequest(typed: String) = SuggestionRequest(
+        composing = typed,
+        previousWord = previousWord,
+        language = language,
+        personalization = policy.learning,
+        autoCorrect = policy.autoCorrect && !keepAsTyped,
+        shortcuts = policy.shortcuts && !keepAsTyped,
+        limit = SUGGESTION_LIMIT,
+    )
+
+    private fun applyResult() {
+        val default = result.default
+        // Roman Nepali shows the word the space bar will commit, not just the letter-by-letter rule.
+        if (language == InputLanguage.NEPALI_ROMAN && default != null && default.text != shown) {
+            shown = default.text
+            editor.setComposingText(shown)
+        }
+        stripSource = StripSource.COMPOSING
+        val items = result.items
+        val defaultIndex = result.defaultIndex
+        if (items.size <= STRIP_SIZE || defaultIndex == null || defaultIndex < STRIP_SIZE) {
+            stripItems = items.take(STRIP_SIZE)
+            stripHighlight = defaultIndex?.takeIf { it < stripItems.size }
+        } else {
+            stripItems = items.take(STRIP_SIZE - 1) + items[defaultIndex]
+            stripHighlight = STRIP_SIZE - 1
+        }
+    }
+
+    private fun showNextWords() {
+        val previous = previousWord
+        if (previous == null || !policy.suggestions || !settings.typing.nextWordPrediction) {
+            clearStrip()
+            return
+        }
+        val next = engine.predictNext(previous, language, policy.learning, STRIP_SIZE)
+        if (next.isEmpty()) {
+            clearStrip()
+        } else {
+            stripSource = StripSource.NEXT_WORD
+            stripItems = next
+            stripHighlight = null
+        }
+    }
+
+    private fun clearStrip() {
+        stripSource = StripSource.NONE
+        stripItems = emptyList()
+        stripHighlight = null
+        host.cancelSuggestions()
+        request = null
+        resultReady = false
+    }
+
+    private fun resetWord() {
+        composing.setLength(0)
+        shown = ""
+        keepAsTyped = false
+        wordTainted = false
+        request = null
+        resultReady = false
+        result = SuggestionResult.EMPTY
+    }
+
+    // ---- Small rules -----------------------------------------------------------------------
+
+    private fun isWordInput(text: String): Boolean = when (language) {
+        InputLanguage.NEPALI_ROMAN -> text.length == 1 && TextClassifier.isLatinLetter(text[0])
+        InputLanguage.ENGLISH ->
+            text.length == 1 && (TextClassifier.isLatinLetter(text[0]) || (text[0] == '\'' && composing.isNotEmpty()))
+        InputLanguage.NEPALI_DEVANAGARI ->
+            text.all(::isDevanagariLetter) ||
+                (composing.isNotEmpty() && text.length == 1 && (text[0] == Devanagari.ZWJ || text[0] == Devanagari.ZWNJ))
+    }
+
+    private fun isDevanagariLetter(c: Char): Boolean =
+        Devanagari.isDevanagari(c) && c != Devanagari.DANDA && c != Devanagari.DOUBLE_DANDA && c !in '\u0966'..'\u096F'
+
+    /** True when the cursor sits right after something that is not a clean start of a word. */
+    private fun tokenBeforeCursorIsJoined(): Boolean {
+        val token = editor.textBeforeCursor(TOKEN_WINDOW).takeLastWhile { !it.isWhitespace() }
+        return token.any { it !in OPENERS }
+    }
+
+    private fun endsWithWordAndSpace(): Boolean {
+        val tail = editor.textBeforeCursor(2)
+        return tail.length == 2 && tail[1] == ' ' && TextClassifier.isWordChar(tail[0])
+    }
+
+    private fun sentenceEnd(): String =
+        if (language.isNepali && settings.typing.nepaliPurnaBiram) Devanagari.DANDA.toString() else "."
+
+    private fun consumeShift() {
+        if (shift == ShiftState.ON) {
+            shift = ShiftState.OFF
+            shiftByUser = false
+        }
+    }
+
+    /** English only: capital letter at the start of a sentence, unless the user set shift. */
+    private fun autoShift() {
+        if (shift == ShiftState.LOCKED || (shiftByUser && shift == ShiftState.ON)) return
+        val wanted = language == InputLanguage.ENGLISH && policy.autoCapitalize && composing.isEmpty() && editor.wantsCapital()
+        shift = if (wanted) ShiftState.ON else ShiftState.OFF
+        shiftByUser = false
+    }
+
+    private fun languageCycle(): List<InputLanguage> {
+        val cycle = settings.languageCycle
+        return if (language in cycle) cycle else InputLanguage.entries.filter { it in cycle || it == language }
+    }
+
+    private fun afterConsonant(): Boolean {
+        if (language != InputLanguage.NEPALI_DEVANAGARI || composing.isEmpty()) return false
+        val last = composing[composing.length - 1]
+        return Devanagari.isConsonant(last) || last == Devanagari.NUKTA
+    }
+
+    private fun render() = host.render(buildState())
+
+    private fun buildState(): KeyboardViewState {
+        val secret = policy.secret
+        val layout = LayoutRequest(
+            language = language,
+            layer = layer,
+            shifted = shift != ShiftState.OFF,
+            fieldKind = policy.kind,
+            afterConsonant = afterConsonant(),
+            numberRow = settings.appearance.showNumberRow || (secret && policy.kind == FieldKind.PASSWORD),
+            devanagariHints = settings.appearance.showKeyHints,
+            nepaliDigits = settings.typing.nepaliDigits && !policy.literal && !policy.startInEnglish,
+            purnaBiram = settings.typing.nepaliPurnaBiram,
+            languageKey = !policy.latinOnly && languageCycle().size > 1,
+            enter = enter,
+        )
+        val strip = when {
+            secret -> StripState(StripMode.PRIVATE)
+            !policy.suggestions && stripItems.isEmpty() -> StripState(StripMode.QUIET)
+            else -> StripState(StripMode.SUGGESTIONS, stripItems, stripHighlight)
+        }
+        return KeyboardViewState(
+            layout = layout,
+            shift = shift,
+            strip = strip,
+            language = language,
+            voiceAllowed = policy.voice,
+            translationAllowed = policy.translation,
+            glideAllowed = policy.glide && layer == Layer.LETTERS && language.latinKeys,
+            privateMode = policy.privateMode,
+        )
+    }
+
+    companion object {
+        const val STRIP_SIZE = 3
+        private const val SUGGESTION_LIMIT = 6
+        private const val DOUBLE_SPACE_MILLIS = 700L
+        private const val TOKEN_WINDOW = 48
+
+        /** Punctuation that may sit right before a word without making it part of a longer token. */
+        private const val OPENERS = "([{\"'\u201C\u2018\u00AB"
+
+        /** Punctuation that ends a word cleanly when a space or the end of the text follows. */
+        private const val CLOSERS = ".,!?;:)]}\"'\u0964\u0965\u201D\u2019\u2026\u00BB"
+
+        /** The policy before any field has focus: nothing is suggested, learned or sent anywhere. */
+        val DEFAULT_POLICY = FieldPolicy(
+            kind = FieldKind.TEXT,
+            secret = false,
+            privateMode = true,
+            literal = true,
+            latinOnly = false,
+            startInEnglish = false,
+            suggestions = false,
+            autoCorrect = false,
+            learning = false,
+            shortcuts = false,
+            glide = false,
+            voice = false,
+            translation = false,
+            autoCapitalize = false,
+        )
+    }
+}
