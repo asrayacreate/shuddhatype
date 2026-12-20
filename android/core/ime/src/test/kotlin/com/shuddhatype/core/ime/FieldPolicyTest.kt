@@ -29,6 +29,17 @@ class FieldPolicyTest {
         assertWithMessage("voice in $field").that(p.voice).isFalse()
         assertWithMessage("translation in $field").that(p.translation).isFalse()
         assertWithMessage("glide in $field").that(p.glide).isFalse()
+        assertWithMessage("sensitive $field").that(p.sensitive).isTrue()
+    }
+
+    @Test
+    fun `saved snippets can be tapped in everywhere except secret fields`() {
+        Fields.SECRET.forEach { assertWithMessage("$it").that(policy(it).snippets).isFalse() }
+        (Fields.ADDRESS + Fields.TEXT + Fields.PHONE + Fields.NUMBER + Fields.PRIVATE_TAB).forEach {
+            assertWithMessage("$it").that(policy(it).snippets).isTrue()
+        }
+        assertThat(policy(Fields.TEXT).sensitive).isFalse()
+        assertThat(policy(Fields.PRIVATE_TAB).sensitive).isFalse()
     }
 
     @Test

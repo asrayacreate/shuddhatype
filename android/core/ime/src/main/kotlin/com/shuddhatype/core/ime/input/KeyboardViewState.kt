@@ -31,7 +31,12 @@ data class KeyboardViewState(
     val language: InputLanguage,
     val voiceAllowed: Boolean,
     val translationAllowed: Boolean,
+    /** Secret, numeric or address field: nothing typed here is suggested, learned or sent on. */
+    val sensitiveField: Boolean,
     val glideAllowed: Boolean,
+    val snippetsAllowed: Boolean,
+    /** Password, PIN or one-time code field. */
+    val secret: Boolean,
     /** Nothing typed here is learned (incognito mode or a private tab). */
     val privateMode: Boolean,
 )

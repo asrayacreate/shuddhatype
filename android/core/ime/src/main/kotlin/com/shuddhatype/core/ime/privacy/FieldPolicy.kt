@@ -27,6 +27,11 @@ data class FieldPolicy(
      * True for secret and numeric fields and for editors that accept raw keys only.
      */
     val literal: Boolean,
+    /**
+     * A secret, numeric or address field. Nothing typed here is suggested, learned, dictated or
+     * translated, whatever the user's settings say.
+     */
+    val sensitive: Boolean,
     /** Only plain Latin keys make sense here (passwords); the language key is hidden. */
     val latinOnly: Boolean,
     /** The field starts in English (e-mail and web addresses); the user may still switch. */
@@ -35,7 +40,13 @@ data class FieldPolicy(
     val autoCorrect: Boolean,
     /** Words may be learned, and what was learned may shape the suggestions. */
     val learning: Boolean,
+    /** A shortcut typed as a word expands by itself. */
     val shortcuts: Boolean,
+    /**
+     * The user may tap one of their saved snippets to insert it. Allowed everywhere except
+     * secret fields: putting your own e-mail address into an e-mail field is the point.
+     */
+    val snippets: Boolean,
     val glide: Boolean,
     val voice: Boolean,
     val translation: Boolean,
@@ -80,12 +91,14 @@ object FieldPolicyEvaluator {
             secret = secret,
             privateMode = privateMode,
             literal = literal,
+            sensitive = quiet,
             latinOnly = secret && !numeric,
             startInEnglish = address,
             suggestions = suggestions,
             autoCorrect = suggestions && typing.autoCorrectEnabled,
             learning = !quiet && !noSuggestionsFlag && !privateMode && typing.learningEnabled,
             shortcuts = suggestions && typing.shortcutsEnabled,
+            snippets = !secret && typing.shortcutsEnabled,
             glide = !quiet && typing.glideTypingEnabled,
             voice = !quiet && guard is VoiceGuardDecision.Allowed,
             translation = !quiet && !privateMode && settings.translation.enabled,

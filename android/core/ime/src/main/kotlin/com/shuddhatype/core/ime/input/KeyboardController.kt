@@ -11,6 +11,7 @@ import com.shuddhatype.core.ime.layout.ShiftState
 import com.shuddhatype.core.ime.privacy.EnterAction
 import com.shuddhatype.core.ime.privacy.FieldKind
 import com.shuddhatype.core.ime.privacy.FieldPolicy
+import com.shuddhatype.core.suggest.Shortcut
 import com.shuddhatype.core.suggest.Suggestion
 import com.shuddhatype.core.suggest.SuggestionEngine
 import com.shuddhatype.core.suggest.SuggestionKind
@@ -433,6 +434,24 @@ class KeyboardController(
         stripHighlight = null
     }
 
+    /** The user tapped one of their saved snippets. Never possible in a secret field. */
+    fun onInsertSnippet(shortcut: Shortcut) {
+        if (!policy.snippets) return
+        editor.batch {
+            if (!policy.literal) {
+                commitWord(CommitReason.INTERRUPT)
+                settle()
+            }
+            editor.commitText(shortcut.expansion)
+        }
+        host.onShortcutUsed(shortcut.id)
+        previousWord = null
+        autoSpace = false
+        periodOnNextSpace = false
+        clearStrip()
+        render()
+    }
+
     // ---- Glide typing ----------------------------------------------------------------------
 
     fun onGlide(candidates: List<GlideCandidate>) {
@@ -772,7 +791,10 @@ class KeyboardController(
             language = language,
             voiceAllowed = policy.voice,
             translationAllowed = policy.translation,
+            sensitiveField = policy.sensitive,
             glideAllowed = policy.glide && layer == Layer.LETTERS && language.latinKeys,
+            snippetsAllowed = policy.snippets,
+            secret = policy.secret,
             privateMode = policy.privateMode,
         )
     }
@@ -795,12 +817,14 @@ class KeyboardController(
             secret = false,
             privateMode = true,
             literal = true,
+            sensitive = true,
             latinOnly = false,
             startInEnglish = false,
             suggestions = false,
             autoCorrect = false,
             learning = false,
             shortcuts = false,
+            snippets = false,
             glide = false,
             voice = false,
             translation = false,

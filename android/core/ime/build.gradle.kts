@@ -35,6 +35,7 @@ dependencies {
     implementation(project(":core:voice"))
     implementation(project(":data:storage"))
     implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.customview)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.coroutines.android)
 

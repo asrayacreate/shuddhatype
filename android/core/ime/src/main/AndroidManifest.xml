@@ -1,2 +1,24 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Key-press vibration only. A "normal" permission: no prompt and no access to data.
+        This module declares no INTERNET permission; the keyboard is fully offline.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application>
+        <!-- Only the system may bind to an input method: BIND_INPUT_METHOD is a signature permission. -->
+        <service
+            android:name=".ShuddhaInputMethodService"
+            android:exported="true"
+            android:label="@string/ime_label"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/shuddha_method" />
+        </service>
+    </application>
+</manifest>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_subtype_label">नेपाली र अंग्रेजी</string>
+
+    <string name="ime_private_field">गोप्य फिल्ड: यहाँ सुझाव र सिकाइ बन्द छ</string>
+
+    <string name="ime_tool_voice">आवाज</string>
+    <string name="ime_tool_shortcuts">सर्टकट</string>
+    <string name="ime_tool_translate">अनुवाद</string>
+    <string name="ime_tool_incognito">गोप्य मोड</string>
+    <string name="ime_tool_settings">सेटिङ</string>
+    <string name="ime_tool_back">‹ पछाडि</string>
+    <string name="ime_snippet_add">+ सर्टकट थप्नुहोस्</string>
+
+    <string name="ime_shortcuts_blocked">यो फिल्डमा सर्टकट बन्द छ</string>
+    <string name="ime_translate_blocked">यो फिल्डमा अनुवाद बन्द छ</string>
+    <string name="ime_translate_soon">अफलाइन अनुवाद पछिको संस्करणमा आउनेछ</string>
+    <string name="ime_settings_missing">यो बदल्न शुद्ध टाइप एप खोल्नुहोस्</string>
+
+    <string name="ime_voice_listening">सुन्दै छु…</string>
+    <string name="ime_voice_blocked">यो फिल्डमा आवाज टाइपिङ बन्द छ</string>
+    <string name="ime_voice_permission">आवाज टाइपिङका लागि माइक्रोफोनको अनुमति दिनुहोस्</string>
+    <string name="ime_voice_unavailable">यो फोनमा आवाज टाइपिङ उपलब्ध छैन</string>
+    <string name="ime_voice_language">यहाँ यो भाषामा आवाज टाइपिङ चल्दैन</string>
+    <string name="ime_voice_error">सुनिएन। फेरि माइक्रोफोन थिच्नुहोस्</string>
+
+    <string name="ime_desc_tools">थप सुविधा</string>
+    <string name="ime_desc_mic">आवाज टाइपिङ</string>
+    <string name="ime_key_shift">सिफ्ट</string>
+    <string name="ime_key_backspace">मेट्नुहोस्</string>
+    <string name="ime_key_space">स्पेस</string>
+    <string name="ime_key_enter">इन्टर</string>
+    <string name="ime_key_language">भाषा बदल्नुहोस्</string>
+    <string name="ime_key_symbols">चिह्नहरू</string>
+    <string name="ime_key_letters">अक्षरहरू</string>
+</resources>

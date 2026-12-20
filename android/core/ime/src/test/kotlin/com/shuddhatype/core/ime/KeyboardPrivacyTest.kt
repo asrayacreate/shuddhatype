@@ -9,6 +9,7 @@ import com.shuddhatype.core.ime.input.StripMode
 import com.shuddhatype.core.ime.layout.KeyAction
 import com.shuddhatype.core.ime.layout.Layouts
 import com.shuddhatype.core.ime.privacy.FieldKind
+import com.shuddhatype.core.suggest.Shortcut
 import org.junit.Test
 
 /** What the keyboard does, key by key, in fields where nothing may be suggested, learned or sent. */
@@ -167,6 +168,36 @@ class KeyboardPrivacyTest {
         rig.type("secret ")
         assertThat(rig.requests).hasSize(requestsBefore)
         assertThat(rig.learned).isEmpty()
+    }
+
+    @Test
+    fun `a saved snippet can be tapped into an e-mail or phone field but never into a secret one`() {
+        val mail = Shortcut(5, "mero", "ram@example.com")
+        val email = Rig().start(Fields.EMAIL, everythingOn)
+        email.controller.onInsertSnippet(mail)
+        assertThat(email.text).isEqualTo("ram@example.com")
+        assertThat(email.usedShortcuts).containsExactly(5L)
+        assertThat(email.learned).isEmpty()
+
+        val phone = Rig().start(Fields.PHONE, everythingOn)
+        phone.controller.onInsertSnippet(Shortcut(6, "ph", "9841234567"))
+        assertThat(phone.text).isEqualTo("9841234567")
+
+        Fields.SECRET.forEach { field ->
+            val rig = Rig().start(field, everythingOn)
+            rig.controller.onInsertSnippet(mail)
+            assertWithMessage("$field").that(rig.text).isEmpty()
+            assertWithMessage("$field").that(rig.usedShortcuts).isEmpty()
+        }
+    }
+
+    @Test
+    fun `a tapped snippet finishes the word in progress and is not learned`() {
+        val rig = Rig().start(Fields.TEXT, everythingOn, InputLanguage.NEPALI_ROMAN).type("ghar")
+        rig.controller.onInsertSnippet(Shortcut(9, "addr", " काठमाडौं-१०"))
+        assertThat(rig.text).isEqualTo("घर काठमाडौं-१०")
+        rig.type(" ma ")
+        assertThat(rig.learnedWords).doesNotContain("काठमाडौं-१०")
     }
 
     @Test

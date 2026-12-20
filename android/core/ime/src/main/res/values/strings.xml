@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_label" translatable="false">ShuddhaType</string>
+    <string name="ime_subtype_label">Nepali and English</string>
+
+    <string name="ime_private_field">Private field: nothing is suggested or saved</string>
+
+    <string name="ime_tool_voice">Voice</string>
+    <string name="ime_tool_shortcuts">Shortcuts</string>
+    <string name="ime_tool_translate">Translate</string>
+    <string name="ime_tool_incognito">Incognito</string>
+    <string name="ime_tool_settings">Settings</string>
+    <string name="ime_tool_back">‹ Back</string>
+    <string name="ime_snippet_add">+ Add shortcut</string>
+
+    <string name="ime_shortcuts_blocked">Shortcuts are off in this field</string>
+    <string name="ime_translate_blocked">Translation is off in this field</string>
+    <string name="ime_translate_soon">Offline translation comes in a later version</string>
+    <string name="ime_settings_missing">Open the ShuddhaType app to change this</string>
+
+    <string name="ime_voice_listening">Listening…</string>
+    <string name="ime_voice_blocked">Voice typing is off in this field</string>
+    <string name="ime_voice_permission">Allow the microphone to use voice typing</string>
+    <string name="ime_voice_unavailable">Voice typing is not available on this phone</string>
+    <string name="ime_voice_language">This language is not supported for voice typing here</string>
+    <string name="ime_voice_error">Could not hear that. Tap the microphone to try again</string>
+
+    <string name="ime_desc_tools">More tools</string>
+    <string name="ime_desc_mic">Voice typing</string>
+    <string name="ime_key_shift">Shift</string>
+    <string name="ime_key_backspace">Delete</string>
+    <string name="ime_key_space">Space</string>
+    <string name="ime_key_enter">Enter</string>
+    <string name="ime_key_language">Change language</string>
+    <string name="ime_key_symbols">Symbols</string>
+    <string name="ime_key_letters">Letters</string>
+</resources>
