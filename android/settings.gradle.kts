@@ -27,7 +27,8 @@ rootProject.name = "ShuddhaType"
 // Pure Kotlin/JVM engines: no Android dependency, unit-tested on the JVM.
 include(":core:common")
 include(":core:transliteration")
+include(":core:suggest")
 
 // Planned modules, added as their code lands:
-//   JVM:     :core:suggest, :core:gesture, :core:translation
+//   JVM:     :core:gesture, :core:translation
 //   Android: :app, :core:theme, :core:voice, :core:ime, :data:storage, :feature:settings
