@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ShuddhaType</string>
+
+    <string name="setup_title">Set up ShuddhaType</string>
+    <string name="setup_intro">Two short steps and your Nepali keyboard is ready.</string>
+    <string name="setup_step_enable_title">Turn on ShuddhaType</string>
+    <string name="setup_step_enable_text">In the list that opens, switch on ShuddhaType. Android shows the same warning for every keyboard. ShuddhaType has no internet permission, so it cannot send what you type over the internet.</string>
+    <string name="setup_step_enable_button">Open keyboard list</string>
+    <string name="setup_step_select_title">Choose ShuddhaType</string>
+    <string name="setup_step_select_text">Pick ShuddhaType as the keyboard you type with.</string>
+    <string name="setup_step_select_button">Choose keyboard</string>
+    <string name="setup_step_done">Done</string>
+    <string name="setup_ready_title">ShuddhaType is ready</string>
+    <string name="setup_ready_text">Try it here. Type “namaste” to get नमस्ते. Tap the language key to the left of the space bar to switch between Nepali and English.</string>
+    <string name="setup_try_label">Type here</string>
+    <string name="setup_open_settings">Keyboard settings</string>
+    <string name="setup_settings_summary">Languages, look, shortcuts and privacy</string>
+    <string name="setup_no_keyboard_list">Could not open the keyboard list. In the phone settings, look for “On-screen keyboard” and switch on ShuddhaType.</string>
+    <string name="setup_step_number">Step %1$d</string>
+</resources>
