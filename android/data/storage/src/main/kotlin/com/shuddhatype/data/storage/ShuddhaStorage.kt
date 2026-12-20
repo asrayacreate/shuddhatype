@@ -31,7 +31,8 @@ data class ResetResult(
  * - local only: this module has no network code and asks for no permission;
  * - no cloud backup or device transfer: the files live in `noBackupFilesDir`, and the manifest
  *   of this module switches backup off as well;
- * - nothing sensitive is written: see [PersistencePolicy];
+ * - auto-learning never writes a code, an e-mail address or a link, and shortcuts cannot hold
+ *   a password, OTP or PIN: see [PersistencePolicy] and [ShortcutPolicy];
  * - one tap erases it: [clearLearnedData] and [resetEverything].
  *
  * Use [get] in the app: there must be only one instance per process.

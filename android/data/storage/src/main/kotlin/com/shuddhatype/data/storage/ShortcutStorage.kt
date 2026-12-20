@@ -75,9 +75,10 @@ internal object ShortcutOps {
 /**
  * [ShortcutRepository] kept in one app-private JSON file.
  *
- * A shortcut is the user's own text, saved on purpose, but it still never holds an e-mail
- * address, a link or a code-like number, and it cannot be named after a secret ("password",
- * "pin"). Use [save] to learn why a shortcut was refused; [upsert] throws instead.
+ * A shortcut is the user's own text, saved on purpose, so it may hold an e-mail address, a
+ * phone number, a postal code, a date or a time. It cannot be named after a secret ("password",
+ * "pw", "otp", "pin") or be a labelled secret ("OTP 482913"). Use [save] to learn why a
+ * shortcut was refused; [upsert] throws instead.
  */
 class FileShortcutRepository internal constructor(
     private val store: DataStore<ShortcutsFile>,

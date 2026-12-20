@@ -107,31 +107,48 @@ class ShortcutStorageTest : StorageTestBase() {
     }
 
     @Test
-    fun `e-mail addresses, links and code-like numbers are refused and never written`() = storageTest {
+    fun `practical details the user saves on purpose are accepted`() = storageTest {
+        val repository = open().shortcuts
+        val snippets = mapOf(
+            "mail" to "ram@example.com",
+            "phone" to "मेरो फोन 9801234567 हो",
+            "mob" to "+977 98-01-23-45-67",
+            "post" to "काठमाडौं 44600",
+            "date" to "2081/05/12",
+            "time" to "बिहान 10:30 बजे",
+            "web" to "https://example.com/ramro",
+            "fone" to "९८०१२३४५६७",
+        )
+        for ((trigger, text) in snippets) {
+            assertThat(repository.save(Shortcut(trigger = trigger, expansion = text))).isInstanceOf(Saved::class.java)
+        }
+        assertThat(repository.all().map { it.expansion }).containsExactlyElementsIn(snippets.values)
+        assertThat(open().shortcuts.all()).hasSize(snippets.size)
+    }
+
+    @Test
+    fun `a text that is a labelled password, OTP or PIN is refused and never written`() = storageTest {
         val repository = open().shortcuts
         repository.save(Shortcut(trigger = "nam", expansion = "नमस्ते")) // so that the file exists
         val refused = listOf(
-            "मेरो इमेल ram@example.com हो",
-            "हेर्नुहोस् https://example.com/page",
-            "www.example.com",
             "OTP 482913",
-            "फोन 9801234567",
-            "९८०१२३४५६७",
-            "98 01 23 45 67",
-            "4111-1111-1111-1111",
-            "कार्ड 4111 1111 1111 1111",
+            "मेरो otp 4829 हो",
+            "PIN 1234",
+            "pin: abcd",
+            "password: hunter",
+            "Password = Ram@2024",
+            "pw:secretword",
+            "पासवर्ड: गोप्य",
+            "ओटीपी 482913",
+            "cvv 4821",
         )
         for (text in refused) {
             assertThat(repository.save(Shortcut(trigger = "me", expansion = text)))
                 .isEqualTo(Rejected(ShortcutRejection.SensitiveContent))
         }
-        assertThat(repository.save(Shortcut(trigger = "ram@example.com", expansion = "नमस्ते")))
-            .isEqualTo(Rejected(ShortcutRejection.SensitiveContent))
-
         assertThat(repository.all()).containsExactly(Shortcut(1, "nam", "नमस्ते", 0))
         val onDisk = raw(SHORTCUTS_FILE)
-        assertThat(onDisk).contains("नमस्ते")
-        for (secret in listOf("example.com", "482913", "9801234567", "4111", "९८०१", "98 01")) {
+        for (secret in listOf("482913", "4829", "1234", "abcd", "hunter", "Ram@2024", "secretword", "गोप्य", "4821")) {
             assertThat(onDisk).doesNotContain(secret)
         }
     }
@@ -168,11 +185,11 @@ class ShortcutStorageTest : StorageTestBase() {
     fun `upsert throws for a refused shortcut without quoting its text`() = storageTest {
         val repository = open().shortcuts
         val error = assertThrows(ShortcutRejectedException::class.java) {
-            kotlinx.coroutines.runBlocking { repository.upsert(Shortcut(trigger = "mail", expansion = "ram@example.com")) }
+            kotlinx.coroutines.runBlocking { repository.upsert(Shortcut(trigger = "bank", expansion = "pin: 4821")) }
         }
         assertThat(error.reason).isEqualTo(ShortcutRejection.SensitiveContent)
-        assertThat(error.message).doesNotContain("example.com")
-        assertThat(error.message).doesNotContain("mail")
+        assertThat(error.message).doesNotContain("4821")
+        assertThat(error.message).doesNotContain("bank")
     }
 
     @Test
@@ -215,11 +232,11 @@ class ShortcutStorageTest : StorageTestBase() {
             """
             {"version":1,"nextId":2,"items":[
               {"id":1,"trigger":"NAM","expansion":"नमस्ते","uses":-4},
-              {"id":2,"trigger":"mail","expansion":"ram@example.com"},
+              {"id":2,"trigger":"otp","expansion":"482913"},
               {"id":3,"trigger":"password","expansion":"hunter"},
               {"id":1,"trigger":"dup","expansion":"दोहोरिएको"},
               {"id":0,"trigger":"zero","expansion":"शून्य"},
-              {"id":9,"trigger":"phone","expansion":"9801234567"}
+              {"id":9,"trigger":"bank","expansion":"PIN 7731"}
             ]}
             """.trimIndent(),
         )
@@ -228,7 +245,7 @@ class ShortcutStorageTest : StorageTestBase() {
 
         assertThat(repository.all()).containsExactly(Shortcut(1, "nam", "नमस्ते", 0))
         val onDisk = raw(SHORTCUTS_FILE)
-        for (gone in listOf("example.com", "hunter", "दोहोरिएको", "शून्य", "9801234567")) assertThat(onDisk).doesNotContain(gone)
+        for (gone in listOf("482913", "hunter", "दोहोरिएको", "शून्य", "7731")) assertThat(onDisk).doesNotContain(gone)
         // Ids of removed entries are not handed out again.
         assertThat(repository.upsert(Shortcut(trigger = "ty", expansion = "धन्यवाद"))).isEqualTo(10)
     }

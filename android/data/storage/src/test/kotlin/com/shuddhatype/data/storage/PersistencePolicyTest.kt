@@ -7,21 +7,34 @@ import org.junit.Test
 class PersistencePolicyTest {
 
     @Test
-    fun `text with an address, a link or a code-like number is sensitive`() {
-        val sensitive = listOf(
-            "ram@example.com", "(ram@example.com)", "see https://example.com", "www.example.com/x",
-            "482913", "मेरो नम्बर 9801234567 हो", "९८०१२३४५६७", "98 01 23 45 67", "98-01-23-45", "+977 (98) 01.23.45",
-            "4111 1111 1111 1111", "ab12cd34", "2081/05/12",
+    fun `a text labelled as a password, OTP or PIN is a secret`() {
+        val secrets = listOf(
+            "OTP 482913", "otp: 12", "PIN 1234", "pin=ab", "password: hunter", "My Password = x", "pw: abc",
+            "cvv 482 1", "पासवर्ड: गोप्य", "पिन 4821", "ओटीपी ४८२९१३",
         )
-        for (text in sensitive) assertThat(PersistencePolicy.containsSensitiveToken(text)).isTrue()
+        for (text in secrets) assertThat(PersistencePolicy.isLabelledSecret(text)).isTrue()
     }
 
     @Test
-    fun `ordinary text with small numbers is not sensitive`() {
+    fun `practical details and ordinary sentences are not secrets`() {
         val ordinary = listOf(
-            "नमस्ते", "वडा नं. 4, काठमाडौं", "घर नं. 12, वडा 5", "कोठा 204", "3 जना, 2 दिन", "Thank you!", "",
+            "ram@example.com", "https://example.com", "9801234567", "+977 98-01-23-45-67", "काठमाडौं 44600",
+            "2081/05/12", "बिहान 10:30 बजे", "नमस्ते", "वडा नं. 4, काठमाडौं",
+            // The label alone, without a value or a code, is just a word in a sentence.
+            "आफ्नो पासवर्ड कसैलाई नदिनुहोस्", "Never share your OTP", "Shipping address", "Pinterest 2024", "",
         )
-        for (text in ordinary) assertThat(PersistencePolicy.containsSensitiveToken(text)).isFalse()
+        for (text in ordinary) assertThat(PersistencePolicy.isLabelledSecret(text)).isFalse()
+    }
+
+    @Test
+    fun `auto-learning stays strict about e-mail, links and numbers`() {
+        val never = listOf("ram@example.com", "https://example.com", "www.example.com", "482913", "9801234567", "2081", "ab12cd34")
+        for (word in never) {
+            assertThat(PersistencePolicy.isLearnableWord(word)).isFalse()
+            assertThat(PersistencePolicy.accepts(LearningEvent.WordUsed(word, 10))).isFalse()
+            assertThat(PersistencePolicy.accepts(LearningEvent.BigramUsed("मेरो", word, 10))).isFalse()
+            assertThat(PersistencePolicy.accepts(LearningEvent.RomanChosen("namaste", word, 10))).isFalse()
+        }
     }
 
     @Test
