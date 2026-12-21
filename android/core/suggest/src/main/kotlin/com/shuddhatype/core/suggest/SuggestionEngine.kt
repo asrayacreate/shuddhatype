@@ -12,6 +12,13 @@ interface SuggestionEngine {
     fun suggest(request: SuggestionRequest): SuggestionResult
 
     fun predictNext(previousWord: String, language: InputLanguage, personalization: Boolean, limit: Int): List<Suggestion>
+
+    /**
+     * The user's shortcut that [typed] stands for, if there is one. A shortcut is not a guess
+     * but a rule the user wrote, so it can be asked for without any of the ranking above: a
+     * plain lookup, cheap enough for every key.
+     */
+    fun shortcut(typed: String): Shortcut? = null
 }
 
 /**
@@ -41,6 +48,8 @@ class DefaultSuggestionEngine(
         }
         return withShortcuts(request, ranked)
     }
+
+    override fun shortcut(typed: String): Shortcut? = shortcuts.match(typed).firstOrNull()
 
     override fun predictNext(
         previousWord: String,

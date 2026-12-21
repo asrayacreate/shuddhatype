@@ -96,6 +96,7 @@ class ShortcutStorageTest : StorageTestBase() {
         val cases = mapOf(
             Shortcut(trigger = "  ", expansion = "नमस्ते") to ShortcutError.EMPTY_TRIGGER,
             Shortcut(trigger = "two words", expansion = "नमस्ते") to ShortcutError.TRIGGER_HAS_SPACE,
+            Shortcut(trigger = "n", expansion = "नमस्ते") to ShortcutError.TRIGGER_TOO_SHORT,
             Shortcut(trigger = "x".repeat(25), expansion = "नमस्ते") to ShortcutError.TRIGGER_TOO_LONG,
             Shortcut(trigger = "nam", expansion = "   ") to ShortcutError.EMPTY_EXPANSION,
             Shortcut(trigger = "nam", expansion = "क".repeat(2_001)) to ShortcutError.EXPANSION_TOO_LONG,

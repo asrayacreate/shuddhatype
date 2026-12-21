@@ -34,13 +34,20 @@ data class FieldPolicy(
     val sensitive: Boolean,
     /** Only plain Latin keys make sense here (passwords); the language key is hidden. */
     val latinOnly: Boolean,
-    /** The field starts in English (e-mail and web addresses); the user may still switch. */
+    /**
+     * The field starts in English: e-mail and web addresses, and fields that ask for Latin
+     * letters (an account name, a code). The user may still switch.
+     */
     val startInEnglish: Boolean,
     val suggestions: Boolean,
     val autoCorrect: Boolean,
     /** Words may be learned, and what was learned may shape the suggestions. */
     val learning: Boolean,
-    /** A shortcut typed as a word expands by itself. */
+    /**
+     * A shortcut typed as a word expands by itself. It is the user's own rule and not a guess,
+     * so it does not depend on the word-suggestion setting; a field that wants its text exactly
+     * as typed (no suggestions, Latin letters only) is left alone.
+     */
     val shortcuts: Boolean,
     /**
      * The user may tap one of their saved snippets to insert it. Allowed everywhere except
@@ -79,6 +86,9 @@ object FieldPolicyEvaluator {
             field.imeOptions and EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING != 0
         val noSuggestionsFlag = inputClass == InputType.TYPE_CLASS_TEXT &&
             field.inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0
+        // "This field needs Latin letters": an account name or a code, typed exactly as it is.
+        val latinWanted = inputClass == InputType.TYPE_CLASS_TEXT && !secret &&
+            field.imeOptions and EditorInfo.IME_FLAG_FORCE_ASCII != 0
 
         val literal = secret || numeric || rawKeysOnly
         // In these fields nothing is suggested, learned, dictated or translated.
@@ -93,11 +103,11 @@ object FieldPolicyEvaluator {
             literal = literal,
             sensitive = quiet,
             latinOnly = secret && !numeric,
-            startInEnglish = address,
+            startInEnglish = address || latinWanted,
             suggestions = suggestions,
-            autoCorrect = suggestions && typing.autoCorrectEnabled,
-            learning = !quiet && !noSuggestionsFlag && !privateMode && typing.learningEnabled,
-            shortcuts = suggestions && typing.shortcutsEnabled,
+            autoCorrect = suggestions && !latinWanted && typing.autoCorrectEnabled,
+            learning = !quiet && !noSuggestionsFlag && !latinWanted && !privateMode && typing.learningEnabled,
+            shortcuts = !quiet && !noSuggestionsFlag && !latinWanted && typing.shortcutsEnabled,
             snippets = !secret && typing.shortcutsEnabled,
             glide = !quiet && typing.glideTypingEnabled,
             voice = !quiet && guard is VoiceGuardDecision.Allowed,

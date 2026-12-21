@@ -95,6 +95,7 @@ class SettingsControllerTest {
         val (controller, _) = open()
         assertThat(controller.saveShortcut(0, "", "text")).isEqualTo(ShortcutFormError.EMPTY_TRIGGER)
         assertThat(controller.saveShortcut(0, "two words", "text")).isEqualTo(ShortcutFormError.TRIGGER_HAS_SPACE)
+        assertThat(controller.saveShortcut(0, "a", "text")).isEqualTo(ShortcutFormError.TRIGGER_TOO_SHORT)
         assertThat(controller.saveShortcut(0, "ok", " ")).isEqualTo(ShortcutFormError.EMPTY_EXPANSION)
         assertThat(controller.shortcuts.first()).isEmpty()
     }

@@ -115,4 +115,26 @@ class SettingsRulesTest {
         assertThat(SettingsRules.firstLine(" \n ")).isEmpty()
         LetterTemplates.BUILT_IN.forEach { assertThat(SettingsRules.firstLine(it.body)).isNotEmpty() }
     }
+
+    @Test
+    fun `a short name needs two letters`() {
+        assertThat(SettingsRules.checkShortcut("pp", "Prerak Multipurpose")).isNull()
+        assertThat(SettingsRules.checkShortcut("p", "Prerak Multipurpose")).isEqualTo(ShortcutFormError.TRIGGER_TOO_SHORT)
+        assertThat(SettingsRules.checkShortcut("म", "मेरो नाम")).isEqualTo(ShortcutFormError.TRIGGER_TOO_SHORT)
+    }
+
+    @Test
+    fun `the form says when typing cannot expand a name`() {
+        // English letters: typed as one word on the Roman and the English keyboard.
+        listOf("pp", "addr", "GM", " ty ").forEach { assertThat(SettingsRules.triggerNote(it)).isNull() }
+        assertThat(SettingsRules.triggerNote("")).isNull()
+        // Devanagari: one word on the Devanagari keyboard only.
+        listOf("ठे", "ठेगाना", "श्री").forEach {
+            assertThat(SettingsRules.triggerNote(it)).isEqualTo(TriggerNote.DEVANAGARI_KEYBOARD_ONLY)
+        }
+        // A digit or a symbol ends the word, and no keyboard types two scripts as one word.
+        listOf("a1", "ph2", "e-mail", "ठे1", "ghaर", "१२", "a.b").forEach {
+            assertThat(SettingsRules.triggerNote(it)).isEqualTo(TriggerNote.TAP_ONLY)
+        }
+    }
 }

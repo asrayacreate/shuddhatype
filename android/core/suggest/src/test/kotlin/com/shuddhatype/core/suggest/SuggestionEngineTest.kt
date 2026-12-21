@@ -87,6 +87,27 @@ class SuggestionEngineTest {
         assertThat(result.default?.kind).isNotEqualTo(SuggestionKind.SHORTCUT)
     }
 
+    @Test fun shortcutIsFoundByAPlainLookupWhateverTheCase() {
+        shortcuts.update(listOf(Shortcut(id = 7, trigger = "pp", expansion = "Prerak Multipurpose Pvt. Ltd.")))
+        assertThat(engine.shortcut("pp")?.id).isEqualTo(7)
+        assertThat(engine.shortcut("PP")?.expansion).isEqualTo("Prerak Multipurpose Pvt. Ltd.")
+        assertThat(engine.shortcut("Pp")?.id).isEqualTo(7)
+        assertThat(engine.shortcut("p")).isNull()
+        assertThat(engine.shortcut("ppp")).isNull()
+        assertThat(engine.shortcut("")).isNull()
+    }
+
+    @Test fun aShortcutNameNeedsTwoCharactersAndNoSpace() {
+        assertThat(Shortcut.validate("pp", "text")).isNull()
+        assertThat(Shortcut.validate("के", "text")).isNull()
+        assertThat(Shortcut.validate("a", "text")).isEqualTo(ShortcutError.TRIGGER_TOO_SHORT)
+        assertThat(Shortcut.validate(" a ", "text")).isEqualTo(ShortcutError.TRIGGER_TOO_SHORT)
+        assertThat(Shortcut.validate("", "text")).isEqualTo(ShortcutError.EMPTY_TRIGGER)
+        assertThat(Shortcut.validate("a b", "text")).isEqualTo(ShortcutError.TRIGGER_HAS_SPACE)
+        assertThat(Shortcut.validate("x".repeat(Shortcut.MAX_TRIGGER_LENGTH + 1), "text")).isEqualTo(ShortcutError.TRIGGER_TOO_LONG)
+        assertThat(Shortcut.validate("pp", " ")).isEqualTo(ShortcutError.EMPTY_EXPANSION)
+    }
+
     @Test fun nextWordPredictionUsesLearnedBigrams() {
         personal.learn("कस्तो", previous = "तपाईं", phoneticKey = null)
         personal.learn("कस्तो", previous = "तपाईं", phoneticKey = null)

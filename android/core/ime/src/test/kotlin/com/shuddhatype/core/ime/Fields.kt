@@ -26,6 +26,9 @@ object Fields {
     val RAW_KEYS = EditorField(InputType.TYPE_NULL)
     val SEARCH = EditorField(TEXT_CLASS, EditorInfo.IME_ACTION_SEARCH)
 
+    /** A field that asks for Latin letters, such as an account name. */
+    val LATIN_WANTED = EditorField(TEXT_CLASS, EditorInfo.IME_FLAG_FORCE_ASCII or EditorInfo.IME_ACTION_NEXT)
+
     val SECRET = listOf(PASSWORD, VISIBLE_PASSWORD, WEB_PASSWORD, NUMBER_PIN, OTP_HINT, NEPALI_PASSWORD_HINT)
     val ADDRESS = listOf(EMAIL, WEB_EMAIL, URI)
     val NUMERIC = listOf(NUMBER, PHONE, DATETIME, NUMBER_PIN)

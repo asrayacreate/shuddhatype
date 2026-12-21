@@ -45,6 +45,7 @@
     <string name="settings_typing_learning">Learn my words</string>
     <string name="settings_typing_learning_summary">Remembers words you use often, on this phone only. Never in password fields.</string>
     <string name="settings_typing_shortcuts">Expand shortcuts while typing</string>
+    <string name="settings_typing_shortcuts_summary">Type the short name and press space, and the full text is written. Works with word suggestions off too.</string>
     <string name="settings_typing_amount">Amount in words</string>
     <string name="settings_typing_amount_summary">Typing a figure of 2 to 9 digits offers it written out: एक लाख तेइस हजार…, १,२३,४५६ and in English.</string>
     <string name="settings_typing_section_gestures">Finger movements</string>
@@ -112,8 +113,11 @@
     <string name="settings_shortcut_saved">Shortcut saved</string>
     <string name="settings_shortcut_deleted">Shortcut deleted</string>
     <string name="settings_shortcut_secret_note">Do not keep passwords, OTPs or PINs here. Names such as pw, otp, pin or password are not accepted.</string>
+    <string name="settings_shortcut_note_devanagari">A name in Devanagari expands by itself only on the Devanagari keyboard (दे). To have it expand while typing in Roman, give it a name in English letters.</string>
+    <string name="settings_shortcut_note_tap_only">A name with a digit, a symbol or two scripts mixed does not expand while typing. This shortcut can still be put in from the tools row of the keyboard.</string>
     <string name="settings_shortcut_error_empty_trigger">Write a short name.</string>
     <string name="settings_shortcut_error_space">The short name cannot have a space in it.</string>
+    <string name="settings_shortcut_error_short_trigger">The short name needs at least %1$d letters.</string>
     <string name="settings_shortcut_error_long_trigger">The short name is too long. Use %1$d letters or fewer.</string>
     <string name="settings_shortcut_error_empty_text">Write the full text.</string>
     <string name="settings_shortcut_error_long_text">The text is too long. Use %1$d letters or fewer.</string>

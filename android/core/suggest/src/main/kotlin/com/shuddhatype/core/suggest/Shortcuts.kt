@@ -10,6 +10,8 @@ data class Shortcut(
     val usageCount: Int = 0,
 ) {
     companion object {
+        /** One letter would fire all the time by accident: "a" is a word, and so is "म". */
+        const val MIN_TRIGGER_LENGTH = 2
         const val MAX_TRIGGER_LENGTH = 24
         const val MAX_EXPANSION_LENGTH = 2_000
 
@@ -19,6 +21,7 @@ data class Shortcut(
         fun validate(trigger: String, expansion: String): ShortcutError? = when {
             normalizeTrigger(trigger).isEmpty() -> ShortcutError.EMPTY_TRIGGER
             normalizeTrigger(trigger).any { it.isWhitespace() } -> ShortcutError.TRIGGER_HAS_SPACE
+            normalizeTrigger(trigger).length < MIN_TRIGGER_LENGTH -> ShortcutError.TRIGGER_TOO_SHORT
             normalizeTrigger(trigger).length > MAX_TRIGGER_LENGTH -> ShortcutError.TRIGGER_TOO_LONG
             expansion.isBlank() -> ShortcutError.EMPTY_EXPANSION
             expansion.length > MAX_EXPANSION_LENGTH -> ShortcutError.EXPANSION_TOO_LONG
@@ -27,7 +30,7 @@ data class Shortcut(
     }
 }
 
-enum class ShortcutError { EMPTY_TRIGGER, TRIGGER_HAS_SPACE, TRIGGER_TOO_LONG, EMPTY_EXPANSION, EXPANSION_TOO_LONG }
+enum class ShortcutError { EMPTY_TRIGGER, TRIGGER_HAS_SPACE, TRIGGER_TOO_SHORT, TRIGGER_TOO_LONG, EMPTY_EXPANSION, EXPANSION_TOO_LONG }
 
 interface ShortcutRepository {
     val shortcuts: Flow<List<Shortcut>>

@@ -17,6 +17,7 @@ import kotlin.math.roundToInt
 enum class ShortcutFormError {
     EMPTY_TRIGGER,
     TRIGGER_HAS_SPACE,
+    TRIGGER_TOO_SHORT,
     TRIGGER_TOO_LONG,
     EMPTY_EXPANSION,
     EXPANSION_TOO_LONG,
@@ -29,6 +30,18 @@ enum class ShortcutFormError {
 
     /** The phone could not write the file (for example, storage is full). */
     STORAGE,
+}
+
+/**
+ * What the form says under a short name that typing cannot expand everywhere. Such a shortcut
+ * is still saved: it can always be tapped in from the keyboard's tools row.
+ */
+enum class TriggerNote {
+    /** Written in Devanagari: it is typed as one word only on the Devanagari keyboard. */
+    DEVANAGARI_KEYBOARD_ONLY,
+
+    /** Has a digit, a symbol or two scripts: no keyboard types it as one word. */
+    TAP_ONLY,
 }
 
 /** Why a letter of the user's own cannot be saved, in terms the screen can explain. */
@@ -87,6 +100,24 @@ object SettingsRules {
     /** Problems the form can show while the user is still typing. */
     fun checkShortcut(trigger: String, expansion: String): ShortcutFormError? = Shortcut.validate(trigger, expansion)?.toFormError()
 
+    /**
+     * Whether typing [trigger] and a space can expand it. The keyboard expands a whole word:
+     * English letters on the Roman and English keyboards, Devanagari letters on the Devanagari
+     * one. A digit or a symbol ends the word before it could match.
+     */
+    fun triggerNote(trigger: String): TriggerNote? {
+        val name = Shortcut.normalizeTrigger(trigger)
+        return when {
+            name.isEmpty() -> null
+            name.all { it in 'a'..'z' } -> null
+            name.all(::isDevanagariLetter) -> TriggerNote.DEVANAGARI_KEYBOARD_ONLY
+            else -> TriggerNote.TAP_ONLY
+        }
+    }
+
+    /** A Devanagari letter or sign that is part of a word: not a digit, not । or ॥. */
+    private fun isDevanagariLetter(c: Char): Boolean = c in '\u0900'..'\u097F' && c != '\u0964' && c != '\u0965' && c !in '\u0966'..'\u096F'
+
     /** What storage said about a save; null when it was saved. */
     fun errorOf(result: SaveShortcutResult): ShortcutFormError? = when (result) {
         is SaveShortcutResult.Saved -> null
@@ -124,6 +155,7 @@ object SettingsRules {
     private fun ShortcutError.toFormError(): ShortcutFormError = when (this) {
         ShortcutError.EMPTY_TRIGGER -> ShortcutFormError.EMPTY_TRIGGER
         ShortcutError.TRIGGER_HAS_SPACE -> ShortcutFormError.TRIGGER_HAS_SPACE
+        ShortcutError.TRIGGER_TOO_SHORT -> ShortcutFormError.TRIGGER_TOO_SHORT
         ShortcutError.TRIGGER_TOO_LONG -> ShortcutFormError.TRIGGER_TOO_LONG
         ShortcutError.EMPTY_EXPANSION -> ShortcutFormError.EMPTY_EXPANSION
         ShortcutError.EXPANSION_TOO_LONG -> ShortcutFormError.EXPANSION_TOO_LONG

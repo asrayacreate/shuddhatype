@@ -269,6 +269,7 @@ private fun TypingPage(settings: KeyboardSettings, actions: SettingsActions, pad
         )
         SwitchRow(
             title = stringResource(R.string.settings_typing_shortcuts),
+            summary = stringResource(R.string.settings_typing_shortcuts_summary),
             checked = typing.shortcutsEnabled,
             onChange = { on -> actions.update { it.copy(typing = it.typing.copy(shortcutsEnabled = on)) } },
         )

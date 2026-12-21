@@ -700,6 +700,12 @@ class KeyboardController(
             } else {
                 current.default?.let { output = it.text }
             }
+        } else if (reason.mayCorrect) {
+            // Word suggestions are off. A shortcut is no suggestion: it is the user's own rule.
+            ownShortcut(typed)?.let {
+                output = it.expansion
+                shortcutId = it.id
+            }
         }
         editor.commitText(output)
         shortcutId?.let(host::onShortcutUsed)
@@ -751,7 +757,10 @@ class KeyboardController(
 
     private fun requestSuggestions() {
         resultReady = false
-        if (!policy.suggestions && language != InputLanguage.NEPALI_ROMAN) {
+        // With word suggestions off the strip still shows what the space bar is about to write
+        // when the letters typed are one of the user's shortcuts.
+        val own = if (policy.suggestions) null else ownShortcut(composing.toString())
+        if (!policy.suggestions && own == null && language != InputLanguage.NEPALI_ROMAN) {
             request = null
             clearStrip()
             return
@@ -760,12 +769,17 @@ class KeyboardController(
         request = wanted
         stripSource = StripSource.COMPOSING
         if (!policy.suggestions) {
-            stripItems = emptyList()
+            stripItems = listOfNotNull(own?.let { Suggestion(it.expansion, SuggestionKind.SHORTCUT, Double.MAX_VALUE, it.id) })
             stripHighlight = null
+            choices = emptyList()
             return
         }
         host.requestSuggestions(wanted)
     }
+
+    /** The shortcut the typed letters stand for, where shortcuts may expand at all. */
+    private fun ownShortcut(typed: String): Shortcut? =
+        if (policy.shortcuts && !keepAsTyped) engine.shortcut(typed) else null
 
     private fun buildRequest(typed: String) = SuggestionRequest(
         composing = typed,

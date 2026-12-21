@@ -37,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.shuddhatype.core.suggest.Shortcut
@@ -45,6 +46,7 @@ import com.shuddhatype.core.suggest.Shortcut
 private fun messageFor(error: ShortcutFormError): Int = when (error) {
     ShortcutFormError.EMPTY_TRIGGER -> R.string.settings_shortcut_error_empty_trigger
     ShortcutFormError.TRIGGER_HAS_SPACE -> R.string.settings_shortcut_error_space
+    ShortcutFormError.TRIGGER_TOO_SHORT -> R.string.settings_shortcut_error_short_trigger
     ShortcutFormError.TRIGGER_TOO_LONG -> R.string.settings_shortcut_error_long_trigger
     ShortcutFormError.EMPTY_EXPANSION -> R.string.settings_shortcut_error_empty_text
     ShortcutFormError.EXPANSION_TOO_LONG -> R.string.settings_shortcut_error_long_text
@@ -53,15 +55,20 @@ private fun messageFor(error: ShortcutFormError): Int = when (error) {
     ShortcutFormError.STORAGE -> R.string.settings_storage_failed
 }
 
-/** The number a "too long" message mentions. */
+/** The number a "too short" or "too long" message mentions. */
 private fun limitFor(error: ShortcutFormError): Int = when (error) {
+    ShortcutFormError.TRIGGER_TOO_SHORT -> Shortcut.MIN_TRIGGER_LENGTH
     ShortcutFormError.TRIGGER_TOO_LONG -> Shortcut.MAX_TRIGGER_LENGTH
     ShortcutFormError.EXPANSION_TOO_LONG -> Shortcut.MAX_EXPANSION_LENGTH
     else -> 0
 }
 
 private fun isAboutTrigger(error: ShortcutFormError?): Boolean = when (error) {
-    ShortcutFormError.EMPTY_TRIGGER, ShortcutFormError.TRIGGER_HAS_SPACE, ShortcutFormError.TRIGGER_TOO_LONG -> true
+    ShortcutFormError.EMPTY_TRIGGER,
+    ShortcutFormError.TRIGGER_HAS_SPACE,
+    ShortcutFormError.TRIGGER_TOO_SHORT,
+    ShortcutFormError.TRIGGER_TOO_LONG,
+    -> true
     else -> false
 }
 
@@ -198,7 +205,23 @@ private fun ShortcutForm(
                     placeholder = { Text(stringResource(R.string.settings_shortcut_trigger_hint)) },
                     singleLine = true,
                     isError = isAboutTrigger(error),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, imeAction = ImeAction.Next),
+                    // Asks the keyboard for English letters and for no correction: the name is
+                    // typed as "pp", not as प्प, and stays exactly what was typed.
+                    keyboardOptions = KeyboardOptions(
+                        capitalization = KeyboardCapitalization.None,
+                        autoCorrectEnabled = false,
+                        keyboardType = KeyboardType.Ascii,
+                        imeAction = ImeAction.Next,
+                    ),
+                    supportingText = when (SettingsRules.triggerNote(trigger)) {
+                        TriggerNote.DEVANAGARI_KEYBOARD_ONLY -> {
+                            { Text(stringResource(R.string.settings_shortcut_note_devanagari)) }
+                        }
+                        TriggerNote.TAP_ONLY -> {
+                            { Text(stringResource(R.string.settings_shortcut_note_tap_only)) }
+                        }
+                        null -> null
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(12.dp))

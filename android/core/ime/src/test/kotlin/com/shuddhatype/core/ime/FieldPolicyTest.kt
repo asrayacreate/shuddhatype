@@ -158,6 +158,7 @@ class FieldPolicyTest {
             typing = TypingSettings(
                 suggestionsEnabled = false,
                 learningEnabled = false,
+                shortcutsEnabled = false,
                 glideTypingEnabled = false,
                 autoCapitalizeEnglish = false,
             ),
@@ -172,6 +173,38 @@ class FieldPolicyTest {
         assertThat(p.translation).isFalse()
         assertThat(p.autoCapitalize).isFalse()
         assertThat(p.voice).isTrue()
+    }
+
+    @Test
+    fun `shortcuts have their own switch and do not need word suggestions`() {
+        val noSuggestions = everythingOn.copy(typing = TypingSettings(suggestionsEnabled = false))
+        val p = policy(Fields.TEXT, noSuggestions)
+        assertThat(p.suggestions).isFalse()
+        assertThat(p.autoCorrect).isFalse()
+        assertThat(p.shortcuts).isTrue()
+
+        val noShortcuts = everythingOn.copy(typing = TypingSettings(shortcutsEnabled = false))
+        assertThat(policy(Fields.TEXT, noShortcuts).shortcuts).isFalse()
+        assertThat(policy(Fields.TEXT, noShortcuts).suggestions).isTrue()
+        // Tapping a saved snippet in is switched off with them.
+        assertThat(policy(Fields.TEXT, noShortcuts).snippets).isFalse()
+    }
+
+    @Test
+    fun `a field that asks for Latin letters starts in English and is typed exactly`() {
+        val p = policy(Fields.LATIN_WANTED)
+        assertThat(p.startInEnglish).isTrue()
+        assertThat(p.latinOnly).isFalse()
+        assertThat(p.autoCorrect).isFalse()
+        assertThat(p.shortcuts).isFalse()
+        assertThat(p.learning).isFalse()
+        // It is still an ordinary field: nothing about it is secret.
+        assertThat(p.secret).isFalse()
+        assertThat(p.sensitive).isFalse()
+        assertThat(p.literal).isFalse()
+        assertThat(p.snippets).isTrue()
+        // An ordinary field does not start in English.
+        assertThat(policy(Fields.TEXT).startInEnglish).isFalse()
     }
 
     @Test

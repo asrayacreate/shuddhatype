@@ -45,6 +45,7 @@
     <string name="settings_typing_learning">मेरा शब्द सिक्ने</string>
     <string name="settings_typing_learning_summary">तपाईंले धेरै लेख्ने शब्द यही फोनमा मात्र सम्झन्छ। पासवर्ड लेख्ने ठाउँमा कहिल्यै सिक्दैन।</string>
     <string name="settings_typing_shortcuts">टाइप गर्दा सर्टकट फैलाउने</string>
+    <string name="settings_typing_shortcuts_summary">छोटो नाम लेखेर स्पेस थिच्दा पूरा पाठ आउँछ। शब्द सुझाव बन्द हुँदा पनि चल्छ।</string>
     <string name="settings_typing_amount">रकम अक्षरमा</string>
     <string name="settings_typing_amount_summary">२ देखि ९ अंकको रकम टाइप गर्दा त्यही रकम शब्दमा देखाउँछ: एक लाख तेइस हजार…, १,२३,४५६ र अंग्रेजीमा।</string>
     <string name="settings_typing_section_gestures">औंलाको चाल</string>
@@ -112,8 +113,11 @@
     <string name="settings_shortcut_saved">सर्टकट सेभ भयो</string>
     <string name="settings_shortcut_deleted">सर्टकट मेटियो</string>
     <string name="settings_shortcut_secret_note">यहाँ पासवर्ड, OTP वा PIN नराख्नुहोस्। pw, otp, pin वा password जस्ता नाम स्वीकार हुँदैनन्।</string>
+    <string name="settings_shortcut_note_devanagari">देवनागरी नाम देवनागरी किबोर्ड (दे) मा मात्र आफैँ फैलिन्छ। रोमनमा टाइप गर्दा फैलियोस् भन्न अंग्रेजी अक्षरको नाम राख्नुहोस्।</string>
+    <string name="settings_shortcut_note_tap_only">अंक, चिह्न वा दुई लिपि मिसिएको नाम टाइप गर्दा आफैँ फैलिँदैन। यो सर्टकट किबोर्डको औजार लहरबाट थिचेर भने राख्न मिल्छ।</string>
     <string name="settings_shortcut_error_empty_trigger">छोटो नाम लेख्नुहोस्।</string>
     <string name="settings_shortcut_error_space">छोटो नाममा खाली ठाउँ हुनु हुँदैन।</string>
+    <string name="settings_shortcut_error_short_trigger">छोटो नाम कम्तीमा %1$d अक्षरको हुनुपर्छ।</string>
     <string name="settings_shortcut_error_long_trigger">छोटो नाम धेरै लामो भयो। %1$d वा कम अक्षर राख्नुहोस्।</string>
     <string name="settings_shortcut_error_empty_text">पूरा पाठ लेख्नुहोस्।</string>
     <string name="settings_shortcut_error_long_text">पाठ धेरै लामो भयो। %1$d वा कम अक्षर राख्नुहोस्।</string>
