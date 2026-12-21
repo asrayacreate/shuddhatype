@@ -40,6 +40,8 @@ dependencies {
     api(project(":core:common"))
     api(project(":data:storage"))
     implementation(project(":core:suggest"))
+    // The Preeti page converts with the engine itself.
+    implementation(project(":core:nepali"))
     implementation(project(":core:theme"))
     // Only for the live keyboard preview on the appearance page.
     implementation(project(":core:ime"))

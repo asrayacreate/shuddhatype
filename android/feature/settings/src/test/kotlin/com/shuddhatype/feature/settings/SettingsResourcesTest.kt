@@ -71,8 +71,25 @@ class SettingsResourcesTest {
     @Test
     fun `every page of the screen has a title`() {
         assertThat(SettingsPage.entries.map { it.name }).containsExactly(
-            "HOME", "LANGUAGES", "TYPING", "APPEARANCE", "FEEDBACK", "VOICE", "SHORTCUTS", "TEMPLATES", "PRIVACY", "ABOUT",
+            "HOME", "LANGUAGES", "TYPING", "APPEARANCE", "FEEDBACK", "VOICE", "SHORTCUTS", "TEMPLATES", "CONVERTER", "PRIVACY",
+            "ABOUT",
         )
+    }
+
+    @Test
+    fun `the Preeti page says what it does with the text and names both directions`() {
+        assertThat(nepali.getValue("settings_home_converter")).isEqualTo("Preeti ↔ युनिकोड")
+        assertThat(nepali.getValue("settings_converter_to_unicode")).isEqualTo("Preeti → युनिकोड")
+        assertThat(nepali.getValue("settings_converter_to_preeti")).isEqualTo("युनिकोड → Preeti")
+        // What a screen reader says in place of the arrows.
+        assertThat(nepali.getValue("settings_converter_to_unicode_spoken")).doesNotContain("→")
+        assertThat(nepali.getValue("settings_converter_to_preeti_spoken")).doesNotContain("→")
+        // The promise for pasted documents: not saved, not sent.
+        assertThat(nepali.getValue("settings_converter_privacy")).contains("सेभ हुँदैन")
+        assertThat(nepali.getValue("settings_converter_privacy")).contains("फोनबाहिर जाँदैन")
+        // The sample shown to explain what Preeti text looks like really is a word in Preeti.
+        assertThat(nepali.getValue("settings_converter_to_unicode_note")).contains("g]kfn")
+        assertThat(ConverterRules.convert(ConvertDirection.TO_UNICODE, "g]kfn").text).isEqualTo("नेपाल")
     }
 
     @Test

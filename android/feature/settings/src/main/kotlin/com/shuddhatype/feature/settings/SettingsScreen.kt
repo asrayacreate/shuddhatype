@@ -63,6 +63,7 @@ enum class SettingsPage(@StringRes val title: Int) {
     VOICE(R.string.settings_home_voice),
     SHORTCUTS(R.string.settings_home_shortcuts),
     TEMPLATES(R.string.settings_home_templates),
+    CONVERTER(R.string.settings_home_converter),
     PRIVACY(R.string.settings_home_privacy),
     ABOUT(R.string.settings_home_about),
 }
@@ -71,11 +72,18 @@ enum class SettingsPage(@StringRes val title: Int) {
  * The whole settings screen.
  *
  * @param state null while the saved settings are still being read
+ * @param converter what the Preeti page holds; kept by the caller so that it survives rotation
  * @param startPage the page to open on; the keyboard opens SHORTCUTS directly
  * @param onClose leaves the screen
  */
 @Composable
-fun SettingsApp(state: SettingsUiState?, actions: SettingsActions, startPage: SettingsPage, onClose: () -> Unit) {
+fun SettingsApp(
+    state: SettingsUiState?,
+    actions: SettingsActions,
+    converter: ConverterState,
+    startPage: SettingsPage,
+    onClose: () -> Unit,
+) {
     var page by rememberSaveable(startPage) { mutableStateOf(startPage) }
     val snackbars = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -112,6 +120,7 @@ fun SettingsApp(state: SettingsUiState?, actions: SettingsActions, startPage: Se
                 SettingsPage.VOICE -> VoicePage(settings, actions, padding)
                 SettingsPage.SHORTCUTS -> ShortcutsPage(state.shortcuts, actions, padding, notify)
                 SettingsPage.TEMPLATES -> TemplatesPage(state.templates, actions, padding, notify)
+                SettingsPage.CONVERTER -> ConverterPage(converter, padding, notify)
                 SettingsPage.PRIVACY -> PrivacyPage(state, actions, padding, notify)
                 SettingsPage.ABOUT -> AboutPage(padding)
             }
@@ -183,6 +192,10 @@ private fun HomePage(state: SettingsUiState, padding: PaddingValues, onOpen: (Se
             stringResource(R.string.settings_home_templates),
             stringResource(R.string.settings_templates_summary, LetterTemplates.BUILT_IN.size, state.templates.size),
         ) { onOpen(SettingsPage.TEMPLATES) }
+        RowDivider()
+        NavRow(stringResource(R.string.settings_home_converter), stringResource(R.string.settings_home_converter_summary)) {
+            onOpen(SettingsPage.CONVERTER)
+        }
         RowDivider()
         val privacy = if (settings.incognito) {
             stringResource(R.string.settings_privacy_incognito_on)

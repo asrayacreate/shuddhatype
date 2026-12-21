@@ -17,6 +17,8 @@
     <string name="settings_home_voice_summary">Speak in Nepali or English</string>
     <string name="settings_home_shortcuts">Shortcuts</string>
     <string name="settings_home_templates">Letter templates</string>
+    <string name="settings_home_converter">Preeti ↔ Unicode</string>
+    <string name="settings_home_converter_summary">Turn old Preeti text into Unicode, or Unicode into Preeti</string>
     <string name="settings_home_privacy">Privacy and learned words</string>
     <string name="settings_home_about">About</string>
     <string name="settings_home_offline">What you type never leaves your phone — ShuddhaType has no internet permission. Learned words, shortcuts, letters and settings are kept only on this phone.</string>
@@ -187,4 +189,35 @@
     <string name="settings_about_developer">Developer</string>
     <string name="settings_about_address">Hetauda-2, Makwanpur, Nepal</string>
     <string name="settings_about_section_privacy">Privacy</string>
+
+    <!-- Preeti converter -->
+    <string name="settings_converter_intro">Turn old documents, letters and notices written in the Preeti font into Unicode, or Unicode text into Preeti. Paste the text, tap Convert, then copy the result.</string>
+    <string name="settings_converter_to_unicode">Preeti → Unicode</string>
+    <string name="settings_converter_to_preeti">Unicode → Preeti</string>
+    <string name="settings_converter_to_unicode_spoken">Preeti to Unicode</string>
+    <string name="settings_converter_to_preeti_spoken">Unicode to Preeti</string>
+    <string name="settings_converter_to_unicode_note">Where the Preeti font is missing, such text looks like English letters, for example “g]kfn”. Paste those letters here. English words mixed into it are converted as well, so read the result once and correct it.</string>
+    <string name="settings_converter_to_preeti_note">The result looks like English letters. Paste it where the Preeti font is installed, such as Word, and choose the Preeti font to see it in Nepali. English words, e-mail addresses and links stay as they are (choose another font for them), and figures show as Nepali figures.</string>
+    <string name="settings_converter_preeti_text">Preeti text</string>
+    <string name="settings_converter_unicode_text">Unicode text</string>
+    <string name="settings_converter_paste_preeti">Paste the Preeti text here</string>
+    <string name="settings_converter_paste_unicode">Paste the Unicode text here</string>
+    <string name="settings_converter_result_hint">The converted text appears here</string>
+    <string name="settings_converter_paste">Paste</string>
+    <string name="settings_converter_clear">Clear</string>
+    <string name="settings_converter_convert">Convert</string>
+    <string name="settings_converter_working">Converting…</string>
+    <string name="settings_converter_copy">Copy the result</string>
+    <string name="settings_converter_clip_label">Converted text</string>
+    <string name="settings_converter_out_of_date">The text above or the direction has changed. Tap Convert again for a new result.</string>
+    <string name="settings_converter_lacking">The Preeti font cannot draw these signs: %1$s. In that font they show as other letters, so after pasting, choose another font for just these signs.</string>
+    <string name="settings_converter_privacy">This happens on the phone itself. Text pasted here is not saved anywhere and does not leave the phone.</string>
+    <string name="settings_converter_error_empty">First paste the text into the box above.</string>
+    <string name="settings_converter_error_already_unicode">This text is in Unicode already. To turn it into Preeti, choose “Unicode → Preeti” above.</string>
+    <string name="settings_converter_error_not_preeti">This does not look like Preeti text.</string>
+    <string name="settings_converter_error_no_devanagari">No Devanagari letters were found in this text. If it is Preeti text, choose “Preeti → Unicode” above.</string>
+    <string name="settings_converter_error_too_long">Up to %1$d characters can be converted at a time. Paste a long text in parts.</string>
+    <string name="settings_converter_error_nothing_to_paste">There is no text on the clipboard. First copy the text you want to convert.</string>
+    <string name="settings_converter_error_nothing_to_copy">Tap Convert first.</string>
+    <string name="settings_converter_error_failed">This text could not be converted. Try again with a smaller part of it.</string>
 </resources>

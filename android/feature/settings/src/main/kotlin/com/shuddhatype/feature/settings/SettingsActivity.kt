@@ -28,7 +28,13 @@ class SettingsActivity : ComponentActivity() {
         setContent {
             ShuddhaTheme {
                 val state by model.state.collectAsStateWithLifecycle()
-                SettingsApp(state = state, actions = model, startPage = startPage, onClose = ::finish)
+                SettingsApp(
+                    state = state,
+                    actions = model,
+                    converter = model.converter,
+                    startPage = startPage,
+                    onClose = ::finish,
+                )
             }
         }
     }

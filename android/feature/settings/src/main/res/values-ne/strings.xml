@@ -17,6 +17,8 @@
     <string name="settings_home_voice_summary">नेपाली वा अंग्रेजीमा बोलेर लेख्नुहोस्</string>
     <string name="settings_home_shortcuts">सर्टकट</string>
     <string name="settings_home_templates">पत्रका ढाँचा</string>
+    <string name="settings_home_converter">Preeti ↔ युनिकोड</string>
+    <string name="settings_home_converter_summary">पुराना Preeti लेख युनिकोडमा, वा युनिकोड लेख Preeti मा बदल्नुहोस्</string>
     <string name="settings_home_privacy">गोपनीयता र सिकेका शब्द</string>
     <string name="settings_home_about">बारेमा</string>
     <string name="settings_home_offline">तपाईंले टाइप गरेको कुरा फोनबाहिर जाँदैन — शुद्ध टाइपसँग इन्टरनेट अनुमति छैन। सिकेका शब्द, सर्टकट, ढाँचा र सेटिङ यही फोनमा मात्र रहन्छन्।</string>
@@ -187,4 +189,35 @@
     <string name="settings_about_developer">विकासकर्ता</string>
     <string name="settings_about_address">हेटौंडा-२, मकवानपुर, नेपाल</string>
     <string name="settings_about_section_privacy">गोपनीयता</string>
+
+    <!-- Preeti converter -->
+    <string name="settings_converter_intro">Preeti फन्टमा लेखिएका पुराना कागजात, पत्र र सूचनालाई युनिकोडमा बदल्नुहोस्, वा युनिकोड लेखलाई Preeti मा। लेख टाँस्नुहोस्, “बदल्नुहोस्” थिच्नुहोस्, अनि नतिजा कपी गर्नुहोस्।</string>
+    <string name="settings_converter_to_unicode">Preeti → युनिकोड</string>
+    <string name="settings_converter_to_preeti">युनिकोड → Preeti</string>
+    <string name="settings_converter_to_unicode_spoken">Preeti बाट युनिकोडमा</string>
+    <string name="settings_converter_to_preeti_spoken">युनिकोडबाट Preeti मा</string>
+    <string name="settings_converter_to_unicode_note">Preeti फन्ट नभएको ठाउँमा यस्तो लेख अंग्रेजी अक्षर जस्तो देखिन्छ, जस्तै “g]kfn”। त्यही अक्षर यहाँ टाँस्नुहोस्। बीचमा परेका अंग्रेजी शब्द पनि नेपाली अक्षरमा बदलिन्छन्, त्यसैले नतिजा एक पटक पढेर सच्याउनुहोस्।</string>
+    <string name="settings_converter_to_preeti_note">नतिजा अंग्रेजी अक्षर जस्तो देखिन्छ। त्यसलाई Preeti फन्ट भएको ठाउँमा (जस्तै Word) टाँसेर फन्ट Preeti छानेपछि नेपालीमा देखिन्छ। अंग्रेजी शब्द, इमेल र लिंक जस्ताको तस्तै रहन्छन् (तिनमा अर्को फन्ट छान्नुहोस्), र अंक नेपाली अंकमा देखिन्छन्।</string>
+    <string name="settings_converter_preeti_text">Preeti लेख</string>
+    <string name="settings_converter_unicode_text">युनिकोड लेख</string>
+    <string name="settings_converter_paste_preeti">Preeti लेख यहाँ टाँस्नुहोस्</string>
+    <string name="settings_converter_paste_unicode">युनिकोड लेख यहाँ टाँस्नुहोस्</string>
+    <string name="settings_converter_result_hint">बदलिएको लेख यहाँ आउँछ</string>
+    <string name="settings_converter_paste">टाँस्नुहोस्</string>
+    <string name="settings_converter_clear">खाली गर्नुहोस्</string>
+    <string name="settings_converter_convert">बदल्नुहोस्</string>
+    <string name="settings_converter_working">बदलिँदै छ…</string>
+    <string name="settings_converter_copy">नतिजा कपी गर्नुहोस्</string>
+    <string name="settings_converter_clip_label">बदलिएको लेख</string>
+    <string name="settings_converter_out_of_date">माथिको लेख वा बदल्ने दिशा फेरिएको छ। नयाँ नतिजाका लागि फेरि “बदल्नुहोस्” थिच्नुहोस्।</string>
+    <string name="settings_converter_lacking">Preeti फन्टले यी चिह्न देखाउन सक्दैन: %1$s। त्यो फन्टमा यी अर्कै अक्षर भएर देखिन्छन्, त्यसैले टाँसेपछि यी चिह्नमा मात्र अर्को फन्ट छान्नुहोस्।</string>
+    <string name="settings_converter_privacy">यो काम फोनभित्रै हुन्छ। यहाँ टाँसेको लेख कतै सेभ हुँदैन र फोनबाहिर जाँदैन।</string>
+    <string name="settings_converter_error_empty">पहिले माथिको बाकसमा लेख टाँस्नुहोस्।</string>
+    <string name="settings_converter_error_already_unicode">यो लेख पहिले नै युनिकोडमा छ। यसलाई Preeti मा बदल्न माथि “युनिकोड → Preeti” छान्नुहोस्।</string>
+    <string name="settings_converter_error_not_preeti">यो Preeti लेख जस्तो देखिएन।</string>
+    <string name="settings_converter_error_no_devanagari">यस लेखमा देवनागरी अक्षर भेटिएन। यो Preeti लेख हो भने माथि “Preeti → युनिकोड” छान्नुहोस्।</string>
+    <string name="settings_converter_error_too_long">एक पटकमा %1$d अक्षरसम्म मात्र बदल्न मिल्छ। लामो लेख टुक्रा-टुक्रा गरेर टाँस्नुहोस्।</string>
+    <string name="settings_converter_error_nothing_to_paste">क्लिपबोर्डमा कुनै लेख छैन। पहिले बदल्नुपर्ने लेख कपी गर्नुहोस्।</string>
+    <string name="settings_converter_error_nothing_to_copy">पहिले “बदल्नुहोस्” थिच्नुहोस्।</string>
+    <string name="settings_converter_error_failed">यो लेख बदल्न सकिएन। लेखको सानो भाग टाँसेर फेरि प्रयास गर्नुहोस्।</string>
 </resources>

@@ -9,6 +9,7 @@ import com.shuddhatype.core.suggest.Shortcut
 import com.shuddhatype.data.storage.SavedTemplate
 import com.shuddhatype.data.storage.ShuddhaStorage
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -60,6 +61,9 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         ) { settings, shortcuts, learned, templates ->
             SettingsUiState(settings, shortcuts, learned, templates)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    /** What the Preeti page holds. In memory only: it goes when the settings screen is left. */
+    val converter = ConverterState(viewModelScope, Dispatchers.Default)
 
     override fun update(transform: (KeyboardSettings) -> KeyboardSettings) {
         viewModelScope.launch { writing("settings") { controller.update(transform) } }
