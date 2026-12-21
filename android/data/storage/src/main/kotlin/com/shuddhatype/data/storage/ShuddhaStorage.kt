@@ -26,8 +26,8 @@ data class ResetResult(
 
 /**
  * Everything the keyboard keeps on the phone: settings, the personal learned-word model, the
- * user's shortcuts and the user's own letters. Small JSON files in the app's private no-backup
- * folder.
+ * user's shortcuts, the user's own letters and the recently used emoji. Small JSON files in the
+ * app's private no-backup folder.
  *
  * Privacy by construction:
  * - local only: this module has no network code and asks for no permission;
@@ -44,20 +44,28 @@ class ShuddhaStorage private constructor(
     val personalModel: FilePersonalModelStore,
     val shortcuts: FileShortcutRepository,
     val templates: FileTemplateRepository,
+    val recentEmoji: FileRecentEmojiStore,
 ) {
 
     /**
-     * Erases every learned word, word pair and Roman choice. Settings, shortcuts and letters stay.
-     * Learning steps that were still waiting to be written are dropped, not written afterwards.
+     * Erases what the keyboard picked up from use: every learned word, word pair and Roman
+     * choice, and the recently used emoji. Settings, shortcuts and letters stay. Learning steps
+     * that were still waiting to be written are dropped, not written afterwards.
      */
-    suspend fun clearLearnedData() = personalModel.clearAll()
+    suspend fun clearLearnedData() {
+        try {
+            personalModel.clearAll()
+        } finally {
+            recentEmoji.clear()
+        }
+    }
 
     /**
      * One tap, everything gone: learned data, shortcuts and the user's own letters are erased
      * and settings return to their defaults. Every part is attempted even when another fails.
      */
     suspend fun resetEverything(keepOnboarding: Boolean = true): ResetResult = ResetResult(
-        learnedDataCleared = attempt("learned data") { personalModel.clearAll() },
+        learnedDataCleared = attempt("learned data") { clearLearnedData() },
         shortcutsCleared = attempt("shortcuts") { shortcuts.clearAll() },
         templatesCleared = attempt("letters") { templates.clearAll() },
         settingsReset = attempt("settings") { settings.resetToDefaults(keepOnboarding) },
@@ -78,6 +86,7 @@ class ShuddhaStorage private constructor(
         internal const val PERSONAL_MODEL_FILE = "personal_model.json"
         internal const val SHORTCUTS_FILE = "shortcuts.json"
         internal const val TEMPLATES_FILE = "templates.json"
+        internal const val EMOJI_FILE = "emoji.json"
 
         @Volatile
         private var instance: ShuddhaStorage? = null
@@ -116,6 +125,9 @@ class ShuddhaStorage private constructor(
                 ),
                 templates = FileTemplateRepository(
                     open(File(directory, TEMPLATES_FILE), TemplatesFile.serializer(), TemplatesFile(), scope),
+                ),
+                recentEmoji = FileRecentEmojiStore(
+                    open(File(directory, EMOJI_FILE), EmojiFile.serializer(), EmojiFile(), scope),
                 ),
             )
             // The personal model is cleaned by load(); the shortcut and letter files are cleaned here.

@@ -23,6 +23,16 @@ class TextClassifierTest {
     }
 
     @Test
+    fun emojiArePicturesAndNothingElse() {
+        for (emoji in listOf("😀", "🙏", "❤️", "✌️", "⭐", "☕", "🇳🇵", "🕉️", "👍🏽", "👨‍👩‍👧", "😀😀")) {
+            assertThat(TextClassifier.isEmoji(emoji)).isTrue()
+        }
+        for (text in listOf("", "a", "क", "7", " ", "!", "😀a", "a😀", "😀 ", "😀.", "नमस्ते🙏", "\uFE0F", "\u200D")) {
+            assertThat(TextClassifier.isEmoji(text)).isFalse()
+        }
+    }
+
+    @Test
     fun scriptDetection() {
         assertThat(TextClassifier.containsDevanagari("ke cha")).isFalse()
         assertThat(TextClassifier.containsDevanagari("के छ")).isTrue()
