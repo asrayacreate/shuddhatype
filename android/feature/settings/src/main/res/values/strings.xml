@@ -18,7 +18,8 @@
     <string name="settings_home_shortcuts">Shortcuts</string>
     <string name="settings_home_templates">Letter templates</string>
     <string name="settings_home_privacy">Privacy and learned words</string>
-    <string name="settings_home_offline">ShuddhaType has no internet permission. Learned words, shortcuts, letters and settings are kept only on this phone.</string>
+    <string name="settings_home_about">About</string>
+    <string name="settings_home_offline">What you type never leaves your phone — ShuddhaType has no internet permission. Learned words, shortcuts, letters and settings are kept only on this phone.</string>
 
     <!-- Languages -->
     <string name="settings_lang_section_keyboards">Keyboards</string>
@@ -59,10 +60,11 @@
 
     <!-- Look -->
     <string name="settings_look_preview">Preview</string>
-    <string name="settings_look_theme">Colours</string>
-    <string name="settings_look_theme_system">Same as the phone</string>
+    <string name="settings_look_theme">Theme</string>
+    <string name="settings_look_theme_system">System</string>
     <string name="settings_look_theme_light">Light</string>
     <string name="settings_look_theme_dark">Dark</string>
+    <string name="settings_look_theme_note">“System” follows the light or dark mode of your phone.</string>
     <string name="settings_look_contrast">High contrast</string>
     <string name="settings_look_contrast_summary">Stronger colours that are easier to read</string>
     <string name="settings_look_section_size">Size</string>
@@ -178,4 +180,9 @@
     <string name="settings_privacy_section_promises">How your typing is protected</string>
     <string name="settings_privacy_never">In password, OTP and PIN fields the keyboard does not suggest, learn or listen.</string>
     <string name="settings_privacy_backup">Your learned words, shortcuts and letters are not copied to cloud backups.</string>
+    <string name="settings_privacy_voice">Only when you type by voice, what you say goes to the speech service of your phone, and that service may use the internet.</string>
+    <string name="settings_about_version">Version %1$s</string>
+    <string name="settings_about_developer">Developer</string>
+    <string name="settings_about_address">Hetauda-2, Makwanpur, Nepal</string>
+    <string name="settings_about_section_privacy">Privacy</string>
 </resources>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -22,6 +23,9 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
@@ -37,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -59,6 +64,7 @@ enum class SettingsPage(@StringRes val title: Int) {
     SHORTCUTS(R.string.settings_home_shortcuts),
     TEMPLATES(R.string.settings_home_templates),
     PRIVACY(R.string.settings_home_privacy),
+    ABOUT(R.string.settings_home_about),
 }
 
 /**
@@ -107,6 +113,7 @@ fun SettingsApp(state: SettingsUiState?, actions: SettingsActions, startPage: Se
                 SettingsPage.SHORTCUTS -> ShortcutsPage(state.shortcuts, actions, padding, notify)
                 SettingsPage.TEMPLATES -> TemplatesPage(state.templates, actions, padding, notify)
                 SettingsPage.PRIVACY -> PrivacyPage(state, actions, padding, notify)
+                SettingsPage.ABOUT -> AboutPage(padding)
             }
         }
     }
@@ -183,21 +190,29 @@ private fun HomePage(state: SettingsUiState, padding: PaddingValues, onOpen: (Se
             stringResource(R.string.settings_privacy_learned, state.learnedWords)
         }
         NavRow(stringResource(R.string.settings_home_privacy), privacy) { onOpen(SettingsPage.PRIVACY) }
+        RowDivider()
+        NavRow(stringResource(R.string.settings_home_about), AboutInfo.DEVELOPER) { onOpen(SettingsPage.ABOUT) }
         Spacer(Modifier.height(16.dp))
-        Surface(
-            color = MaterialTheme.colorScheme.primaryContainer,
-            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.settings_home_offline),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(16.dp),
-            )
-        }
+        PromiseCard()
+    }
+}
+
+/** The one promise every page about privacy starts from: nothing typed leaves the phone. */
+@Composable
+private fun PromiseCard() {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.settings_home_offline),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }
 
@@ -331,15 +346,8 @@ private fun AppearancePage(settings: KeyboardSettings, actions: SettingsActions,
         )
 
         SectionTitle(stringResource(R.string.settings_look_theme))
-        Column(Modifier.selectableGroup()) {
-            ThemeMode.entries.forEach { mode ->
-                ChoiceRow(
-                    title = themeName(mode),
-                    selected = saved.themeMode == mode,
-                    onSelect = { save { it.copy(themeMode = mode) } },
-                )
-            }
-        }
+        ThemeButtons(selected = saved.themeMode, onSelect = { mode -> save { it.copy(themeMode = mode) } })
+        Note(stringResource(R.string.settings_look_theme_note))
         SwitchRow(
             title = stringResource(R.string.settings_look_contrast),
             summary = stringResource(R.string.settings_look_contrast_summary),
@@ -387,6 +395,32 @@ private fun AppearancePage(settings: KeyboardSettings, actions: SettingsActions,
             checked = saved.showKeyHints,
             onChange = { on -> save { it.copy(showKeyHints = on) } },
         )
+    }
+}
+
+/**
+ * Three buttons side by side: the whole choice is seen at once, one tap changes it, and the
+ * sample keyboard above shows the result.
+ */
+@Composable
+private fun ThemeButtons(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    val modes = SettingsRules.THEME_BUTTONS
+    SingleChoiceSegmentedButtonRow(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        modes.forEachIndexed { index, mode ->
+            SegmentedButton(
+                selected = selected == mode,
+                onClick = { onSelect(mode) },
+                shape = SegmentedButtonDefaults.itemShape(index = index, count = modes.size),
+                // No tick: the chosen button is filled, and three Devanagari names need the room.
+                icon = {},
+            ) {
+                Text(themeName(mode), maxLines = 1)
+            }
+        }
     }
 }
 
@@ -517,9 +551,10 @@ private fun PrivacyPage(state: SettingsUiState, actions: SettingsActions, paddin
         }
 
         SectionTitle(stringResource(R.string.settings_privacy_section_promises))
-        Note(stringResource(R.string.settings_privacy_never))
         Note(stringResource(R.string.settings_home_offline))
+        Note(stringResource(R.string.settings_privacy_never))
         Note(stringResource(R.string.settings_privacy_backup))
+        Note(stringResource(R.string.settings_privacy_voice))
     }
 
     if (confirmReset) {
@@ -542,6 +577,53 @@ private fun PrivacyPage(state: SettingsUiState, actions: SettingsActions, paddin
                 TextButton(onClick = { confirmReset = false }) { Text(stringResource(R.string.settings_cancel)) }
             },
         )
+    }
+}
+
+/** Who made the keyboard and which version this is: the first thing anyone opens settings to find. */
+@Composable
+private fun AboutPage(padding: PaddingValues) {
+    val context = LocalContext.current
+    val name = remember(context) { AboutInfo.appName(context) }
+    val version = remember(context) { AboutInfo.versionName(context) }
+    Page(padding) {
+        Text(
+            text = name,
+            style = MaterialTheme.typography.headlineMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 20.dp),
+        )
+        if (version.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.settings_about_version, version),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+            )
+        }
+
+        // Labelled, not just printed under the name: it answers who made this.
+        SectionTitle(stringResource(R.string.settings_about_developer))
+        // Can be pressed and copied: a name and a web address are things people pass on.
+        SelectionContainer {
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
+                listOf(AboutInfo.DEVELOPER, stringResource(R.string.settings_about_address), AboutInfo.WEBSITE).forEach { line ->
+                    Text(
+                        text = line,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(vertical = 2.dp),
+                    )
+                }
+            }
+        }
+
+        SectionTitle(stringResource(R.string.settings_about_section_privacy))
+        Spacer(Modifier.height(8.dp))
+        PromiseCard()
+        Spacer(Modifier.height(8.dp))
+        Note(stringResource(R.string.settings_privacy_never))
+        Note(stringResource(R.string.settings_privacy_voice))
     }
 }
 

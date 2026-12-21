@@ -71,7 +71,28 @@ class SettingsResourcesTest {
     @Test
     fun `every page of the screen has a title`() {
         assertThat(SettingsPage.entries.map { it.name }).containsExactly(
-            "HOME", "LANGUAGES", "TYPING", "APPEARANCE", "FEEDBACK", "VOICE", "SHORTCUTS", "TEMPLATES", "PRIVACY",
+            "HOME", "LANGUAGES", "TYPING", "APPEARANCE", "FEEDBACK", "VOICE", "SHORTCUTS", "TEMPLATES", "PRIVACY", "ABOUT",
         )
+    }
+
+    @Test
+    fun `the About page names the developer and shows the website as plain text`() {
+        assertThat(AboutInfo.DEVELOPER).isEqualTo("Prerak Multipurpose Pvt. Ltd.")
+        assertThat(AboutInfo.WEBSITE).isEqualTo("www.prerakmultipurpose.com")
+        // Text to read or copy, not a link the app follows: the app opens no web page itself.
+        assertThat(AboutInfo.WEBSITE).doesNotContain("://")
+        assertThat(nepali.getValue("settings_about_address")).isEqualTo("हेटौंडा-२, मकवानपुर, नेपाल")
+        assertThat(nepali.getValue("settings_about_version")).isEqualTo("संस्करण %1\$s")
+    }
+
+    @Test
+    fun `the privacy promise says in plain words that nothing typed leaves the phone`() {
+        val promise = nepali.getValue("settings_home_offline")
+        assertThat(promise).contains("टाइप गरेको कुरा फोनबाहिर जाँदैन")
+        assertThat(promise).contains("इन्टरनेट अनुमति छैन")
+        assertThat(english.getValue("settings_home_offline")).contains("no internet permission")
+        // And it is honest about the one thing that does leave: speech, through the phone's own service.
+        assertThat(nepali.getValue("settings_privacy_voice")).contains("इन्टरनेट")
+        assertThat(english.getValue("settings_privacy_voice")).contains("internet")
     }
 }

@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.shuddhatype.core.common.AppearanceSettings
 import com.shuddhatype.core.common.InputLanguage
 import com.shuddhatype.core.common.KeyboardSettings
+import com.shuddhatype.core.common.ThemeMode
 import com.shuddhatype.core.nepali.LetterTemplates
 import com.shuddhatype.core.nepali.TemplateProblem
 import com.shuddhatype.core.suggest.ShortcutError
@@ -18,6 +19,13 @@ class SettingsRulesTest {
         enabledLanguages = setOf(InputLanguage.NEPALI_ROMAN, InputLanguage.ENGLISH),
         lastLanguage = InputLanguage.NEPALI_ROMAN,
     )
+
+    @Test
+    fun `the look is chosen with three buttons, the phone's own choice first`() {
+        assertThat(SettingsRules.THEME_BUTTONS).containsExactly(ThemeMode.SYSTEM, ThemeMode.DARK, ThemeMode.LIGHT).inOrder()
+        assertThat(SettingsRules.THEME_BUTTONS).containsExactlyElementsIn(ThemeMode.entries)
+        assertThat(SettingsRules.THEME_BUTTONS.first()).isEqualTo(AppearanceSettings().themeMode)
+    }
 
     @Test
     fun `a language can be switched on`() {

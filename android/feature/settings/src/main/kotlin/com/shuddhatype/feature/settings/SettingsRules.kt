@@ -3,6 +3,7 @@ package com.shuddhatype.feature.settings
 import com.shuddhatype.core.common.AppearanceSettings
 import com.shuddhatype.core.common.InputLanguage
 import com.shuddhatype.core.common.KeyboardSettings
+import com.shuddhatype.core.common.ThemeMode
 import com.shuddhatype.core.nepali.LetterTemplates
 import com.shuddhatype.core.nepali.TemplateProblem
 import com.shuddhatype.core.suggest.Shortcut
@@ -64,6 +65,12 @@ enum class TemplateFormError {
 
 /** The decisions behind the settings screen, kept free of UI so they are unit-tested. */
 object SettingsRules {
+    /**
+     * The three colour buttons, in the order they stand: the phone's own choice first, because
+     * it is what most people want and what a new keyboard starts with.
+     */
+    val THEME_BUTTONS: List<ThemeMode> = listOf(ThemeMode.SYSTEM, ThemeMode.DARK, ThemeMode.LIGHT)
+
 
     /**
      * Switches a typing language on or off. At least one language always stays on, and the

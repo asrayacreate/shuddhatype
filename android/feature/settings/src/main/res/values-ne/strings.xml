@@ -18,7 +18,8 @@
     <string name="settings_home_shortcuts">सर्टकट</string>
     <string name="settings_home_templates">पत्रका ढाँचा</string>
     <string name="settings_home_privacy">गोपनीयता र सिकेका शब्द</string>
-    <string name="settings_home_offline">शुद्ध टाइपसँग इन्टरनेट अनुमति छैन। सिकेका शब्द, सर्टकट, ढाँचा र सेटिङ यही फोनमा मात्र रहन्छन्।</string>
+    <string name="settings_home_about">बारेमा</string>
+    <string name="settings_home_offline">तपाईंले टाइप गरेको कुरा फोनबाहिर जाँदैन — शुद्ध टाइपसँग इन्टरनेट अनुमति छैन। सिकेका शब्द, सर्टकट, ढाँचा र सेटिङ यही फोनमा मात्र रहन्छन्।</string>
 
     <!-- Languages -->
     <string name="settings_lang_section_keyboards">किबोर्ड</string>
@@ -59,10 +60,11 @@
 
     <!-- Look -->
     <string name="settings_look_preview">नमुना</string>
-    <string name="settings_look_theme">रङ</string>
+    <string name="settings_look_theme">रूप</string>
     <string name="settings_look_theme_system">फोनको जस्तै</string>
     <string name="settings_look_theme_light">उज्यालो</string>
     <string name="settings_look_theme_dark">अँध्यारो</string>
+    <string name="settings_look_theme_note">“फोनको जस्तै” छान्दा फोनको उज्यालो वा अँध्यारो मोडसँगै किबोर्ड पनि फेरिन्छ।</string>
     <string name="settings_look_contrast">उच्च कन्ट्रास्ट</string>
     <string name="settings_look_contrast_summary">पढ्न सजिलो हुने गाढा रङ</string>
     <string name="settings_look_section_size">आकार</string>
@@ -178,4 +180,9 @@
     <string name="settings_privacy_section_promises">तपाईंको लेखाइ कसरी सुरक्षित छ</string>
     <string name="settings_privacy_never">पासवर्ड, OTP र PIN लेख्ने ठाउँमा किबोर्डले सुझाव दिँदैन, सिक्दैन र सुन्दैन।</string>
     <string name="settings_privacy_backup">सिकेका शब्द, सर्टकट र ढाँचा क्लाउड ब्याकअपमा जाँदैनन्।</string>
+    <string name="settings_privacy_voice">बोलेर लेख्दा मात्र तपाईंको बोली फोनको आफ्नै बोली सेवामा जान्छ, र त्यो सेवाले इन्टरनेट प्रयोग गर्न सक्छ।</string>
+    <string name="settings_about_version">संस्करण %1$s</string>
+    <string name="settings_about_developer">विकासकर्ता</string>
+    <string name="settings_about_address">हेटौंडा-२, मकवानपुर, नेपाल</string>
+    <string name="settings_about_section_privacy">गोपनीयता</string>
 </resources>
