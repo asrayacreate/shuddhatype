@@ -30,6 +30,7 @@ kotlin {
 dependencies {
     api(project(":core:common"))
     api(project(":core:suggest"))
+    api(project(":core:nepali"))
     implementation(libs.androidx.datastore.core)
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.kotlinx.serialization.json)

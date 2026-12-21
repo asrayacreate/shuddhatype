@@ -77,7 +77,7 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
             var complete = false
             val written = writing("reset") {
                 val result = controller.resetEverything()
-                complete = result.learnedDataCleared && result.shortcutsCleared && result.settingsReset
+                complete = result.complete
             }
             onDone(written && complete)
         }

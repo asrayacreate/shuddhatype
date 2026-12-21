@@ -18,14 +18,16 @@ import java.io.IOException
 data class ResetResult(
     val learnedDataCleared: Boolean,
     val shortcutsCleared: Boolean,
+    val templatesCleared: Boolean,
     val settingsReset: Boolean,
 ) {
-    val complete: Boolean get() = learnedDataCleared && shortcutsCleared && settingsReset
+    val complete: Boolean get() = learnedDataCleared && shortcutsCleared && templatesCleared && settingsReset
 }
 
 /**
- * Everything the keyboard keeps on the phone: settings, the personal learned-word model and the
- * user's shortcuts. Three small JSON files in the app's private no-backup folder.
+ * Everything the keyboard keeps on the phone: settings, the personal learned-word model, the
+ * user's shortcuts and the user's own letters. Small JSON files in the app's private no-backup
+ * folder.
  *
  * Privacy by construction:
  * - local only: this module has no network code and asks for no permission;
@@ -41,21 +43,23 @@ class ShuddhaStorage private constructor(
     val settings: FileSettingsRepository,
     val personalModel: FilePersonalModelStore,
     val shortcuts: FileShortcutRepository,
+    val templates: FileTemplateRepository,
 ) {
 
     /**
-     * Erases every learned word, word pair and Roman choice. Settings and shortcuts stay.
+     * Erases every learned word, word pair and Roman choice. Settings, shortcuts and letters stay.
      * Learning steps that were still waiting to be written are dropped, not written afterwards.
      */
     suspend fun clearLearnedData() = personalModel.clearAll()
 
     /**
-     * One tap, everything gone: learned data and shortcuts are erased and settings return to
-     * their defaults. Every part is attempted even when another one fails.
+     * One tap, everything gone: learned data, shortcuts and the user's own letters are erased
+     * and settings return to their defaults. Every part is attempted even when another fails.
      */
     suspend fun resetEverything(keepOnboarding: Boolean = true): ResetResult = ResetResult(
         learnedDataCleared = attempt("learned data") { personalModel.clearAll() },
         shortcutsCleared = attempt("shortcuts") { shortcuts.clearAll() },
+        templatesCleared = attempt("letters") { templates.clearAll() },
         settingsReset = attempt("settings") { settings.resetToDefaults(keepOnboarding) },
     )
 
@@ -73,6 +77,7 @@ class ShuddhaStorage private constructor(
         internal const val SETTINGS_FILE = "settings.json"
         internal const val PERSONAL_MODEL_FILE = "personal_model.json"
         internal const val SHORTCUTS_FILE = "shortcuts.json"
+        internal const val TEMPLATES_FILE = "templates.json"
 
         @Volatile
         private var instance: ShuddhaStorage? = null
@@ -109,13 +114,17 @@ class ShuddhaStorage private constructor(
                 shortcuts = FileShortcutRepository(
                     open(File(directory, SHORTCUTS_FILE), ShortcutsFile.serializer(), ShortcutsFile(), scope),
                 ),
+                templates = FileTemplateRepository(
+                    open(File(directory, TEMPLATES_FILE), TemplatesFile.serializer(), TemplatesFile(), scope),
+                ),
             )
-            // The personal model is cleaned by load(); the shortcut file is cleaned here.
+            // The personal model is cleaned by load(); the shortcut and letter files are cleaned here.
             scope.launch {
                 try {
                     storage.shortcuts.scrub()
+                    storage.templates.scrub()
                 } catch (e: IOException) {
-                    SafeLog.w(TAG, e) { "Cleaning the shortcut file failed" }
+                    SafeLog.w(TAG, e) { "Cleaning the shortcut and letter files failed" }
                 }
             }
             return storage

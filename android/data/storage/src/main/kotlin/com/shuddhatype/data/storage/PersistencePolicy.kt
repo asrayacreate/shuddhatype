@@ -34,6 +34,15 @@ internal object PersistencePolicy {
         return name in SECRET_NAMES || SECRET_NAME_PARTS.any { it in name }
     }
 
+    /** The whole name is a word for a secret: "password", "pw", "otp", "pin". For names that may be phrases. */
+    fun isSecretName(name: String): Boolean {
+        val lower = name.trim().lowercase()
+        return lower in SECRET_NAMES || lower in SECRET_NAME_PARTS
+    }
+
+    /** True when [text] holds a secret with its label: "password: …", "PIN = …". For long texts. */
+    fun holdsLabelledValue(text: String): Boolean = SECRET_LABEL_WITH_VALUE.containsMatchIn(text.lowercase())
+
     /**
      * True when [text] is plainly a labelled secret: a word such as "password", "OTP" or "PIN"
      * followed by ":" or "=", or standing next to a code-like number ("OTP 482913", "pin 1234").

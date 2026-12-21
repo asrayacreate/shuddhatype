@@ -10,6 +10,7 @@ import com.shuddhatype.core.suggest.Shortcut
 import com.shuddhatype.data.storage.ShuddhaStorage.Companion.PERSONAL_MODEL_FILE
 import com.shuddhatype.data.storage.ShuddhaStorage.Companion.SETTINGS_FILE
 import com.shuddhatype.data.storage.ShuddhaStorage.Companion.SHORTCUTS_FILE
+import com.shuddhatype.data.storage.ShuddhaStorage.Companion.TEMPLATES_FILE
 import kotlinx.coroutines.flow.first
 import org.junit.Test
 
@@ -21,6 +22,7 @@ class ShuddhaStorageTest : StorageTestBase() {
         }
         storage.personalModel.apply(listOf(WordUsed("सिकेकोशब्द", 900), BigramUsed("मेरो", "सिकेकोशब्द", 900)))
         storage.shortcuts.upsert(Shortcut(trigger = "addr", expansion = "मेरोठेगाना, काठमाडौं"))
+        storage.templates.save(0, "मेरोपत्र", "श्रीमान् [नाम] ज्यू, मेरोबेहोरा")
     }
 
     @Test
@@ -33,6 +35,7 @@ class ShuddhaStorageTest : StorageTestBase() {
         assertThat(storage.personalModel.load()).isEqualTo(PersonalSnapshot())
         assertThat(raw(PERSONAL_MODEL_FILE)).doesNotContain("सिकेकोशब्द")
         assertThat(storage.shortcuts.shortcuts.first()).hasSize(1)
+        assertThat(storage.templates.templates.first()).hasSize(1)
         assertThat(storage.settings.settings.first().appearance.themeMode).isEqualTo(ThemeMode.DARK)
     }
 
@@ -43,14 +46,18 @@ class ShuddhaStorageTest : StorageTestBase() {
 
         val result = storage.resetEverything()
 
-        assertThat(result).isEqualTo(ResetResult(learnedDataCleared = true, shortcutsCleared = true, settingsReset = true))
+        assertThat(result).isEqualTo(
+            ResetResult(learnedDataCleared = true, shortcutsCleared = true, templatesCleared = true, settingsReset = true),
+        )
         assertThat(result.complete).isTrue()
         assertThat(storage.personalModel.load()).isEqualTo(PersonalSnapshot())
         assertThat(storage.shortcuts.shortcuts.first()).isEmpty()
+        assertThat(storage.templates.templates.first()).isEmpty()
         assertThat(storage.settings.settings.first()).isEqualTo(KeyboardSettings(onboardingDone = true))
-        for (name in listOf(SETTINGS_FILE, PERSONAL_MODEL_FILE, SHORTCUTS_FILE)) {
+        for (name in listOf(SETTINGS_FILE, PERSONAL_MODEL_FILE, SHORTCUTS_FILE, TEMPLATES_FILE)) {
             assertThat(raw(name)).doesNotContain("सिकेकोशब्द")
             assertThat(raw(name)).doesNotContain("मेरोठेगाना")
+            assertThat(raw(name)).doesNotContain("मेरोबेहोरा")
         }
     }
 
@@ -62,11 +69,12 @@ class ShuddhaStorageTest : StorageTestBase() {
         val storage = open()
         assertThat(storage.personalModel.load()).isEqualTo(PersonalSnapshot())
         assertThat(storage.shortcuts.shortcuts.first()).isEmpty()
+        assertThat(storage.templates.templates.first()).isEmpty()
         assertThat(storage.settings.settings.first()).isEqualTo(KeyboardSettings())
     }
 
     @Test
-    fun `only the three storage files are created, inside the storage folder`() = storageTest {
+    fun `only the four storage files are created, inside the storage folder`() = storageTest {
         assertThat(dir.exists()).isFalse()
         val storage = open()
         fill(storage)
@@ -74,7 +82,7 @@ class ShuddhaStorageTest : StorageTestBase() {
         fill(storage)
         close()
 
-        assertThat(dir.list()!!.toList()).containsExactly(SETTINGS_FILE, PERSONAL_MODEL_FILE, SHORTCUTS_FILE)
+        assertThat(dir.list()!!.toList()).containsExactly(SETTINGS_FILE, PERSONAL_MODEL_FILE, SHORTCUTS_FILE, TEMPLATES_FILE)
         assertThat(temp.root.list()!!.toList()).containsExactly(dir.name)
     }
 }
