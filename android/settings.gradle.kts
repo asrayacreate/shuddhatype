@@ -30,6 +30,7 @@ include(":core:transliteration")
 include(":core:suggest")
 include(":core:gesture")
 include(":core:translation")
+include(":core:nepali")
 
 // Android library modules.
 include(":core:theme")
