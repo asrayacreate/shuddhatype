@@ -28,6 +28,7 @@ object Layouts {
     private const val LETTERS_KEY = 1.15f
     private const val MARK_KEY = 0.85f
     private const val ENTER_KEY = 1.1f
+    private const val DATE_KEY = 1.3f
 
     fun build(request: LayoutRequest): KeyboardLayout = when {
         request.fieldKind == FieldKind.NUMBER || request.fieldKind == FieldKind.NUMBER_PASSWORD ->
@@ -197,14 +198,24 @@ object Layouts {
         return KeyRow(keys)
     }
 
-    private fun symbolsBottomRow(request: LayoutRequest): KeyRow = KeyRow(
-        listOf(
-            layerKey(lettersLabel(request), Layer.LETTERS, LETTERS_KEY),
-            spaceKey(request),
-            sentenceKey(request, symbolsLayer = true),
-            enterKey(request.enter, ENTER_KEY),
-        ),
-    )
+    /**
+     * Back to the letters, the keys for writing papers, space, sentence mark, enter. The paper
+     * keys are left out where a password, a number or an address is typed.
+     */
+    private fun symbolsBottomRow(request: LayoutRequest): KeyRow {
+        val keys = ArrayList<Key>()
+        keys += layerKey(lettersLabel(request), Layer.LETTERS, LETTERS_KEY)
+        if (request.documentKeys) {
+            keys += Key(KeyAction.Date, label = DATE_LABEL, style = KeyStyle.FUNCTION, weight = DATE_KEY)
+        }
+        keys += spaceKey(request)
+        keys += sentenceKey(request, symbolsLayer = true)
+        keys += enterKey(request.enter, ENTER_KEY)
+        return KeyRow(keys)
+    }
+
+    /** The word is the same in every mode: the date it gives is a Nepali one. */
+    const val DATE_LABEL = "मिति"
 
     private fun spaceKey(request: LayoutRequest) =
         Key(KeyAction.Space, label = spaceLabel(request.language), style = KeyStyle.SPACE, stretch = true)

@@ -86,6 +86,9 @@ data class Learned(val word: String, val previous: String?, val phoneticKey: Str
 /** Controller wired to a real suggestion engine and personal model, with an in-memory editor. */
 class Rig(nowMillis: Long = 1_000_000L) {
     var now = nowMillis
+
+    /** The day the keyboard believes it is: Pus 6 of 2083, a Monday. */
+    var today: java.time.LocalDate = java.time.LocalDate.of(2026, 12, 21)
     val editor = FakeEditor()
     val model = PersonalModel(clock = { now })
     val shortcuts = ShortcutIndex()
@@ -132,7 +135,8 @@ class Rig(nowMillis: Long = 1_000_000L) {
         }
     }
 
-    val controller: KeyboardController = KeyboardController(editor, host, engine, RomanToDevanagari(), clock = { now })
+    val controller: KeyboardController =
+        KeyboardController(editor, host, engine, RomanToDevanagari(), clock = { now }, today = { today })
 
     val state: KeyboardViewState get() = controller.state
     val text: String get() = editor.text.toString()

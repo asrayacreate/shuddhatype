@@ -27,6 +27,7 @@ class LayoutsTest {
                 for (shifted in listOf(false, true)) {
                     add(LayoutRequest(language, layer, shifted))
                     add(LayoutRequest(language, layer, shifted, numberRow = true, nepaliDigits = true))
+                    add(LayoutRequest(language, layer, shifted, documentKeys = true))
                 }
             }
             for (kind in FieldKind.entries) add(LayoutRequest(language, fieldKind = kind, languageKey = false))
@@ -139,6 +140,34 @@ class LayoutsTest {
         assertThat(held(row[3])).isEqualTo(",")
         assertThat(row.maxByOrNull { it.weight }!!.weight).isLessThan(1.2f)
         assertThat(row.single { it.stretch }.action).isEqualTo(KeyAction.Space)
+    }
+
+    @Test
+    fun `the symbols page has the date key beside the space bar`() {
+        for (layer in listOf(Layer.SYMBOLS, Layer.SYMBOLS_MORE)) {
+            val row = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, layer, documentKeys = true)).rows.last().keys
+            assertThat(row.map { it.action }).containsExactly(
+                KeyAction.ShowLayer(Layer.LETTERS),
+                KeyAction.Date,
+                KeyAction.Space,
+                KeyAction.Input("."),
+                KeyAction.Enter,
+            ).inOrder()
+            assertThat(row[1].label).isEqualTo("मिति")
+            assertThat(row.single { it.stretch }.action).isEqualTo(KeyAction.Space)
+        }
+    }
+
+    @Test
+    fun `the date key is only where it is asked for, and never on the letters`() {
+        InputLanguage.entries.forEach { language ->
+            Layer.entries.forEach { layer ->
+                val plain = Layouts.build(LayoutRequest(language, layer))
+                assertThat(count(plain, KeyAction.Date)).isEqualTo(0)
+                val papers = Layouts.build(LayoutRequest(language, layer, documentKeys = true))
+                assertThat(count(papers, KeyAction.Date)).isEqualTo(if (layer == Layer.LETTERS) 0 else 1)
+            }
+        }
     }
 
     @Test

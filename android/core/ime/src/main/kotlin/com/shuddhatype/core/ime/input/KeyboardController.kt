@@ -13,6 +13,7 @@ import com.shuddhatype.core.ime.privacy.FieldKind
 import com.shuddhatype.core.ime.privacy.FieldPolicy
 import com.shuddhatype.core.nepali.AmountForm
 import com.shuddhatype.core.nepali.Amounts
+import com.shuddhatype.core.nepali.NepaliDate
 import com.shuddhatype.core.nepali.NepaliNumber
 import com.shuddhatype.core.suggest.Shortcut
 import com.shuddhatype.core.suggest.Suggestion
@@ -23,6 +24,7 @@ import com.shuddhatype.core.suggest.SuggestionResult
 import com.shuddhatype.core.transliteration.Devanagari
 import com.shuddhatype.core.transliteration.PhoneticKey
 import com.shuddhatype.core.transliteration.Transliterator
+import java.time.LocalDate
 
 /** What the controller needs from the service. All calls happen on the main thread. */
 interface ControllerHost {
@@ -62,6 +64,8 @@ class KeyboardController(
     private val engine: SuggestionEngine,
     private val romanToDevanagari: Transliterator,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** Today on this phone's own calendar and time zone. */
+    private val today: () -> LocalDate = LocalDate::now,
 ) {
     private var settings = KeyboardSettings()
     private var policy = DEFAULT_POLICY
@@ -215,6 +219,7 @@ class KeyboardController(
             KeyAction.Enter -> editor.batch { onEnter() }
             KeyAction.Shift -> onShift()
             KeyAction.NextLanguage -> editor.batch { onNextLanguage() }
+            KeyAction.Date -> editor.batch { onDateKey() }
             is KeyAction.ShowLayer -> {
                 layer = action.layer
                 // Caps lock survives a trip to the symbols; the second Devanagari page does not.
@@ -828,6 +833,27 @@ class KeyboardController(
         }
     }
 
+    // ---- Date ------------------------------------------------------------------------------
+
+    /**
+     * The मिति key types nothing by itself: it offers today's date in the four forms papers use,
+     * and the user picks one. A ledger wants २०८३/०९/०६ and a letter २०८३ पुस ६; neither is a
+     * fair guess for the other.
+     */
+    private fun onDateKey() {
+        if (policy.sensitive) return
+        commitWord(CommitReason.INTERRUPT)
+        settle()
+        clearStrip()
+        autoSpace = false
+        periodOnNextSpace = false
+        val now = today()
+        // Null only when the phone's clock is set outside 1918-2043.
+        val date = NepaliDate.fromGregorian(now.year, now.monthValue, now.dayOfMonth) ?: return
+        stripSource = StripSource.CHOICES
+        choices = NepaliDate.formats(date).map { Choice(it, it, spaceAfter = true) }
+    }
+
     // ---- Amounts in words ------------------------------------------------------------------
 
     /** Offered in ordinary text only: never where a password, a number or an address is typed. */
@@ -955,6 +981,7 @@ class KeyboardController(
             purnaBiram = settings.typing.nepaliPurnaBiram,
             languageKey = !policy.latinOnly && languageCycle().size > 1,
             enter = enter,
+            documentKeys = !policy.sensitive,
         )
         val strip = when {
             secret -> StripState(StripMode.PRIVATE)

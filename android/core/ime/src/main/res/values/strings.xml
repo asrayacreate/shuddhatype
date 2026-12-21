@@ -42,4 +42,5 @@
     <string name="ime_key_language">Change language</string>
     <string name="ime_key_symbols">Symbols</string>
     <string name="ime_key_letters">Letters</string>
+    <string name="ime_key_date">Today\'s date</string>
 </resources>

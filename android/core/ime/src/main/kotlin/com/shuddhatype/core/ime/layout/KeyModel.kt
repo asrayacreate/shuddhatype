@@ -22,6 +22,9 @@ sealed interface KeyAction {
     data object Enter : KeyAction
     data object NextLanguage : KeyAction
     data class ShowLayer(val layer: Layer) : KeyAction
+
+    /** Offers today's date in the forms Nepali papers use. Types nothing by itself. */
+    data object Date : KeyAction
 }
 
 data class Key(
@@ -72,4 +75,6 @@ data class LayoutRequest(
     val purnaBiram: Boolean = true,
     val languageKey: Boolean = true,
     val enter: EnterAction = EnterAction.NEWLINE,
+    /** The keys for writing papers (मिति) are shown beside the space bar of the symbols page. */
+    val documentKeys: Boolean = false,
 )
