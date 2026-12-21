@@ -44,6 +44,8 @@
     <string name="settings_typing_learning">Learn my words</string>
     <string name="settings_typing_learning_summary">Remembers words you use often, on this phone only. Never in password fields.</string>
     <string name="settings_typing_shortcuts">Expand shortcuts while typing</string>
+    <string name="settings_typing_amount">Amount in words</string>
+    <string name="settings_typing_amount_summary">Typing a figure of 2 to 9 digits offers it written out: एक लाख तेइस हजार…, १,२३,४५६ and in English.</string>
     <string name="settings_typing_section_gestures">Finger movements</string>
     <string name="settings_typing_glide">Glide typing</string>
     <string name="settings_typing_glide_summary">Slide your finger across the letters to write a word</string>

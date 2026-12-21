@@ -33,6 +33,7 @@ class SettingsStorageTest : StorageTestBase() {
             nepaliDigits = true,
             autoCapitalizeEnglish = false,
             shortcutsEnabled = false,
+            amountInWords = false,
             spaceBarCursorControl = false,
         ),
         translation = TranslationSettings(

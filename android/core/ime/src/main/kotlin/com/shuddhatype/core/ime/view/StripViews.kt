@@ -58,7 +58,8 @@ class IconButton(context: Context, private val icon: StripIcon) : View(context) 
 
 /**
  * The row above the keys: a tools button, up to three suggestions (or a short notice) and the
- * microphone. It only shows what it is given and reports taps.
+ * microphone. Ready-made text such as an amount in words is too long for three cells, so it is
+ * shown in a row that scrolls sideways. The view only shows what it is given and reports taps.
  */
 class SuggestionStripView(context: Context) : LinearLayout(context) {
 
@@ -86,6 +87,15 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
     }
     private val dividers = List(CELLS - 1) { View(context) }
     private val row = LinearLayout(context).apply { orientation = HORIZONTAL }
+    private val choiceRow = LinearLayout(context).apply { orientation = HORIZONTAL }
+    private val choiceScroll = HorizontalScrollView(context).apply {
+        isHorizontalScrollBarEnabled = false
+        // The faded edge tells the user there is more to the side.
+        isHorizontalFadingEdgeEnabled = true
+        setFadingEdgeLength((FADE_DP * resources.displayMetrics.density).toInt())
+        visibility = GONE
+    }
+    private var shownChoices: List<String>? = null
     private val notice = TextView(context).apply {
         gravity = Gravity.CENTER
         // Two lines: a voice message with its code must be readable in full on a narrow phone.
@@ -105,8 +115,10 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
             row.addView(cell, LayoutParams(0, MATCH_PARENT, 1f))
             if (index < dividers.size) row.addView(dividers[index], LayoutParams(1, MATCH_PARENT).apply { topMargin = 18; bottomMargin = 18 })
         }
+        choiceScroll.addView(choiceRow, FrameLayout.LayoutParams(WRAP_CONTENT, MATCH_PARENT))
         val middle = FrameLayout(context)
         middle.addView(row, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        middle.addView(choiceScroll, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         middle.addView(notice, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         addView(tools)
         addView(middle, LayoutParams(0, MATCH_PARENT, 1f))
@@ -133,6 +145,8 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
         val side = metrics.stripHeightPx
         tools.layoutParams = LayoutParams(side, side)
         mic.layoutParams = LayoutParams(side, side)
+        // Colours and sizes changed: the choices are drawn again at the next render.
+        shownChoices = null
     }
 
     /**
@@ -143,9 +157,12 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
         val look = theme ?: return
         val m = metrics ?: return
         val text = message ?: if (state.mode == StripMode.PRIVATE) privateNotice else null
+        val choosing = text == null && state.mode == StripMode.CHOICES
         notice.visibility = if (text != null) VISIBLE else GONE
-        row.visibility = if (text != null) GONE else VISIBLE
+        row.visibility = if (text != null || choosing) GONE else VISIBLE
+        choiceScroll.visibility = if (choosing) VISIBLE else GONE
         notice.text = text
+        if (choosing) showChoices(state.choices, look, m) else shownChoices = null
         mic.visibility = if (micVisible) VISIBLE else INVISIBLE
         mic.filled = micActive
         mic.color = if (micActive) look.palette.stripHighlight else look.palette.stripText
@@ -168,8 +185,44 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
         }
     }
 
+    /** Rebuilt only when the texts change, so a re-render does not throw away the scroll position. */
+    private fun showChoices(labels: List<String>, look: KeyboardTheme, m: KeyboardMetrics) {
+        if (labels == shownChoices) return
+        shownChoices = labels
+        choiceRow.removeAllViews()
+        val density = resources.displayMetrics.density
+        val pad = (CHOICE_PAD_DP * density).toInt()
+        labels.forEachIndexed { index, label ->
+            if (index > 0) {
+                val divider = View(context).apply { setBackgroundColor(look.palette.divider) }
+                choiceRow.addView(divider, LayoutParams(1, MATCH_PARENT).apply { topMargin = 18; bottomMargin = 18 })
+            }
+            val cell = TextView(context).apply {
+                text = label
+                gravity = Gravity.CENTER
+                maxLines = 1
+                includeFontPadding = false
+                setPadding(pad, 0, pad, 0)
+                val devanagari = TextClassifier.containsDevanagari(label)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, (if (devanagari) m.devanagariSuggestion.sizePx else m.suggestion.sizePx) * CHOICE_TEXT_SCALE)
+                setTextColor(look.palette.stripText)
+                isClickable = true
+                isFocusable = true
+                useRipple()
+                setOnClickListener { listener?.onSuggestionTapped(index) }
+            }
+            choiceRow.addView(cell, LayoutParams(WRAP_CONTENT, MATCH_PARENT))
+        }
+        choiceScroll.scrollTo(0, 0)
+    }
+
     private companion object {
         const val CELLS = 3
+        const val FADE_DP = 20
+        const val CHOICE_PAD_DP = 14
+
+        /** A little smaller than a suggestion: these are whole phrases. */
+        const val CHOICE_TEXT_SCALE = 0.92f
     }
 }
 

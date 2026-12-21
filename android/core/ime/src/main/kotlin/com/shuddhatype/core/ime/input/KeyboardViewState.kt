@@ -14,6 +14,12 @@ enum class StripMode {
 
     /** Suggestions are off for this field (numbers, e-mail, web address, or the user's setting). */
     QUIET,
+
+    /**
+     * Ready-made text to pick from: an amount written out, today's date. The labels can be
+     * long, so the row scrolls sideways instead of being cut into three cells.
+     */
+    CHOICES,
 }
 
 data class StripState(
@@ -21,6 +27,8 @@ data class StripState(
     val items: List<Suggestion> = emptyList(),
     /** The item the space bar will commit. */
     val highlight: Int? = null,
+    /** What [StripMode.CHOICES] shows, in order. A tap reports the position, like a suggestion. */
+    val choices: List<String> = emptyList(),
 )
 
 /** Everything the views draw. The controller owns it; the views never decide anything. */

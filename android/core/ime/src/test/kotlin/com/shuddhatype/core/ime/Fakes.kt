@@ -137,6 +137,9 @@ class Rig(nowMillis: Long = 1_000_000L) {
     val state: KeyboardViewState get() = controller.state
     val text: String get() = editor.text.toString()
     val stripTexts: List<String> get() = state.strip.items.map { it.text }
+
+    /** The ready-made texts on the strip (an amount written out, a date); empty when it shows words. */
+    val choices: List<String> get() = state.strip.choices
     val learnedWords: List<String> get() = learned.map { it.word }
 
     fun start(
@@ -171,6 +174,18 @@ class Rig(nowMillis: Long = 1_000_000L) {
         val index = stripTexts.indexOf(text)
         check(index >= 0) { "\"$text\" is not in the strip: $stripTexts" }
         controller.onSuggestionPicked(index)
+    }
+
+    fun pickChoice(text: String): Rig = apply {
+        val index = choices.indexOf(text)
+        check(index >= 0) { "\"$text\" is not offered: $choices" }
+        controller.onSuggestionPicked(index)
+    }
+
+    /** Puts the cursor somewhere else and tells the keyboard, as the app does after a tap. */
+    fun moveCursorTo(position: Int): Rig = apply {
+        editor.cursor = position
+        controller.onSelectionChanged(position, position, -1, -1)
     }
 
     fun addShortcut(id: Long, trigger: String, expansion: String) {

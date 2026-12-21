@@ -31,6 +31,7 @@ dependencies {
     implementation(project(":core:transliteration"))
     implementation(project(":core:suggest"))
     implementation(project(":core:gesture"))
+    implementation(project(":core:nepali"))
     implementation(project(":core:theme"))
     implementation(project(":core:voice"))
     implementation(project(":data:storage"))

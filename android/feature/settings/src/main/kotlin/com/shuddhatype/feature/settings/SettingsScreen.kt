@@ -264,6 +264,12 @@ private fun TypingPage(settings: KeyboardSettings, actions: SettingsActions, pad
             checked = typing.shortcutsEnabled,
             onChange = { on -> actions.update { it.copy(typing = it.typing.copy(shortcutsEnabled = on)) } },
         )
+        SwitchRow(
+            title = stringResource(R.string.settings_typing_amount),
+            summary = stringResource(R.string.settings_typing_amount_summary),
+            checked = typing.amountInWords,
+            onChange = { on -> actions.update { it.copy(typing = it.typing.copy(amountInWords = on)) } },
+        )
 
         SectionTitle(stringResource(R.string.settings_typing_section_gestures))
         SwitchRow(

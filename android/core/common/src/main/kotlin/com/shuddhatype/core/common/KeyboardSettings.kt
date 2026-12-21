@@ -40,6 +40,8 @@ data class TypingSettings(
     val nepaliDigits: Boolean = false,
     val autoCapitalizeEnglish: Boolean = true,
     val shortcutsEnabled: Boolean = true,
+    /** While a figure of two to nine digits is typed, offer it written out in words. */
+    val amountInWords: Boolean = true,
     /** Long-press on the space bar moves the cursor instead of opening the language picker. */
     val spaceBarCursorControl: Boolean = true,
 )

@@ -11,6 +11,9 @@ import com.shuddhatype.core.ime.layout.ShiftState
 import com.shuddhatype.core.ime.privacy.EnterAction
 import com.shuddhatype.core.ime.privacy.FieldKind
 import com.shuddhatype.core.ime.privacy.FieldPolicy
+import com.shuddhatype.core.nepali.AmountForm
+import com.shuddhatype.core.nepali.Amounts
+import com.shuddhatype.core.nepali.NepaliNumber
 import com.shuddhatype.core.suggest.Shortcut
 import com.shuddhatype.core.suggest.Suggestion
 import com.shuddhatype.core.suggest.SuggestionEngine
@@ -82,6 +85,15 @@ class KeyboardController(
     private var stripItems: List<Suggestion> = emptyList()
     private var stripHighlight: Int? = null
 
+    /** What the strip offers while it shows ready-made text instead of words. */
+    private var choices: List<Choice> = emptyList()
+
+    /**
+     * The figure being typed, exactly as it went into the field: digits of either script and the
+     * single spaces between its groups ("5 45 000"). Empty when no figure is being typed.
+     */
+    private val figure = StringBuilder()
+
     private var previousWord: String? = null
     private var pendingLearn: PendingLearn? = null
     private var lastCommit: LastCommit? = null
@@ -106,7 +118,19 @@ class KeyboardController(
     /** Dictated words are on screen as composing text. */
     private var voicePreview = false
 
-    private enum class StripSource { NONE, COMPOSING, NEXT_WORD, GLIDE }
+    private enum class StripSource { NONE, COMPOSING, NEXT_WORD, GLIDE, CHOICES }
+
+    /** A ready-made text on the strip: an amount written out, today's date. */
+    private class Choice(
+        val label: String,
+        /** What goes into the field. */
+        val text: String,
+        /** The typed figure is taken out first: this is the same figure, written better. */
+        val replacesFigure: Boolean = false,
+        /** A space goes in front, unless one is there already. */
+        val spaceBefore: Boolean = false,
+        val spaceAfter: Boolean = false,
+    )
 
     private enum class CommitReason(val mayCorrect: Boolean) {
         SPACE(true),
@@ -176,7 +200,7 @@ class KeyboardController(
         this.settings = settings
         this.policy = policy
         if (policy.literal && !wasLiteral) commitWord(CommitReason.INTERRUPT)
-        if (!policy.suggestions) clearStrip()
+        if (!policy.suggestions || (figure.isNotEmpty() && !amountsAllowed())) clearStrip()
         if (!policy.latinOnly && language !in languageCycle()) language = languageCycle().first()
         render()
     }
@@ -217,6 +241,7 @@ class KeyboardController(
         val afterGlide = lastCommit?.glide == true
         // A glided word gets its own space below, so it stands as a whole word.
         settle(joined = !afterGlide)
+        dropChoices()
         if (composing.isEmpty()) {
             if (afterGlide) editor.commitText(" ")
             wordTainted = tokenBeforeCursorIsJoined()
@@ -248,7 +273,8 @@ class KeyboardController(
         autoSpace = false
         periodOnNextSpace = false
         previousWord = null
-        clearStrip()
+        val digit = text.singleOrNull()?.takeIf { NepaliNumber.latinDigit(it) != null }
+        if (digit != null && amountsAllowed()) onDigit(digit) else clearStrip()
         if (language == InputLanguage.NEPALI_DEVANAGARI) consumeShift()
         autoShift()
     }
@@ -257,6 +283,17 @@ class KeyboardController(
         val now = clock()
         if (policy.literal) {
             editor.commitText(" ")
+            return
+        }
+        if (composing.isEmpty() && figure.isNotEmpty() && figure.last() != ' ' && figureInPlace()) {
+            // A space inside a figure does not end it: "5 45 000" is typed as often as "545000".
+            settle()
+            editor.commitText(" ")
+            figure.append(' ')
+            lastSpaceMillis = now
+            autoSpace = false
+            periodOnNextSpace = false
+            autoShift()
             return
         }
         if (composing.isNotEmpty()) {
@@ -325,8 +362,15 @@ class KeyboardController(
             }
         }
         settle()
-        editor.sendBackspace()
-        clearStrip()
+        if (figureInPlace()) {
+            // Inside a figure: one character less, and the shorter amount is offered.
+            editor.sendBackspace()
+            figure.setLength(figure.length - 1)
+            showAmount()
+        } else {
+            editor.sendBackspace()
+            clearStrip()
+        }
         autoShift()
     }
 
@@ -396,16 +440,42 @@ class KeyboardController(
     }
 
     fun onSuggestionPicked(index: Int) {
+        if (stripSource == StripSource.CHOICES) {
+            editor.batch { pickChoice(index) }
+            render()
+            return
+        }
         val item = stripItems.getOrNull(index) ?: return
         editor.batch {
             when (stripSource) {
                 StripSource.COMPOSING -> pickForComposing(item)
                 StripSource.NEXT_WORD -> pickNextWord(item)
                 StripSource.GLIDE -> pickGlideAlternative(item)
-                StripSource.NONE -> Unit
+                StripSource.NONE, StripSource.CHOICES -> Unit
             }
         }
         render()
+    }
+
+    private fun pickChoice(index: Int) {
+        val choice = choices.getOrNull(index) ?: return
+        val typed = figure.toString()
+        if (typed.isNotEmpty() && !figureInPlace()) {
+            // The figure these words belong to is no longer in front of the cursor.
+            clearStrip()
+            return
+        }
+        commitWord(CommitReason.INTERRUPT)
+        settle()
+        if (choice.replacesFigure) editor.deleteBeforeCursor(typed.length)
+        val before = editor.textBeforeCursor(1)
+        val gap = if (choice.spaceBefore && before.isNotEmpty() && !before[0].isWhitespace()) " " else ""
+        editor.commitText(gap + choice.text + if (choice.spaceAfter) " " else "")
+        previousWord = null
+        autoSpace = choice.spaceAfter
+        periodOnNextSpace = false
+        clearStrip()
+        autoShift()
     }
 
     private fun pickForComposing(item: Suggestion) {
@@ -479,6 +549,7 @@ class KeyboardController(
         editor.batch {
             commitWord(CommitReason.INTERRUPT)
             settle()
+            dropChoices()
             val capital = language == InputLanguage.ENGLISH && shift != ShiftState.OFF
             fun cased(word: String) = if (capital) word.replaceFirstChar { it.uppercaseChar() } else word
             val word = cased(candidates.first().output)
@@ -575,6 +646,11 @@ class KeyboardController(
      * (a tap elsewhere, or the app changed the text), the word is left as it stands.
      */
     fun onSelectionChanged(selectionStart: Int, selectionEnd: Int, composingStart: Int, composingEnd: Int) {
+        if (figure.isNotEmpty() && !figureInPlace()) {
+            // The cursor left the figure: its amount no longer belongs where the cursor is.
+            clearStrip()
+            render()
+        }
         if (composing.isEmpty() && !voicePreview) return
         val hasSpan = composingStart >= 0 && composingEnd >= 0
         if (hasSpan && selectionStart == composingEnd && selectionEnd == composingEnd) return
@@ -723,16 +799,80 @@ class KeyboardController(
             stripSource = StripSource.NEXT_WORD
             stripItems = next
             stripHighlight = null
+            choices = emptyList()
         }
     }
 
     private fun clearStrip() {
+        figure.setLength(0)
+        emptyStrip()
+    }
+
+    /** Takes everything off the strip. A figure that is being typed goes on. */
+    private fun emptyStrip() {
         stripSource = StripSource.NONE
         stripItems = emptyList()
         stripHighlight = null
+        choices = emptyList()
         host.cancelSuggestions()
         request = null
         resultReady = false
+    }
+
+    /** What was offered for a figure is gone once a word is typed after it. */
+    private fun dropChoices() {
+        figure.setLength(0)
+        if (stripSource == StripSource.CHOICES) {
+            stripSource = StripSource.NONE
+            choices = emptyList()
+        }
+    }
+
+    // ---- Amounts in words ------------------------------------------------------------------
+
+    /** Offered in ordinary text only: never where a password, a number or an address is typed. */
+    private fun amountsAllowed(): Boolean = !policy.sensitive && settings.typing.amountInWords
+
+    /** True while the figure still stands right before the cursor, exactly as it was typed. */
+    private fun figureInPlace(): Boolean =
+        figure.isNotEmpty() && editor.textBeforeCursor(figure.length) == figure.toString()
+
+    /** A digit has just gone into the field: it starts a figure or carries one on. */
+    private fun onDigit(typed: Char) {
+        val soFar = figure.toString()
+        val carriesOn = soFar.isNotEmpty() && editor.textBeforeCursor(soFar.length + 1) == soFar + typed
+        if (!carriesOn) {
+            figure.setLength(0)
+            // A digit added to a number that was already there is not a figure of its own.
+            val before = editor.textBeforeCursor(2)
+            if (before.length == 2 && NepaliNumber.latinDigit(before[0]) != null) {
+                emptyStrip()
+                return
+            }
+        }
+        if (figure.length >= MAX_FIGURE) {
+            // Far too long for an amount. The digits that follow continue it and start nothing.
+            clearStrip()
+            return
+        }
+        figure.append(typed)
+        showAmount()
+    }
+
+    /**
+     * Offers the figure typed so far written out. Nothing is offered for a single digit or for
+     * a number that is not an amount (ten digits or more, or padded with a zero).
+     */
+    private fun showAmount() {
+        emptyStrip()
+        val offered = Amounts.digitsOf(figure)?.let(Amounts::choices).orEmpty()
+        if (offered.isEmpty()) return
+        stripSource = StripSource.CHOICES
+        choices = offered.map { amount ->
+            // The words go after the figure, as on a bill. The regrouped figure takes its place.
+            val regrouped = amount.form == AmountForm.NEPALI_FIGURE
+            Choice(amount.text, amount.text, replacesFigure = regrouped, spaceBefore = !regrouped, spaceAfter = true)
+        }
     }
 
     private fun resetWord() {
@@ -818,6 +958,7 @@ class KeyboardController(
         )
         val strip = when {
             secret -> StripState(StripMode.PRIVATE)
+            stripSource == StripSource.CHOICES -> StripState(StripMode.CHOICES, choices = choices.map { it.label })
             !policy.suggestions && stripItems.isEmpty() -> StripState(StripMode.QUIET)
             else -> StripState(StripMode.SUGGESTIONS, stripItems, stripHighlight)
         }
@@ -841,6 +982,9 @@ class KeyboardController(
         private const val SUGGESTION_LIMIT = 6
         private const val DOUBLE_SPACE_MILLIS = 700L
         private const val TOKEN_WINDOW = 48
+
+        /** Nine digits with a space after each need 18 characters; a longer figure is no amount. */
+        private const val MAX_FIGURE = 24
 
         /** Punctuation that may sit right before a word without making it part of a longer token. */
         private const val OPENERS = "([{\"'\u201C\u2018\u00AB"

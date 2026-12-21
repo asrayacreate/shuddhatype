@@ -44,6 +44,8 @@
     <string name="settings_typing_learning">मेरा शब्द सिक्ने</string>
     <string name="settings_typing_learning_summary">तपाईंले धेरै लेख्ने शब्द यही फोनमा मात्र सम्झन्छ। पासवर्ड लेख्ने ठाउँमा कहिल्यै सिक्दैन।</string>
     <string name="settings_typing_shortcuts">टाइप गर्दा सर्टकट फैलाउने</string>
+    <string name="settings_typing_amount">रकम अक्षरमा</string>
+    <string name="settings_typing_amount_summary">२ देखि ९ अंकको रकम टाइप गर्दा त्यही रकम शब्दमा देखाउँछ: एक लाख तेइस हजार…, १,२३,४५६ र अंग्रेजीमा।</string>
     <string name="settings_typing_section_gestures">औंलाको चाल</string>
     <string name="settings_typing_glide">ग्लाइड टाइपिङ</string>
     <string name="settings_typing_glide_summary">अक्षरमाथि औंला सार्दै शब्द लेख्नुहोस्</string>

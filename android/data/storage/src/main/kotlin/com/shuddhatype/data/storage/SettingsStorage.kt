@@ -65,6 +65,7 @@ internal data class TypingFile(
     val nepaliDigits: Boolean = DEFAULTS.typing.nepaliDigits,
     val autoCapitalizeEnglish: Boolean = DEFAULTS.typing.autoCapitalizeEnglish,
     val shortcutsEnabled: Boolean = DEFAULTS.typing.shortcutsEnabled,
+    val amountInWords: Boolean = DEFAULTS.typing.amountInWords,
     val spaceBarCursorControl: Boolean = DEFAULTS.typing.spaceBarCursorControl,
 )
 
@@ -168,6 +169,7 @@ internal fun KeyboardSettings.toFile(): SettingsFile = SettingsFile(
         nepaliDigits = typing.nepaliDigits,
         autoCapitalizeEnglish = typing.autoCapitalizeEnglish,
         shortcutsEnabled = typing.shortcutsEnabled,
+        amountInWords = typing.amountInWords,
         spaceBarCursorControl = typing.spaceBarCursorControl,
     ),
     translation = TranslationFile(
@@ -214,6 +216,7 @@ private fun SettingsFile.readModel(): KeyboardSettings = KeyboardSettings(
         nepaliDigits = typing.nepaliDigits,
         autoCapitalizeEnglish = typing.autoCapitalizeEnglish,
         shortcutsEnabled = typing.shortcutsEnabled,
+        amountInWords = typing.amountInWords,
         spaceBarCursorControl = typing.spaceBarCursorControl,
     ),
     translation = TranslationSettings(
