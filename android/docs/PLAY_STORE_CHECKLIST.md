@@ -43,7 +43,7 @@
 ## Build र संस्करण
 
 - [x] `targetSdk` 36, `minSdk` 26, compile Android 37.1 सँग।
-- [x] R8 ले code र resource shrink गर्छ; release APK बन्छ (1.6 MB जति, signing बिना)।
+- [x] R8 ले code र resource shrink गर्छ; release APK बन्छ (1.7 MB जति, signing बिना)।
 - [x] Native library 16 KB page size अनुसार मिलेका छन् (पुष्टि भयो)।
 - [x] एपमा अंग्रेजी र नेपाली पाठ मात्र छन्; library का अरू भाषा हटाइएका छन्।
 - [ ] Play ले अहिले माग्ने न्यूनतम target API Play Console मा हेरेर `targetSdk` पुष्टि गर्ने।
