@@ -54,4 +54,11 @@
     <string name="ime_emoji_tab_food">Food and drink</string>
     <string name="ime_emoji_tab_places">Places and travel</string>
     <string name="ime_emoji_tab_signs">Signs and things</string>
+    <string name="ime_emoji_tab_stickers">Word stickers</string>
+    <string name="ime_sticker_prompt">“%1$s” — pick a design</string>
+    <string name="ime_sticker_design">Design %1$d: %2$s</string>
+    <string name="ime_sticker_not_here">Pictures cannot be sent here. Try the message box of a chat app.</string>
+    <string name="ime_sticker_failed">The sticker could not be made.</string>
+    <string name="ime_sticker_not_sent">It could not be sent just now.</string>
+    <string name="ime_sticker_label">ShuddhaType sticker</string>
 </resources>

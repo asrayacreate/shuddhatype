@@ -53,4 +53,11 @@
     <string name="ime_emoji_tab_food">खानेकुरा</string>
     <string name="ime_emoji_tab_places">ठाउँ र यात्रा</string>
     <string name="ime_emoji_tab_signs">चिह्न र सामान</string>
+    <string name="ime_emoji_tab_stickers">शब्द स्टिकर</string>
+    <string name="ime_sticker_prompt">“%1$s” — डिजाइन छान्नुहोस्</string>
+    <string name="ime_sticker_design">डिजाइन %1$d: %2$s</string>
+    <string name="ime_sticker_not_here">यहाँ तस्बिर पठाउन मिल्दैन। च्याट एपको सन्देश बाकसमा प्रयास गर्नुहोस्।</string>
+    <string name="ime_sticker_failed">स्टिकर बनाउन सकिएन।</string>
+    <string name="ime_sticker_not_sent">अहिले पठाउन मिलेन।</string>
+    <string name="ime_sticker_label">शुद्ध टाइप स्टिकर</string>
 </resources>

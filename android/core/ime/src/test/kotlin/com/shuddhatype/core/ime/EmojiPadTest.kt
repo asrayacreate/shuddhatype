@@ -36,10 +36,11 @@ class EmojiPadTest {
     }
 
     @Test
-    fun `the tabs are the recents and then the six groups, and each has its own picture`() {
-        assertThat(EmojiCatalog.TABS.first()).isEqualTo(EmojiTab.Recent)
-        assertThat(EmojiCatalog.TABS).hasSize(7)
-        assertThat(EmojiCatalog.TABS.map(EmojiCatalog::iconOf)).containsExactly("🕐", "😀", "🙏", "🌸", "🍎", "🏠", "✅").inOrder()
+    fun `the tabs are the word stickers, the recents and then the six groups, each with its own picture`() {
+        assertThat(EmojiCatalog.TABS.take(2)).containsExactly(EmojiTab.Stickers, EmojiTab.Recent).inOrder()
+        assertThat(EmojiCatalog.TABS).hasSize(8)
+        assertThat(EmojiCatalog.TABS).containsNoDuplicates()
+        assertThat(EmojiCatalog.TABS.map(EmojiCatalog::iconOf)).containsExactly("✍️", "🕐", "😀", "🙏", "🌸", "🍎", "🏠", "✅").inOrder()
     }
 
     @Test

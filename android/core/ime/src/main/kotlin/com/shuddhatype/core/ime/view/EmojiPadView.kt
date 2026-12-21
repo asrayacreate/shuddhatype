@@ -27,12 +27,12 @@ import com.shuddhatype.core.theme.KeyboardTheme
 
 /**
  * The emoji pad, shown in place of the keys: a row of picture tabs, the emoji of the chosen
- * tab, and a bar with the way back, a space and a delete key. It decides nothing about text:
- * every tap goes to [Listener].
+ * tab (or the word stickers, on the first tab), and a bar with the way back, a space and a
+ * delete key. It decides nothing about text: every tap goes to [Listener].
  */
 class EmojiPadView(context: Context) : LinearLayout(context) {
 
-    interface Listener {
+    interface Listener : StickerPadView.Listener {
         fun onEmoji(emoji: String)
 
         /** The way back, the space bar or the delete key of the pad. */
@@ -40,6 +40,10 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
     }
 
     var listener: Listener? = null
+        set(value) {
+            field = value
+            stickers.listener = value
+        }
 
     private val tabRow = LinearLayout(context).apply { orientation = HORIZONTAL }
     private val tabViews = LinkedHashMap<EmojiTab, TextView>()
@@ -48,6 +52,7 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
         isVerticalScrollBarEnabled = false
         isFillViewport = true
     }
+    private val stickers = StickerPadView(context)
     private val content = FrameLayout(context)
     private val bar = LinearLayout(context).apply { orientation = HORIZONTAL }
     private val backKey = barKey(R.string.ime_key_letters)
@@ -72,8 +77,12 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
             if (!deleteKey.isPressed || !isShown) return
             listener?.onPadKey(KeyAction.Backspace)
             timers.postDelayed(this, REPEAT_INTERVAL_MILLIS)
+            stickersFollowSoon()
         }
     }
+
+    /** The space and delete keys change the line a sticker is made of; the sticker tab follows. */
+    private val followText = Runnable { if (current == EmojiTab.Stickers && isShown) stickers.refresh() }
 
     init {
         orientation = VERTICAL
@@ -94,6 +103,8 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
 
         scroller.addView(grid, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         content.addView(scroller, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        content.addView(stickers, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        stickers.visibility = GONE
         addView(content, LayoutParams(MATCH_PARENT, 0, 1f))
 
         bar.addView(backKey, LayoutParams(0, MATCH_PARENT, BACK_WEIGHT))
@@ -107,7 +118,10 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
     @SuppressLint("ClickableViewAccessibility") // TalkBack is served by the click listener below.
     private fun wireBar() {
         backKey.setOnClickListener { listener?.onPadKey(KeyAction.ShowLayer(Layer.LETTERS)) }
-        spaceKey.setOnClickListener { listener?.onPadKey(KeyAction.Space) }
+        spaceKey.setOnClickListener {
+            listener?.onPadKey(KeyAction.Space)
+            stickersFollowSoon()
+        }
         // Held down, the delete key goes on deleting, like the one on the letters.
         deleteKey.setOnTouchListener { view, event ->
             when (event.actionMasked) {
@@ -116,6 +130,7 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
                     listener?.onPadKey(KeyAction.Backspace)
                     timers.removeCallbacks(repeatDelete)
                     timers.postDelayed(repeatDelete, REPEAT_START_MILLIS)
+                    stickersFollowSoon()
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     view.isPressed = false
@@ -125,11 +140,23 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
             true
         }
         // TalkBack presses with a click, not with a touch.
-        deleteKey.setOnClickListener { listener?.onPadKey(KeyAction.Backspace) }
+        deleteKey.setOnClickListener {
+            listener?.onPadKey(KeyAction.Backspace)
+            stickersFollowSoon()
+        }
+    }
+
+    /** Once the keys have rested: redrawing eight previews for every repeat of delete would stutter. */
+    private fun stickersFollowSoon() {
+        if (current != EmojiTab.Stickers) return
+        timers.removeCallbacks(followText)
+        timers.postDelayed(followText, FOLLOW_TEXT_MILLIS)
     }
 
     override fun onDetachedFromWindow() {
         timers.removeCallbacks(repeatDelete)
+        timers.removeCallbacks(followText)
+        stickers.close()
         super.onDetachedFromWindow()
     }
 
@@ -137,7 +164,15 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
         super.onVisibilityChanged(changedView, visibility)
         if (visibility != VISIBLE) {
             timers.removeCallbacks(repeatDelete)
+            timers.removeCallbacks(followText)
             deleteKey.isPressed = false
+            // A hidden pad holds no pictures.
+            stickers.close()
+        } else {
+            // Shown again on the sticker tab without being opened anew (the window came back):
+            // its previews were let go, so they are drawn again. Posted, so that a pad which is
+            // being opened, and moves to another tab at once, draws nothing first.
+            post { if (current == EmojiTab.Stickers && isShown && !stickers.isOpen) stickers.open() }
         }
     }
 
@@ -159,6 +194,7 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
         styleBarKey(spaceKey, palette.keyBackground, palette.keyHint, metrics.hint.sizePx * SPACE_LABEL_BOOST)
         styleBarKey(deleteKey, palette.functionKeyBackground, palette.functionKeyLabel, metrics.latinLabel.sizePx)
         paintTabs()
+        stickers.setLook(theme, metrics)
         built = null
         buildGrid()
     }
@@ -189,8 +225,16 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
         current = tab
         if (tab == EmojiTab.Recent) shownRecent = recent
         paintTabs()
-        buildGrid()
-        scroller.scrollTo(0, 0)
+        val words = tab == EmojiTab.Stickers
+        scroller.visibility = if (words) GONE else VISIBLE
+        stickers.visibility = if (words) VISIBLE else GONE
+        if (words) {
+            stickers.open()
+        } else {
+            stickers.close()
+            buildGrid()
+            scroller.scrollTo(0, 0)
+        }
     }
 
     private fun paintTabs() {
@@ -201,6 +245,7 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
     }
 
     private fun buildGrid() {
+        if (current == EmojiTab.Stickers) return
         val look = theme ?: return
         val m = metrics ?: return
         val items = EmojiCatalog.emojiOf(current, shownRecent).filter(::canDraw)
@@ -274,6 +319,7 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
     }
 
     private fun descriptionOf(tab: EmojiTab): Int = when (tab) {
+        EmojiTab.Stickers -> R.string.ime_emoji_tab_stickers
         EmojiTab.Recent -> R.string.ime_emoji_tab_recent
         is EmojiTab.Group -> GROUP_NAMES[tab.index]
     }
@@ -292,6 +338,7 @@ class EmojiPadView(context: Context) : LinearLayout(context) {
         const val EMPTY_TEXT_SCALE = 0.9f
         const val REPEAT_START_MILLIS = 380L
         const val REPEAT_INTERVAL_MILLIS = 70L
+        const val FOLLOW_TEXT_MILLIS = 320L
 
         /** In the order of [EmojiCatalog.GROUPS]. */
         val GROUP_NAMES = intArrayOf(

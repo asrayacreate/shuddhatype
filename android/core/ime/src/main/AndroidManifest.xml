@@ -20,5 +20,20 @@
                 android:name="android.view.im"
                 android:resource="@xml/shuddha_method" />
         </service>
+
+        <!--
+            Hands a word sticker to the chat app it is sent to. Not exported: no app can ask for
+            a picture by itself. The keyboard lets one app read one picture, at the moment that
+            picture is sent, and only pictures in the "stickers" folder of the app's cache.
+        -->
+        <provider
+            android:name=".sticker.StickerProvider"
+            android:authorities="${applicationId}.stickers"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sticker_paths" />
+        </provider>
     </application>
 </manifest>

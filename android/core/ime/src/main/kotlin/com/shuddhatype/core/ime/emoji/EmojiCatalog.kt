@@ -9,6 +9,9 @@ class EmojiGroup(
 
 /** The tabs of the emoji pad. */
 sealed interface EmojiTab {
+    /** Word stickers: the user's own words, or a ready greeting, drawn as a picture. */
+    data object Stickers : EmojiTab
+
     /** The emoji picked most recently. */
     data object Recent : EmojiTab
 
@@ -23,6 +26,7 @@ sealed interface EmojiTab {
 object EmojiCatalog {
     const val COLUMNS = 8
     const val RECENT_ICON = "🕐"
+    const val STICKER_ICON = "✍️"
 
     /**
      * Six groups, each labelled by one of its own emoji rather than a word. A picture tab needs
@@ -87,9 +91,14 @@ object EmojiCatalog {
     )
 
     /** Recents first, and always there even when empty: a tab that appears later is a tab nobody finds. */
-    val TABS: List<EmojiTab> = listOf(EmojiTab.Recent) + GROUPS.indices.map { EmojiTab.Group(it) }
+    /**
+     * Word stickers stand first, where they are found, but the pad never opens on them: most
+     * visits are for an emoji, and a sticker is the rarer errand.
+     */
+    val TABS: List<EmojiTab> = listOf(EmojiTab.Stickers, EmojiTab.Recent) + GROUPS.indices.map { EmojiTab.Group(it) }
 
     fun iconOf(tab: EmojiTab): String = when (tab) {
+        EmojiTab.Stickers -> STICKER_ICON
         EmojiTab.Recent -> RECENT_ICON
         is EmojiTab.Group -> GROUPS[tab.index].icon
     }
@@ -98,6 +107,7 @@ object EmojiCatalog {
     fun openingTab(recent: List<String>): EmojiTab = if (recent.isEmpty()) EmojiTab.Group(0) else EmojiTab.Recent
 
     fun emojiOf(tab: EmojiTab, recent: List<String>): List<String> = when (tab) {
+        EmojiTab.Stickers -> emptyList()
         EmojiTab.Recent -> recent
         is EmojiTab.Group -> GROUPS[tab.index].emoji
     }

@@ -1,9 +1,11 @@
 package com.shuddhatype.core.ime
 
 import android.content.ActivityNotFoundException
+import android.content.ClipDescription
 import android.content.Intent
 import android.content.res.Configuration
 import android.inputmethodservice.InputMethodService
+import android.net.Uri
 import android.os.Build
 import android.text.InputType
 import android.view.View
@@ -11,6 +13,9 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.inputmethod.EditorInfoCompat
+import androidx.core.view.inputmethod.InputConnectionCompat
+import androidx.core.view.inputmethod.InputContentInfoCompat
 import com.shuddhatype.core.common.DefaultDispatcherProvider
 import com.shuddhatype.core.common.DispatcherProvider
 import com.shuddhatype.core.common.InputLanguage
@@ -30,6 +35,9 @@ import com.shuddhatype.core.ime.lexicon.SeedLexicons
 import com.shuddhatype.core.ime.privacy.EnterAction
 import com.shuddhatype.core.ime.privacy.FieldPolicy
 import com.shuddhatype.core.ime.privacy.FieldPolicyEvaluator
+import com.shuddhatype.core.ime.sticker.StickerFiles
+import com.shuddhatype.core.ime.sticker.StickerMaker
+import com.shuddhatype.core.ime.sticker.StickerText
 import com.shuddhatype.core.ime.view.Chip
 import com.shuddhatype.core.ime.view.EmojiPadView
 import com.shuddhatype.core.ime.view.KeyboardRootView
@@ -57,6 +65,7 @@ import com.shuddhatype.core.voice.VoiceResultSink
 import com.shuddhatype.core.voice.VoiceState
 import com.shuddhatype.core.voice.VoiceUnavailableReason
 import com.shuddhatype.data.storage.ShuddhaStorage
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -118,6 +127,9 @@ class ShuddhaInputMethodService : InputMethodService() {
     private var decoderFor: Pair<KeyFrames, InputLanguage>? = null
     private var decoderJob: Job? = null
 
+    /** The sticker being drawn and handed over, if any. One at a time. */
+    private var stickerJob: Job? = null
+
     /** Newest request wins; an equal request typed again is still delivered. */
     private val suggestionRequests =
         MutableSharedFlow<SuggestionRequest?>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
@@ -159,6 +171,14 @@ class ShuddhaInputMethodService : InputMethodService() {
                 personal.load(storage.personalModel.load())
             } catch (e: Exception) {
                 SafeLog.w(TAG, e) { "Learned words could not be read" }
+            }
+        }
+        // Sticker pictures that have long been read by the chat app they were sent to.
+        scope.launch(dispatchers.io) {
+            try {
+                StickerFiles.sweep(this@ShuddhaInputMethodService)
+            } catch (e: Exception) {
+                SafeLog.w(TAG, e) { "Old stickers could not be removed" }
             }
         }
         scope.launch { storage.settings.settings.collect(::onSettings) }
@@ -421,6 +441,95 @@ class ShuddhaInputMethodService : InputMethodService() {
             clearNotice()
             endDictation()
             controller.onKey(action)
+        }
+
+        override fun stickerSource(): String = stickerLine()
+
+        override fun stickersFit(): Boolean = fieldTakesPictures()
+
+        override fun onStickerPicked(text: String, style: Int) {
+            root?.let { feedback.keyPressed(it.emoji, KeyAction.Enter) }
+            clearNotice()
+            endDictation()
+            sendSticker(text, style)
+        }
+    }
+
+    // ---- Word stickers ---------------------------------------------------------------------
+
+    /**
+     * The line the cursor stands on: the words a sticker is made of. Read only when the sticker
+     * tab asks for it, never where the field is secret, and kept nowhere.
+     */
+    private fun stickerLine(): String {
+        val state = controller.state
+        if (!inputActive || state.sensitiveField || state.secret) return ""
+        val connection = currentInputConnection ?: return ""
+        return StickerText.lineAtCursor(
+            connection.getTextBeforeCursor(StickerText.MAX_CHARS, 0),
+            connection.getTextAfterCursor(StickerText.MAX_CHARS, 0),
+        )
+    }
+
+    /** True where the text box says it takes pictures (a chat box does; most others do not). */
+    private fun fieldTakesPictures(): Boolean {
+        val info = currentInputEditorInfo ?: return false
+        return inputActive && StickerFiles.takesPng(EditorInfoCompat.getContentMimeTypes(info))
+    }
+
+    /**
+     * Draws the sticker at full size, saves it where only this app can read it, and hands that
+     * one picture to the app being typed in. The words already in the box are left alone.
+     */
+    private fun sendSticker(text: String, style: Int) {
+        val target = currentInputEditorInfo
+        if (target == null || !fieldTakesPictures()) {
+            flash(R.string.ime_sticker_not_here)
+            return
+        }
+        // A second tap while the first picture is still being written must not send two.
+        if (stickerJob?.isActive == true) return
+        if (!controller.onPictureSending()) return
+        val app = target.packageName
+        val fieldId = target.fieldId
+        stickerJob = scope.launch {
+            val uri = withContext(dispatchers.io) {
+                val picture = StickerMaker.render(text, style) ?: return@withContext null
+                try {
+                    StickerFiles.write(this@ShuddhaInputMethodService, picture)
+                } catch (e: IOException) {
+                    SafeLog.w(TAG, e) { "A sticker could not be saved" }
+                    null
+                } finally {
+                    picture.recycle()
+                }
+            }
+            if (uri == null) {
+                flash(R.string.ime_sticker_failed)
+                return@launch
+            }
+            // The user may have left the text box while the picture was being drawn.
+            val now = currentInputEditorInfo
+            if (!inputActive || now == null || now.packageName != app || now.fieldId != fieldId) return@launch
+            if (!commitSticker(uri, now)) flash(R.string.ime_sticker_not_sent)
+        }
+    }
+
+    private fun commitSticker(uri: Uri, info: EditorInfo): Boolean {
+        val connection = currentInputConnection ?: return false
+        // The label is a fixed name, not the words on the sticker: other apps may show or log it.
+        val description = ClipDescription(getString(R.string.ime_sticker_label), arrayOf(StickerFiles.MIME_PNG))
+        return try {
+            InputConnectionCompat.commitContent(
+                connection,
+                info,
+                InputContentInfoCompat(uri, description, null),
+                InputConnectionCompat.INPUT_CONTENT_GRANT_READ_URI_PERMISSION,
+                null,
+            )
+        } catch (e: RuntimeException) {
+            SafeLog.w(TAG, e) { "A sticker could not be handed over" }
+            false
         }
     }
 

@@ -591,6 +591,24 @@ class KeyboardController(
         render()
     }
 
+    // ---- Pictures --------------------------------------------------------------------------
+
+    /**
+     * Call before a picture (a word sticker) goes into the field. The word being typed is put
+     * down first, exactly as it is shown, so the picture never lands in the middle of an
+     * unfinished word. Returns false where nothing but plain typing is allowed.
+     */
+    fun onPictureSending(): Boolean {
+        if (policy.sensitive) return false
+        editor.batch {
+            commitWord(CommitReason.INTERRUPT)
+            settle()
+        }
+        clearStrip()
+        render()
+        return true
+    }
+
     // ---- Glide typing ----------------------------------------------------------------------
 
     fun onGlide(candidates: List<GlideCandidate>) {
