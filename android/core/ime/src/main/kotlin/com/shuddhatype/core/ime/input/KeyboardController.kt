@@ -16,6 +16,8 @@ import com.shuddhatype.core.nepali.Amounts
 import com.shuddhatype.core.nepali.LetterTemplate
 import com.shuddhatype.core.nepali.NepaliDate
 import com.shuddhatype.core.nepali.NepaliNumber
+import com.shuddhatype.core.nepali.Respect
+import com.shuddhatype.core.nepali.RespectFamily
 import com.shuddhatype.core.suggest.Shortcut
 import com.shuddhatype.core.suggest.Suggestion
 import com.shuddhatype.core.suggest.SuggestionEngine
@@ -99,6 +101,9 @@ class KeyboardController(
     /** What the strip offers while it shows ready-made text instead of words. */
     private var choices: List<Choice> = emptyList()
 
+    /** The verb just written, while the strip offers it at the other levels of respect. */
+    private var respect: VerbOnOffer? = null
+
     /**
      * The figure being typed, exactly as it went into the field: digits of either script and the
      * single spaces between its groups ("5 45 000"). Empty when no figure is being typed.
@@ -144,6 +149,20 @@ class KeyboardController(
         /** A space goes in front, unless one is there already. */
         val spaceBefore: Boolean = false,
         val spaceAfter: Boolean = false,
+    )
+
+    /** A verb in the field that one tap can swap for the same verb at another level of respect. */
+    private class VerbOnOffer(
+        val family: RespectFamily,
+        /** The form that stands in the field now. */
+        val word: String,
+        /** What was typed right after it: the space or the mark that put it down. */
+        val tail: String,
+        /** The word is one the keyboard may learn. */
+        val learns: Boolean,
+        /** The word before it, for learning which words follow which. */
+        val before: String?,
+        val needsBoundary: Boolean,
     )
 
     private enum class CommitReason(val mayCorrect: Boolean) {
@@ -221,6 +240,7 @@ class KeyboardController(
         if (policy.literal && !wasLiteral) commitWord(CommitReason.INTERRUPT)
         if (!policy.suggestions || (figure.isNotEmpty() && !amountsAllowed())) clearStrip()
         if (!policy.latinOnly && language !in languageCycle()) language = languageCycle().first()
+        if (respect != null && !respectAllowed()) clearStrip()
         if (policy.sensitive) emojiOpen = false
         render()
     }
@@ -283,8 +303,12 @@ class KeyboardController(
 
     private fun onSeparator(text: String) {
         val closer = text.all { it in CLOSERS }
+        var put: String? = null
+        var pending: PendingLearn? = null
         if (composing.isNotEmpty()) {
             commitWord(CommitReason.SEPARATOR, separator = text)
+            put = previousWord
+            pending = pendingLearn
             editor.commitText(text)
         } else {
             settle(joined = !closer)
@@ -301,6 +325,8 @@ class KeyboardController(
         previousWord = null
         val digit = text.singleOrNull()?.takeIf { NepaliNumber.latinDigit(it) != null }
         if (digit != null && amountsAllowed()) onDigit(digit) else clearStrip()
+        // "गर्यौ?" ends the verb as a space does: its other levels are offered, the mark stays.
+        if (put != null && closer) offerRespect(put, text, pending)
         if (language == InputLanguage.NEPALI_DEVANAGARI) consumeShift()
         autoShift()
     }
@@ -322,8 +348,10 @@ class KeyboardController(
             autoShift()
             return
         }
+        var put: String? = null
         if (composing.isNotEmpty()) {
             commitWord(CommitReason.SPACE, separator = " ")
+            put = previousWord
             editor.commitText(" ")
             periodOnNextSpace = true
         } else {
@@ -342,7 +370,8 @@ class KeyboardController(
         }
         lastSpaceMillis = now
         autoSpace = false
-        showNextWords()
+        // After a verb the strip offers its other levels of respect; after any other word, what may follow.
+        if (put == null || !offerRespect(put, " ", pendingLearn)) showNextWords()
         autoShift()
     }
 
@@ -485,6 +514,10 @@ class KeyboardController(
 
     private fun pickChoice(index: Int) {
         val choice = choices.getOrNull(index) ?: return
+        respect?.let {
+            pickRespect(it, choice)
+            return
+        }
         val typed = figure.toString()
         if (typed.isNotEmpty() && !figureInPlace()) {
             // The figure these words belong to is no longer in front of the cursor.
@@ -510,6 +543,8 @@ class KeyboardController(
         settle()
         val shortcut = item.kind == SuggestionKind.SHORTCUT
         editor.commitText(if (shortcut) item.text else item.text + " ")
+        val before = previousWord
+        val learns = policy.learning && !wordTainted
         if (shortcut) {
             item.shortcutId?.let(host::onShortcutUsed)
             previousWord = null
@@ -521,19 +556,23 @@ class KeyboardController(
         autoSpace = !shortcut
         periodOnNextSpace = !shortcut
         lastSpaceMillis = clock()
-        if (shortcut) clearStrip() else showNextWords()
+        when {
+            shortcut -> clearStrip()
+            !offerRespect(item.text, " ", learns, before) -> showNextWords()
+        }
         autoShift()
     }
 
     private fun pickNextWord(item: Suggestion) {
         settle()
         editor.commitText(item.text + " ")
+        val before = previousWord
         learnNow(item.text, null)
         previousWord = item.text
         autoSpace = true
         periodOnNextSpace = true
         lastSpaceMillis = clock()
-        showNextWords()
+        if (!offerRespect(item.text, " ", policy.learning, before)) showNextWords()
         autoShift()
     }
 
@@ -718,6 +757,11 @@ class KeyboardController(
             clearStrip()
             render()
         }
+        if (respect?.let(::verbInPlace) == false) {
+            // The cursor left the verb: a tap must not change a word somewhere else.
+            clearStrip()
+            render()
+        }
         if (composing.isEmpty() && !voicePreview) return
         val hasSpan = composingStart >= 0 && composingEnd >= 0
         if (hasSpan && selectionStart == composingEnd && selectionEnd == composingEnd) return
@@ -881,6 +925,7 @@ class KeyboardController(
             stripItems = next
             stripHighlight = null
             choices = emptyList()
+            respect = null
         }
     }
 
@@ -895,18 +940,77 @@ class KeyboardController(
         stripItems = emptyList()
         stripHighlight = null
         choices = emptyList()
+        respect = null
         host.cancelSuggestions()
         request = null
         resultReady = false
     }
 
-    /** What was offered for a figure is gone once a word is typed after it. */
+    /** What was offered for a figure or a verb is gone once a word is typed after it. */
     private fun dropChoices() {
         figure.setLength(0)
+        respect = null
         if (stripSource == StripSource.CHOICES) {
             stripSource = StripSource.NONE
             choices = emptyList()
         }
+    }
+
+    // ---- Levels of respect -----------------------------------------------------------------
+
+    /** Offered in ordinary Nepali text only: never where a password, a number or an address is typed. */
+    private fun respectAllowed(): Boolean = !policy.sensitive && settings.typing.respectLevels && language.isNepali
+
+    /** [pending] is what the keyboard is about to learn; it says whether [word] may be learned at all. */
+    private fun offerRespect(word: String, tail: String, pending: PendingLearn?): Boolean {
+        val own = pending?.takeIf { it.word == word }
+        return offerRespect(word, tail, learns = own != null, before = own?.previous, needsBoundary = own?.needsBoundary ?: false)
+    }
+
+    /**
+     * [word] has just been written, followed by [tail]. When it is a verb that is said
+     * differently to तँ, तिमी and तपाईं, the other forms take the strip. Nothing in the field
+     * changes unless one of them is tapped. Returns false when there is nothing to offer.
+     */
+    private fun offerRespect(word: String, tail: String, learns: Boolean, before: String?, needsBoundary: Boolean = false): Boolean {
+        if (!respectAllowed()) return false
+        val family = Respect.read(word) ?: return false
+        return showRespect(VerbOnOffer(family, word, tail, learns, before, needsBoundary))
+    }
+
+    private fun showRespect(verb: VerbOnOffer): Boolean {
+        val offers = verb.family.offers(verb.word)
+        if (offers.isEmpty()) return false
+        clearStrip()
+        stripSource = StripSource.CHOICES
+        choices = offers.map { Choice("${it.label}: ${it.text}", it.text) }
+        respect = verb
+        return true
+    }
+
+    /** True while the verb still stands right before the cursor, with what was typed after it. */
+    private fun verbInPlace(verb: VerbOnOffer): Boolean {
+        val standing = verb.word + verb.tail
+        return composing.isEmpty() && editor.textBeforeCursor(standing.length) == standing
+    }
+
+    /**
+     * Swaps the verb for the form that was tapped. The space or the mark after it stays, and
+     * the remaining forms stay on offer, the first one among them: a second tap leads back.
+     */
+    private fun pickRespect(verb: VerbOnOffer, choice: Choice) {
+        if (!verbInPlace(verb)) {
+            clearStrip()
+            return
+        }
+        editor.deleteBeforeCursor(verb.word.length + verb.tail.length)
+        editor.commitText(choice.text + verb.tail)
+        // What is learned is the form the user settled on. The keys typed do not spell it, and
+        // backspace no longer has an auto-correction to take back.
+        lastCommit = null
+        pendingLearn = if (verb.learns) PendingLearn(choice.text, verb.before, null, verb.needsBoundary) else null
+        if (previousWord == verb.word) previousWord = choice.text
+        showRespect(VerbOnOffer(verb.family, choice.text, verb.tail, verb.learns, verb.before, verb.needsBoundary))
     }
 
     // ---- Date and letters ------------------------------------------------------------------
