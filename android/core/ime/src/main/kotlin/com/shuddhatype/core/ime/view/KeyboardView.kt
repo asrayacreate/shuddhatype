@@ -445,6 +445,7 @@ class KeyboardView(context: Context) : View(context) {
         KeyAction.Enter -> context.getString(R.string.ime_key_enter)
         KeyAction.NextLanguage -> context.getString(R.string.ime_key_language)
         KeyAction.Date -> context.getString(R.string.ime_key_date)
+        KeyAction.Templates -> context.getString(R.string.ime_key_templates)
         is KeyAction.ShowLayer ->
             context.getString(if (action.layer == Layer.LETTERS) R.string.ime_key_letters else R.string.ime_key_symbols)
     }

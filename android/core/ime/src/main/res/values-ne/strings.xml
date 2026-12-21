@@ -42,4 +42,5 @@
     <string name="ime_key_symbols">चिह्नहरू</string>
     <string name="ime_key_letters">अक्षरहरू</string>
     <string name="ime_key_date">आजको मिति</string>
+    <string name="ime_key_templates">पत्रका ढाँचा</string>
 </resources>

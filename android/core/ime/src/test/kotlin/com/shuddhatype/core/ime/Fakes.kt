@@ -98,6 +98,9 @@ class Rig(nowMillis: Long = 1_000_000L) {
     val languageChanges = ArrayList<InputLanguage>()
     val requests = ArrayList<SuggestionRequest>()
     var dictationInterruptions = 0
+
+    /** What the ढाँचा key offers. */
+    var letters: List<com.shuddhatype.core.nepali.LetterTemplate> = com.shuddhatype.core.nepali.LetterTemplates.BUILT_IN
     var states = 0
     var lastState: KeyboardViewState? = null
 
@@ -133,6 +136,8 @@ class Rig(nowMillis: Long = 1_000_000L) {
         override fun onDictationInterrupted() {
             dictationInterruptions++
         }
+
+        override fun letters() = letters
     }
 
     val controller: KeyboardController =

@@ -25,6 +25,9 @@ sealed interface KeyAction {
 
     /** Offers today's date in the forms Nepali papers use. Types nothing by itself. */
     data object Date : KeyAction
+
+    /** Offers the letters by name; the one that is picked is typed whole. */
+    data object Templates : KeyAction
 }
 
 data class Key(
@@ -75,6 +78,6 @@ data class LayoutRequest(
     val purnaBiram: Boolean = true,
     val languageKey: Boolean = true,
     val enter: EnterAction = EnterAction.NEWLINE,
-    /** The keys for writing papers (मिति) are shown beside the space bar of the symbols page. */
+    /** The keys for writing papers (मिति, ढाँचा) are shown beside the space bar of the symbols page. */
     val documentKeys: Boolean = false,
 )

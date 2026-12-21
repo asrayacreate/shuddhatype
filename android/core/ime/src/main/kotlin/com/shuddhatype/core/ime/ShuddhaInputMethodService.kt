@@ -34,6 +34,8 @@ import com.shuddhatype.core.ime.view.Chip
 import com.shuddhatype.core.ime.view.KeyboardRootView
 import com.shuddhatype.core.ime.view.KeyboardView
 import com.shuddhatype.core.ime.view.SuggestionStripView
+import com.shuddhatype.core.nepali.LetterTemplate
+import com.shuddhatype.core.nepali.LetterTemplates
 import com.shuddhatype.core.suggest.DefaultSuggestionEngine
 import com.shuddhatype.core.suggest.LearningRecorder
 import com.shuddhatype.core.suggest.PersonalModel
@@ -91,6 +93,9 @@ class ShuddhaInputMethodService : InputMethodService() {
     private lateinit var feedback: KeyFeedback
     private val personal = PersonalModel()
     private val shortcuts = ShortcutIndex()
+
+    /** What the ढाँचा key offers. The built-in letters until the user's own have been read. */
+    private var letters: List<LetterTemplate> = LetterTemplates.BUILT_IN
 
     private var root: KeyboardRootView? = null
     private var settings = KeyboardSettings()
@@ -157,6 +162,11 @@ class ShuddhaInputMethodService : InputMethodService() {
             storage.shortcuts.shortcuts.collect { list ->
                 shortcuts.update(list)
                 if (snippetMode) render(controller.state)
+            }
+        }
+        scope.launch {
+            storage.templates.templates.collect { saved ->
+                letters = LetterTemplates.merged(saved.map { LetterTemplate(it.name, it.body) })
             }
         }
         // "Clear learned data" in settings: forget in memory too, at once.
@@ -337,6 +347,8 @@ class ShuddhaInputMethodService : InputMethodService() {
         }
 
         override fun onDictationInterrupted() = voice.cancel()
+
+        override fun letters(): List<LetterTemplate> = letters
     }
 
     // ---- Keys ------------------------------------------------------------------------------

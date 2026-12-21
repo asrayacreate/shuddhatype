@@ -29,6 +29,7 @@ object Layouts {
     private const val MARK_KEY = 0.85f
     private const val ENTER_KEY = 1.1f
     private const val DATE_KEY = 1.3f
+    private const val TEMPLATES_KEY = 1.5f
 
     fun build(request: LayoutRequest): KeyboardLayout = when {
         request.fieldKind == FieldKind.NUMBER || request.fieldKind == FieldKind.NUMBER_PASSWORD ->
@@ -207,6 +208,7 @@ object Layouts {
         keys += layerKey(lettersLabel(request), Layer.LETTERS, LETTERS_KEY)
         if (request.documentKeys) {
             keys += Key(KeyAction.Date, label = DATE_LABEL, style = KeyStyle.FUNCTION, weight = DATE_KEY)
+            keys += Key(KeyAction.Templates, label = TEMPLATES_LABEL, style = KeyStyle.FUNCTION, weight = TEMPLATES_KEY)
         }
         keys += spaceKey(request)
         keys += sentenceKey(request, symbolsLayer = true)
@@ -216,6 +218,7 @@ object Layouts {
 
     /** The word is the same in every mode: the date it gives is a Nepali one. */
     const val DATE_LABEL = "मिति"
+    const val TEMPLATES_LABEL = "ढाँचा"
 
     private fun spaceKey(request: LayoutRequest) =
         Key(KeyAction.Space, label = spaceLabel(request.language), style = KeyStyle.SPACE, stretch = true)

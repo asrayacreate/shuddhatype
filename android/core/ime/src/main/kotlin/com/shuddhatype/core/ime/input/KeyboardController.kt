@@ -13,6 +13,7 @@ import com.shuddhatype.core.ime.privacy.FieldKind
 import com.shuddhatype.core.ime.privacy.FieldPolicy
 import com.shuddhatype.core.nepali.AmountForm
 import com.shuddhatype.core.nepali.Amounts
+import com.shuddhatype.core.nepali.LetterTemplate
 import com.shuddhatype.core.nepali.NepaliDate
 import com.shuddhatype.core.nepali.NepaliNumber
 import com.shuddhatype.core.suggest.Shortcut
@@ -48,6 +49,9 @@ interface ControllerHost {
 
     /** The cursor was moved while dictated words were on screen: the dictation must stop. */
     fun onDictationInterrupted() {}
+
+    /** The letters the ढाँचा key offers, in order: the user's own first, then the built-in ones. */
+    fun letters(): List<LetterTemplate> = emptyList()
 }
 
 /**
@@ -220,6 +224,7 @@ class KeyboardController(
             KeyAction.Shift -> onShift()
             KeyAction.NextLanguage -> editor.batch { onNextLanguage() }
             KeyAction.Date -> editor.batch { onDateKey() }
+            KeyAction.Templates -> editor.batch { onTemplatesKey() }
             is KeyAction.ShowLayer -> {
                 layer = action.layer
                 // Caps lock survives a trip to the symbols; the second Devanagari page does not.
@@ -833,7 +838,7 @@ class KeyboardController(
         }
     }
 
-    // ---- Date ------------------------------------------------------------------------------
+    // ---- Date and letters ------------------------------------------------------------------
 
     /**
      * The मिति key types nothing by itself: it offers today's date in the four forms papers use,
@@ -852,6 +857,24 @@ class KeyboardController(
         val date = NepaliDate.fromGregorian(now.year, now.monthValue, now.dayOfMonth) ?: return
         stripSource = StripSource.CHOICES
         choices = NepaliDate.formats(date).map { Choice(it, it, spaceAfter = true) }
+    }
+
+    /**
+     * The ढाँचा key offers the letters by name; picking one writes it into the field whole, with
+     * its blanks in square brackets. Nothing is typed by the key itself: which letter is wanted
+     * cannot be guessed.
+     */
+    private fun onTemplatesKey() {
+        if (policy.sensitive) return
+        commitWord(CommitReason.INTERRUPT)
+        settle()
+        clearStrip()
+        autoSpace = false
+        periodOnNextSpace = false
+        val letters = host.letters()
+        if (letters.isEmpty()) return
+        stripSource = StripSource.CHOICES
+        choices = letters.map { Choice(it.name, it.body) }
     }
 
     // ---- Amounts in words ------------------------------------------------------------------

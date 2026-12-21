@@ -143,29 +143,37 @@ class LayoutsTest {
     }
 
     @Test
-    fun `the symbols page has the date key beside the space bar`() {
+    fun `the symbols page has the date and letter keys beside the space bar`() {
+        val layoutColumns = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, Layer.SYMBOLS)).columns.toDouble()
         for (layer in listOf(Layer.SYMBOLS, Layer.SYMBOLS_MORE)) {
             val row = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, layer, documentKeys = true)).rows.last().keys
             assertThat(row.map { it.action }).containsExactly(
                 KeyAction.ShowLayer(Layer.LETTERS),
                 KeyAction.Date,
+                KeyAction.Templates,
                 KeyAction.Space,
                 KeyAction.Input("."),
                 KeyAction.Enter,
             ).inOrder()
             assertThat(row[1].label).isEqualTo("मिति")
+            assertThat(row[2].label).isEqualTo("ढाँचा")
+            // The space bar is still by far the widest key of the row.
+            val space = layoutColumns - row.filterNot { it.stretch }.sumOf { it.weight.toDouble() }
+            assertThat(space).isAtLeast(4.0)
             assertThat(row.single { it.stretch }.action).isEqualTo(KeyAction.Space)
         }
     }
 
     @Test
-    fun `the date key is only where it is asked for, and never on the letters`() {
+    fun `the date and letter keys are only where they are asked for, and never on the letters`() {
         InputLanguage.entries.forEach { language ->
             Layer.entries.forEach { layer ->
                 val plain = Layouts.build(LayoutRequest(language, layer))
                 assertThat(count(plain, KeyAction.Date)).isEqualTo(0)
                 val papers = Layouts.build(LayoutRequest(language, layer, documentKeys = true))
                 assertThat(count(papers, KeyAction.Date)).isEqualTo(if (layer == Layer.LETTERS) 0 else 1)
+                assertThat(count(plain, KeyAction.Templates)).isEqualTo(0)
+                assertThat(count(papers, KeyAction.Templates)).isEqualTo(if (layer == Layer.LETTERS) 0 else 1)
             }
         }
     }
