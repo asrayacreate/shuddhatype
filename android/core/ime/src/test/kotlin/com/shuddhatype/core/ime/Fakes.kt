@@ -94,6 +94,7 @@ class Rig(nowMillis: Long = 1_000_000L) {
     val usedShortcuts = ArrayList<Long>()
     val languageChanges = ArrayList<InputLanguage>()
     val requests = ArrayList<SuggestionRequest>()
+    var dictationInterruptions = 0
     var states = 0
     var lastState: KeyboardViewState? = null
 
@@ -124,6 +125,10 @@ class Rig(nowMillis: Long = 1_000_000L) {
 
         override fun onLanguageChanged(language: InputLanguage) {
             languageChanges += language
+        }
+
+        override fun onDictationInterrupted() {
+            dictationInterruptions++
         }
     }
 

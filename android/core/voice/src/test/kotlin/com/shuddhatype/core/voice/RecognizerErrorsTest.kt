@@ -7,7 +7,7 @@ import org.junit.Test
 class RecognizerErrorsTest {
 
     @Test
-    fun `missing permission is reported separately from other errors`() {
+    fun `missing permission is left to the caller, who knows whose permission it is`() {
         assertThat(RecognizerErrors.toVoiceError(SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS)).isNull()
     }
 
@@ -24,6 +24,8 @@ class RecognizerErrorsTest {
             SpeechRecognizer.ERROR_SERVER to VoiceError.SERVICE,
             SpeechRecognizer.ERROR_SERVER_DISCONNECTED to VoiceError.SERVICE,
             SpeechRecognizer.ERROR_CLIENT to VoiceError.SERVICE,
+            SpeechRecognizer.ERROR_CANNOT_CHECK_SUPPORT to VoiceError.SERVICE,
+            SpeechRecognizer.ERROR_CANNOT_LISTEN_TO_DOWNLOAD_EVENTS to VoiceError.SERVICE,
             SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED to VoiceError.LANGUAGE_NOT_SUPPORTED,
             SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE to VoiceError.LANGUAGE_NOT_SUPPORTED,
         )
@@ -38,7 +40,8 @@ class RecognizerErrorsTest {
     }
 
     @Test
-    fun `only an unsupported language is not worth retrying`() {
-        assertThat(VoiceError.entries.filterNot { it.retryable }).containsExactly(VoiceError.LANGUAGE_NOT_SUPPORTED)
+    fun `an unsupported language and a service without microphone access are not worth retrying`() {
+        assertThat(VoiceError.entries.filterNot { it.retryable })
+            .containsExactly(VoiceError.LANGUAGE_NOT_SUPPORTED, VoiceError.SERVICE_PERMISSION)
     }
 }

@@ -18,12 +18,20 @@
     <string name="ime_translate_soon">Offline translation comes in a later version</string>
     <string name="ime_settings_missing">Open the ShuddhaType app to change this</string>
 
-    <string name="ime_voice_listening">Listening…</string>
     <string name="ime_voice_blocked">Voice typing is off in this field</string>
     <string name="ime_voice_permission">Allow the microphone to use voice typing</string>
     <string name="ime_voice_unavailable">Voice typing is not available on this phone</string>
-    <string name="ime_voice_language">This language is not supported for voice typing here</string>
-    <string name="ime_voice_error">Could not hear that. Tap the microphone to try again</string>
+    <string name="ime_voice_starting">Starting the microphone…</string>
+    <string name="ime_voice_listening">Listening… speak now</string>
+    <string name="ime_voice_finishing">Turning speech into text…</string>
+    <string name="ime_voice_no_match">Could not hear that. Tap the microphone and speak again</string>
+    <string name="ime_voice_network">Voice typing needs the internet on this phone</string>
+    <string name="ime_voice_language">The speech service of this phone does not know this language</string>
+    <string name="ime_voice_no_response">The speech service of this phone did not answer</string>
+    <string name="ime_voice_service_permission">Allow the microphone for the speech service of your phone (the Google app)</string>
+    <string name="ime_voice_busy">The microphone is busy. Try again in a moment</string>
+    <string name="ime_voice_error">Voice typing did not work. Tap the microphone to try again</string>
+    <string name="ime_voice_code">%1$s (code %2$s)</string>
 
     <string name="ime_desc_tools">More tools</string>
     <string name="ime_desc_mic">Voice typing</string>

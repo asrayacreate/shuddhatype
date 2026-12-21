@@ -44,9 +44,11 @@ import com.shuddhatype.core.theme.ThemeResolver
 import com.shuddhatype.core.transliteration.RomanToDevanagari
 import com.shuddhatype.core.voice.AndroidSpeechEngine
 import com.shuddhatype.core.voice.EditorField
+import com.shuddhatype.core.voice.MainThreadVoiceTimer
 import com.shuddhatype.core.voice.MicPermission
 import com.shuddhatype.core.voice.VoiceError
 import com.shuddhatype.core.voice.VoiceInputController
+import com.shuddhatype.core.voice.VoicePhase
 import com.shuddhatype.core.voice.VoiceResult
 import com.shuddhatype.core.voice.VoiceResultSink
 import com.shuddhatype.core.voice.VoiceState
@@ -128,7 +130,7 @@ class ShuddhaInputMethodService : InputMethodService() {
         )
         controller = KeyboardController(editor, host, engine, RomanToDevanagari())
         themes = ThemeManager(storage.settings.settings, scope, ThemeResolver.isNightMode(resources.configuration.uiMode))
-        voice = VoiceInputController(AndroidSpeechEngine(this), { MicPermission.isGranted(this) }, voiceSink)
+        voice = VoiceInputController(AndroidSpeechEngine(this), { MicPermission.isGranted(this) }, voiceSink, MainThreadVoiceTimer())
 
         // Edge to edge: the keyboard draws behind the navigation bar and pads itself (see KeyboardRootView).
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -297,10 +299,11 @@ class ShuddhaInputMethodService : InputMethodService() {
         // No letter pop-ups in a password field: they would show the password to onlookers.
         view.keys.previewEnabled = settings.feedback.keyPopup && !state.secret
         view.renderKeys(state)
-        val listening = voice.state.value is VoiceState.Listening
+        val dictation = voice.state.value as? VoiceState.Listening
+        val listening = dictation != null
         view.strip.render(
             state = state.strip,
-            message = notice ?: if (listening) getString(R.string.ime_voice_listening) else null,
+            message = notice ?: dictation?.let(::voiceStatusText),
             privateNotice = getString(R.string.ime_private_field),
             micVisible = !state.secret,
             micActive = listening,
@@ -332,6 +335,8 @@ class ShuddhaInputMethodService : InputMethodService() {
         override fun onLanguageChanged(language: InputLanguage) {
             scope.launch { storage.settings.update { it.copy(lastLanguage = language) } }
         }
+
+        override fun onDictationInterrupted() = voice.cancel()
     }
 
     // ---- Keys ------------------------------------------------------------------------------
@@ -342,15 +347,22 @@ class ShuddhaInputMethodService : InputMethodService() {
             clearNotice()
         }
 
-        override fun onKey(action: KeyAction) = controller.onKey(action)
+        override fun onKey(action: KeyAction) {
+            endDictation()
+            controller.onKey(action)
+        }
 
         override fun onGlide(points: List<GesturePoint>, fallback: KeyAction?) {
+            endDictation()
             // Decoded here, not in the background, so a tap right after the glide cannot overtake it.
             val candidates = if (controller.state.glideAllowed) decoder?.decode(points, GLIDE_CANDIDATES).orEmpty() else emptyList()
             if (candidates.isNotEmpty()) controller.onGlide(candidates) else fallback?.let(controller::onKey)
         }
 
-        override fun onSpaceSwipe(steps: Int) = controller.onCursorMove(steps)
+        override fun onSpaceSwipe(steps: Int) {
+            endDictation()
+            controller.onCursorMove(steps)
+        }
 
         override fun onSpaceLongPress() {
             getSystemService(InputMethodManager::class.java)?.showInputMethodPicker()
@@ -390,6 +402,7 @@ class ShuddhaInputMethodService : InputMethodService() {
     private val stripListener = object : SuggestionStripView.Listener {
         override fun onSuggestionTapped(index: Int) {
             root?.let { feedback.keyPressed(it.keys, KeyAction.Space) }
+            endDictation()
             controller.onSuggestionPicked(index)
         }
 
@@ -430,6 +443,7 @@ class ShuddhaInputMethodService : InputMethodService() {
             chip.id == CHIP_ADD -> if (!openApp(ImeIntents.ACTION_SHORTCUTS)) flash(R.string.ime_settings_missing)
             chip.id.startsWith(CHIP_SNIPPET) -> {
                 val id = chip.id.removePrefix(CHIP_SNIPPET).toLongOrNull()
+                endDictation()
                 shortcuts.all.firstOrNull { it.id == id }?.let(controller::onInsertSnippet)
             }
             chip.id == ImeTool.VOICE.name -> toggleVoice()
@@ -459,11 +473,13 @@ class ShuddhaInputMethodService : InputMethodService() {
         false
     }
 
-    private fun flash(messageRes: Int) {
-        notice = getString(messageRes)
+    private fun flash(messageRes: Int) = flash(getString(messageRes))
+
+    private fun flash(message: CharSequence, millis: Long = NOTICE_MILLIS) {
+        notice = message
         noticeJob?.cancel()
         noticeJob = scope.launch {
-            delay(NOTICE_MILLIS)
+            delay(millis)
             notice = null
             render(controller.state)
         }
@@ -492,6 +508,12 @@ class ShuddhaInputMethodService : InputMethodService() {
         }
         val current = effectiveSettings()
         voice.start(field, controller.state.language, current.voice.preferOffline, current.incognito)
+        if (voice.state.value !is VoiceState.Listening) controller.onVoiceEnded()
+    }
+
+    /** Typing takes over from dictation: the microphone closes and what was heard stays. */
+    private fun endDictation() {
+        if (voice.state.value is VoiceState.Listening) voice.cancel()
     }
 
     private val voiceSink = object : VoiceResultSink {
@@ -499,7 +521,7 @@ class ShuddhaInputMethodService : InputMethodService() {
 
         override fun onFinal(result: VoiceResult) = controller.onVoiceFinal(result.text, result.learnableWords)
 
-        override fun onCleared() = controller.onVoiceCleared()
+        override fun onPreviewEnded() = controller.onVoiceEnded()
 
         override fun onPermissionRequired() {
             try {
@@ -510,10 +532,34 @@ class ShuddhaInputMethodService : InputMethodService() {
         }
     }
 
+    /** What the strip says while a dictation runs. "Listening" only once the phone really is. */
+    private fun voiceStatusText(state: VoiceState.Listening): String = getString(
+        when (state.phase) {
+            VoicePhase.STARTING -> R.string.ime_voice_starting
+            VoicePhase.LISTENING -> R.string.ime_voice_listening
+            VoicePhase.FINISHING -> R.string.ime_voice_finishing
+        },
+    )
+
+    /** A sentence the user can act on, followed by the technical code to quote when asking for help. */
+    private fun voiceErrorText(state: VoiceState.Error): String {
+        val message = getString(
+            when (state.error) {
+                VoiceError.NO_MATCH, VoiceError.SPEECH_TIMEOUT -> R.string.ime_voice_no_match
+                VoiceError.NETWORK -> R.string.ime_voice_network
+                VoiceError.LANGUAGE_NOT_SUPPORTED -> R.string.ime_voice_language
+                VoiceError.NO_RESPONSE -> R.string.ime_voice_no_response
+                VoiceError.SERVICE_PERMISSION -> R.string.ime_voice_service_permission
+                VoiceError.AUDIO, VoiceError.BUSY -> R.string.ime_voice_busy
+                VoiceError.SERVICE, VoiceError.UNKNOWN -> R.string.ime_voice_error
+            },
+        )
+        return if (state.code.isEmpty()) message else getString(R.string.ime_voice_code, message, state.code)
+    }
+
     private fun onVoiceState(state: VoiceState) {
         when (state) {
-            is VoiceState.Error ->
-                flash(if (state.error == VoiceError.LANGUAGE_NOT_SUPPORTED) R.string.ime_voice_language else R.string.ime_voice_error)
+            is VoiceState.Error -> flash(voiceErrorText(state), VOICE_NOTICE_MILLIS)
             is VoiceState.Unavailable -> flash(
                 when (state.reason) {
                     VoiceUnavailableReason.SENSITIVE_FIELD -> R.string.ime_voice_blocked
@@ -529,6 +575,9 @@ class ShuddhaInputMethodService : InputMethodService() {
         const val TAG = "ShuddhaIme"
         const val GLIDE_CANDIDATES = 4
         const val NOTICE_MILLIS = 2_800L
+
+        /** Long enough to read a sentence and its code. */
+        const val VOICE_NOTICE_MILLIS = 7_000L
         const val MAX_SNIPPET_CHIPS = 30
         const val SNIPPET_PREVIEW = 24
         const val CHIP_BACK = "back"

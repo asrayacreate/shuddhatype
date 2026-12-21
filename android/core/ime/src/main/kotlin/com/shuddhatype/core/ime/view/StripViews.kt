@@ -88,9 +88,11 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
     private val row = LinearLayout(context).apply { orientation = HORIZONTAL }
     private val notice = TextView(context).apply {
         gravity = Gravity.CENTER
-        maxLines = 1
+        // Two lines: a voice message with its code must be readable in full on a narrow phone.
+        maxLines = 2
         ellipsize = TextUtils.TruncateAt.END
         includeFontPadding = false
+        setLineSpacing(0f, 0.92f)
     }
 
     private var theme: KeyboardTheme? = null
@@ -127,7 +129,7 @@ class SuggestionStripView(context: Context) : LinearLayout(context) {
         mic.color = palette.stripText
         dividers.forEach { it.setBackgroundColor(palette.divider) }
         notice.setTextColor(palette.stripText)
-        notice.setTextSize(TypedValue.COMPLEX_UNIT_PX, metrics.suggestion.sizePx * 0.85f)
+        notice.setTextSize(TypedValue.COMPLEX_UNIT_PX, metrics.suggestion.sizePx * 0.78f)
         val side = metrics.stripHeightPx
         tools.layoutParams = LayoutParams(side, side)
         mic.layoutParams = LayoutParams(side, side)

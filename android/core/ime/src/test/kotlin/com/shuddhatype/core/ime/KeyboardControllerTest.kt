@@ -456,14 +456,87 @@ class KeyboardControllerTest {
     }
 
     @Test
-    fun `a cancelled dictation leaves nothing behind`() {
+    fun `dictated words go in even when the speech service sends no preview`() {
+        // The path a phone takes when its service only ever sends the final sentence.
+        val rig = roman().type("ghar")
+        rig.controller.onVoiceStarting()
+        rig.controller.onVoiceFinal("नमस्ते", listOf("नमस्ते"))
+        assertThat(rig.text).isEqualTo("घर नमस्ते")
+        assertThat(rig.editor.composingText).isEmpty()
+    }
+
+    @Test
+    fun `each newer hypothesis replaces the one before it`() {
+        val rig = english()
+        rig.controller.onVoiceStarting()
+        rig.controller.onVoicePartial("hello")
+        rig.controller.onVoicePartial("hello wor")
+        rig.controller.onVoicePartial("")
+        assertThat(rig.text).isEqualTo("hello wor")
+        rig.controller.onVoiceFinal("hello world", listOf("hello", "world"))
+        assertThat(rig.text).isEqualTo("hello world")
+    }
+
+    @Test
+    fun `a dictation that ends without a final sentence keeps the words that were shown`() {
         val rig = english()
         rig.controller.onVoiceStarting()
         rig.controller.onVoicePartial("hello wor")
-        rig.controller.onVoiceCleared()
-        assertThat(rig.text).isEmpty()
+        rig.controller.onVoiceEnded()
+        assertThat(rig.text).isEqualTo("hello wor")
+        assertThat(rig.editor.composingText).isEmpty()
+        // Nothing arriving afterwards is typed: the dictation is over.
         rig.controller.onVoicePartial("late")
-        assertThat(rig.text).isEmpty()
+        rig.controller.onVoiceFinal("late", listOf("late"))
+        assertThat(rig.text).isEqualTo("hello wor")
+        // And nothing unconfirmed is learned.
+        assertThat(rig.learned).isEmpty()
+    }
+
+    @Test
+    fun `the space before dictated words is decided where the cursor is when they arrive`() {
+        val rig = english()
+        rig.editor.text.append("one two")
+        rig.editor.cursor = 7
+        rig.controller.onVoiceStarting()
+        // The user taps just after "one " before saying anything.
+        rig.editor.cursor = 4
+        rig.controller.onSelectionChanged(4, 4, -1, -1)
+        rig.controller.onVoiceFinal("big", listOf("big"))
+        assertThat(rig.text).isEqualTo("one bigtwo")
+        assertThat(rig.dictationInterruptions).isEqualTo(0)
+    }
+
+    @Test
+    fun `moving the cursor while dictated words are shown ends the dictation and keeps them`() {
+        val rig = english()
+        rig.editor.text.append("start")
+        rig.editor.cursor = 5
+        rig.controller.onVoiceStarting()
+        rig.controller.onVoicePartial("hello")
+        assertThat(rig.text).isEqualTo("start hello")
+        // The app reports the cursor back at the start while the preview is still marked.
+        rig.editor.cursor = 0
+        rig.controller.onSelectionChanged(0, 0, rig.editor.composingStart, rig.editor.composingEnd)
+        assertThat(rig.dictationInterruptions).isEqualTo(1)
+        assertThat(rig.editor.composingText).isEmpty()
+        rig.controller.onVoicePartial("hello again")
+        rig.controller.onVoiceFinal("hello again", listOf("hello", "again"))
+        assertThat(rig.text).isEqualTo("start hello")
+    }
+
+    @Test
+    fun `the app echoing the preview back is not mistaken for a cursor move`() {
+        val rig = english()
+        rig.controller.onVoiceStarting()
+        rig.controller.onVoicePartial("hello")
+        // What a normal editor reports after the preview is set: cursor at the end of it.
+        rig.controller.onSelectionChanged(5, 5, 0, 5)
+        // What an editor that hides its composing span reports.
+        rig.controller.onSelectionChanged(5, 5, -1, -1)
+        assertThat(rig.dictationInterruptions).isEqualTo(0)
+        rig.controller.onVoiceFinal("hello world", listOf("hello", "world"))
+        assertThat(rig.text).isEqualTo("hello world")
     }
 
     @Test

@@ -40,6 +40,9 @@ interface ControllerHost {
 
     /** The user changed language with the language key; remember it for next time. */
     fun onLanguageChanged(language: InputLanguage)
+
+    /** The cursor was moved while dictated words were on screen: the dictation must stop. */
+    fun onDictationInterrupted() {}
 }
 
 /**
@@ -94,7 +97,13 @@ class KeyboardController(
     private var lastSpaceMillis = 0L
     private var periodOnNextSpace = false
 
-    private var voicePrefix: String? = null
+    /** A dictation is running: recognised words may arrive. */
+    private var dictating = false
+
+    /** The space put in front of the dictated words; decided when the first of them arrives. */
+    private var voicePrefix = ""
+
+    /** Dictated words are on screen as composing text. */
     private var voicePreview = false
 
     private enum class StripSource { NONE, COMPOSING, NEXT_WORD, GLIDE }
@@ -145,7 +154,7 @@ class KeyboardController(
         previousWord = null
         autoSpace = false
         periodOnNextSpace = false
-        voicePrefix = null
+        dictating = false
         voicePreview = false
         clearStrip()
         autoShift()
@@ -157,7 +166,7 @@ class KeyboardController(
         resetWord()
         clearStrip()
         previousWord = null
-        voicePrefix = null
+        dictating = false
         voicePreview = false
     }
 
@@ -488,32 +497,33 @@ class KeyboardController(
             commitWord(CommitReason.INTERRUPT)
             settle()
         }
-        val before = editor.textBeforeCursor(1)
-        voicePrefix = if (before.isNotEmpty() && !before[0].isWhitespace()) " " else ""
+        dictating = true
+        voicePreview = false
         clearStrip()
         render()
         return true
     }
 
+    /** Words heard so far: shown as unfinished text, replaced by every newer hypothesis. */
     fun onVoicePartial(text: String) {
-        val prefix = voicePrefix ?: return
-        if (!policy.voice || text.isEmpty()) return
-        voicePreview = true
-        editor.setComposingText(prefix + text)
+        if (!dictating || !policy.voice || text.isEmpty()) return
+        if (!voicePreview) {
+            voicePrefix = spaceBeforeDictation()
+            voicePreview = true
+        }
+        editor.setComposingText(voicePrefix + text)
     }
 
     fun onVoiceFinal(text: String, learnableWords: List<String>) {
-        val prefix = voicePrefix ?: return
-        voicePrefix = null
-        if (!policy.voice) {
-            onVoiceCleared()
+        if (!dictating) return
+        dictating = false
+        if (!policy.voice || text.isEmpty()) {
+            endVoicePreview()
             return
         }
-        if (text.isEmpty()) {
-            onVoiceCleared()
-            return
-        }
-        editor.commitText(prefix + text)
+        // Without a preview the cursor may have moved since the microphone opened: look again.
+        if (!voicePreview) voicePrefix = spaceBeforeDictation()
+        editor.commitText(voicePrefix + text)
         voicePreview = false
         var previous: String? = null
         if (policy.learning) {
@@ -526,13 +536,25 @@ class KeyboardController(
         render()
     }
 
-    /** Dictation stopped with nothing to keep: remove the preview. */
-    fun onVoiceCleared() {
-        voicePrefix = null
-        if (voicePreview) {
-            editor.commitText("")
-            voicePreview = false
-        }
+    /**
+     * The dictation is over without a final sentence (stopped, interrupted, or the speech
+     * service failed). Words already on screen stay as ordinary text: what the user saw
+     * appear is never taken back.
+     */
+    fun onVoiceEnded() {
+        dictating = false
+        endVoicePreview()
+    }
+
+    private fun endVoicePreview() {
+        if (!voicePreview) return
+        editor.finishComposing()
+        voicePreview = false
+    }
+
+    private fun spaceBeforeDictation(): String {
+        val before = editor.textBeforeCursor(1)
+        return if (before.isNotEmpty() && !before[0].isWhitespace()) " " else ""
     }
 
     // ---- Cursor moved by the user or the app -----------------------------------------------
@@ -551,14 +573,18 @@ class KeyboardController(
             if (voicePreview || editor.textBeforeCursor(shown.length) == shown) return
         }
         editor.finishComposing()
+        // Dictated words cannot follow the cursor (each hypothesis repeats the whole sentence),
+        // so a dictation ends here; what was heard stays where it was said.
+        val interrupted = dictating && voicePreview
         voicePreview = false
-        voicePrefix = null
+        if (interrupted) dictating = false
         settle()
         resetWord()
         clearStrip()
         previousWord = null
         autoShift()
         render()
+        if (interrupted) host.onDictationInterrupted()
     }
 
     // ---- Word commit -----------------------------------------------------------------------

@@ -17,12 +17,20 @@
     <string name="ime_translate_soon">अफलाइन अनुवाद पछिको संस्करणमा आउनेछ</string>
     <string name="ime_settings_missing">यो बदल्न शुद्ध टाइप एप खोल्नुहोस्</string>
 
-    <string name="ime_voice_listening">सुन्दै छु…</string>
     <string name="ime_voice_blocked">यो फिल्डमा आवाज टाइपिङ बन्द छ</string>
     <string name="ime_voice_permission">आवाज टाइपिङका लागि माइक्रोफोनको अनुमति दिनुहोस्</string>
     <string name="ime_voice_unavailable">यो फोनमा आवाज टाइपिङ उपलब्ध छैन</string>
-    <string name="ime_voice_language">यहाँ यो भाषामा आवाज टाइपिङ चल्दैन</string>
-    <string name="ime_voice_error">सुनिएन। फेरि माइक्रोफोन थिच्नुहोस्</string>
+    <string name="ime_voice_starting">माइक सुरु हुँदै छ…</string>
+    <string name="ime_voice_listening">सुन्दै छु… बोल्नुहोस्</string>
+    <string name="ime_voice_finishing">पाठमा बदल्दै छु…</string>
+    <string name="ime_voice_no_match">सुनिएन। माइक थिचेर फेरि बोल्नुहोस्</string>
+    <string name="ime_voice_network">यो फोनमा आवाज टाइपिङका लागि इन्टरनेट चाहिन्छ</string>
+    <string name="ime_voice_language">फोनको बोली सेवाले यो भाषा जान्दैन</string>
+    <string name="ime_voice_no_response">फोनको बोली सेवाले जवाफ दिएन</string>
+    <string name="ime_voice_service_permission">फोनको बोली सेवा (Google एप) लाई माइक्रोफोनको अनुमति दिनुहोस्</string>
+    <string name="ime_voice_busy">माइक्रोफोन व्यस्त छ। एकछिनपछि फेरि प्रयास गर्नुहोस्</string>
+    <string name="ime_voice_error">आवाज टाइपिङ चलेन। फेरि माइक थिच्नुहोस्</string>
+    <string name="ime_voice_code">%1$s (कोड %2$s)</string>
 
     <string name="ime_desc_tools">थप सुविधा</string>
     <string name="ime_desc_mic">आवाज टाइपिङ</string>
