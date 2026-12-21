@@ -11,10 +11,10 @@ import com.shuddhatype.core.transliteration.Devanagari
  */
 object Layouts {
     const val QWERTY_COLUMNS = 10f
-    const val DEVANAGARI_COLUMNS = 11f
+    const val DEVANAGARI_COLUMNS = 10f
     const val PAD_COLUMNS = 4f
 
-    /** Height of the number row and of the Devanagari vowel row, relative to a letter row. */
+    /** Height of the number row, relative to a letter row. */
     const val SMALL_ROW = 0.8f
 
     const val DOTTED_CIRCLE = "\u25CC"
@@ -72,52 +72,57 @@ object Layouts {
         char(text, hold = QWERTY_HOLD[row][index].toString())
     }
 
-    // ---- Devanagari: letters in alphabet order ----------------------------------------------
+    // ---- Devanagari: the classic ShuddhaType direct page -----------------------------------
 
-    /** Independent vowel and its vowel sign. "अ" has no sign; its place holds the halant. */
-    private val VOWELS = listOf(
-        "अ" to "्", "आ" to "ा", "इ" to "ि", "ई" to "ी", "उ" to "ु",
-        "ऊ" to "ू", "ए" to "े", "ऐ" to "ै", "ओ" to "ो", "औ" to "ौ",
+    /*
+     * Two pages with every key where the classic keyboard had it: on a direct page muscle
+     * memory is the whole value, so nothing moves. The first page is the vowel signs and the
+     * most used consonants; ⇧ turns over all three rows to the vowels, the remaining consonants
+     * and the conjuncts the alphabet counts as letters. Five rare marks hang on a hold of a key
+     * of their own kind, written "key|hold": ञ under ज, ॐ under ँ, ः under ं, ऽ under ् and
+     * ऋ under ृ. That makes 63 characters, the whole alphabet.
+     */
+    private val DEVANAGARI_PAGE = listOf(
+        listOf("ा", "ि", "ी", "ु", "ू", "े", "ै", "ो", "ौ"),
+        listOf("क", "ख", "ग", "घ", "च", "छ", "ज|ञ", "झ", "ट", "ठ"),
+        listOf("य", "र", "ल", "व", "स", "श", "ह", "ँ|ॐ", "ं|ः", "्|ऽ"),
     )
-    private val CONSONANT_ROWS = listOf(
-        listOf("क", "ख", "ग", "घ", "च", "छ", "ज", "झ", "ट", "ठ", "ड"),
-        listOf("ढ", "ण", "त", "थ", "द", "ध", "न", "प", "फ", "ब", "भ"),
-        listOf("म", "य", "र", "ल", "व", "श", "स", "ह"),
-    )
-    private val SHIFT_ROWS = listOf(
-        listOf("ँ", "ः", "ृ", "ऋ", "ङ", "ञ", "ष", "क्ष", "त्र", "ज्ञ", "श्र"),
-        listOf("१", "२", "३", "४", "५", "६", "७", "८", "९", "०", "ऽ"),
-        listOf("ॐ", "्", "\u200D", "\u200C", "ड़", "ढ़", "फ़", "ज़", "?", "!", "॥"),
-        listOf("\"", "'", "(", ")", "-", "/", ":", ";"),
+    private val DEVANAGARI_SHIFT_PAGE = listOf(
+        listOf("अ", "आ", "इ", "ई", "उ", "ऊ", "ए", "ऐ", "ओ"),
+        listOf("ड", "त", "थ", "द", "ध", "न", "प", "ब", "भ", "म"),
+        listOf("औ", "ृ|ऋ", "ङ", "ढ", "ण", "फ", "ष", "क्ष", "त्र", "ज्ञ"),
     )
 
     private fun devanagari(request: LayoutRequest): KeyboardLayout {
+        val page = if (request.shifted) DEVANAGARI_SHIFT_PAGE else DEVANAGARI_PAGE
         val rows = ArrayList<KeyRow>()
-        if (request.shifted) {
-            rows += KeyRow(SHIFT_ROWS[0].map(::devanagariKey), SMALL_ROW)
-            rows += KeyRow(SHIFT_ROWS[1].map(::devanagariKey))
-            rows += KeyRow(SHIFT_ROWS[2].map(::devanagariKey))
-            rows += KeyRow(listOf(shiftKey()) + SHIFT_ROWS[3].map(::devanagariKey) + backspaceKey())
-        } else {
-            val vowelRow = VOWELS.map { (vowel, sign) -> devanagariKey(if (request.afterConsonant) sign else vowel) }
-            rows += KeyRow(vowelRow + devanagariKey("ं"), SMALL_ROW)
-            rows += KeyRow(CONSONANT_ROWS[0].map(::devanagariKey))
-            rows += KeyRow(CONSONANT_ROWS[1].map(::devanagariKey))
-            rows += KeyRow(listOf(shiftKey()) + CONSONANT_ROWS[2].map(::devanagariKey) + backspaceKey())
-        }
+        if (request.numberRow) rows += KeyRow(digitKeys(request), SMALL_ROW)
+        // Nine keys share the width of ten: the vowel signs are the most used keys on the page.
+        rows += KeyRow(page[0].map { glyph(it, DEVANAGARI_COLUMNS / page[0].size) })
+        rows += KeyRow(page[1].map { glyph(it, DEVANAGARI_COLUMNS / page[1].size) })
+        // Ten letters between ⇧ and ⌫, each a little narrower so that all of them fit.
+        val unit = DEVANAGARI_COLUMNS / (page[2].size + 2 * WIDE)
+        rows += KeyRow(listOf(shiftKey(WIDE * unit)) + page[2].map { glyph(it, unit) } + backspaceKey(WIDE * unit))
         rows += lettersBottomRow(request)
         return KeyboardLayout("devanagari", DEVANAGARI_COLUMNS, rows)
     }
 
-    private fun devanagariKey(text: String): Key = Key(KeyAction.Input(text), label = devanagariLabel(text))
-
-    /** A sign that cannot stand alone is shown on a dotted circle; joiners get a name. */
-    private fun devanagariLabel(text: String): String = when {
-        text == "\u200D" -> "ZWJ"
-        text == "\u200C" -> "ZWNJ"
-        text.length == 1 && isCombining(text[0]) -> DOTTED_CIRCLE + text
-        else -> text
+    /** A Devanagari key from its "key|hold" entry. */
+    private fun glyph(spec: String, weight: Float): Key {
+        val text = spec.substringBefore('|')
+        val hold = spec.substringAfter('|', "").ifEmpty { null }
+        return Key(
+            action = KeyAction.Input(text),
+            label = devanagariLabel(text),
+            weight = weight,
+            hint = hold?.let(::devanagariLabel),
+            longPress = hold?.let { KeyAction.Input(it) },
+        )
     }
+
+    /** A sign that cannot stand alone is shown on a dotted circle. */
+    private fun devanagariLabel(text: String): String =
+        if (text.length == 1 && isCombining(text[0])) DOTTED_CIRCLE + text else text
 
     private fun isCombining(c: Char): Boolean =
         Devanagari.isVowelSign(c) || Devanagari.isNasalOrVisarga(c) || c == Devanagari.VIRAMA || c == Devanagari.NUKTA
@@ -244,7 +249,7 @@ object Layouts {
 
     private fun function(text: String) = Key(KeyAction.Input(text), label = text, style = KeyStyle.FUNCTION)
 
-    private fun shiftKey() = Key(KeyAction.Shift, icon = KeyIcon.SHIFT, style = KeyStyle.FUNCTION, weight = WIDE)
+    private fun shiftKey(weight: Float = WIDE) = Key(KeyAction.Shift, icon = KeyIcon.SHIFT, style = KeyStyle.FUNCTION, weight = weight)
 
     private fun backspaceKey(weight: Float = WIDE) =
         Key(KeyAction.Backspace, icon = KeyIcon.BACKSPACE, style = KeyStyle.FUNCTION, weight = weight, repeatable = true)

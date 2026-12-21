@@ -26,7 +26,7 @@ class LayoutsTest {
             for (layer in Layer.entries) {
                 for (shifted in listOf(false, true)) {
                     add(LayoutRequest(language, layer, shifted))
-                    add(LayoutRequest(language, layer, shifted, numberRow = true, nepaliDigits = true, afterConsonant = true))
+                    add(LayoutRequest(language, layer, shifted, numberRow = true, nepaliDigits = true))
                 }
             }
             for (kind in FieldKind.entries) add(LayoutRequest(language, fieldKind = kind, languageKey = false))
@@ -167,26 +167,78 @@ class LayoutsTest {
         assertThat(inputs(Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, layer = Layer.SYMBOLS_MORE)))).contains("रु")
     }
 
-    @Test
-    fun `the Devanagari layout reaches every consonant vowel and vowel sign`() {
-        val base = inputs(Layouts.build(LayoutRequest(InputLanguage.NEPALI_DEVANAGARI)))
-        val afterConsonant = inputs(Layouts.build(LayoutRequest(InputLanguage.NEPALI_DEVANAGARI, afterConsonant = true)))
-        val shifted = inputs(Layouts.build(LayoutRequest(InputLanguage.NEPALI_DEVANAGARI, shifted = true)))
-        val all = base + afterConsonant + shifted
+    private fun devanagari(shifted: Boolean = false, numberRow: Boolean = true) =
+        Layouts.build(LayoutRequest(InputLanguage.NEPALI_DEVANAGARI, shifted = shifted, numberRow = numberRow, nepaliDigits = true))
 
+    /** Everything a layout can type: its keys and what they give on a hold. */
+    private fun reachable(layout: KeyboardLayout): List<String> = inputs(layout) + layout.keys.mapNotNull(::held)
+
+    @Test
+    fun `the two Devanagari pages hold all sixty three characters of the classic keyboard`() {
+        val signs = "ा ि ी ु ू े ै ो ौ ृ ँ ं ः ्".split(" ")
+        val vowels = "अ आ इ ई उ ऊ ए ऐ ओ औ ऋ".split(" ")
         val consonants = "कखगघङचछजझञटठडढणतथदधनपफबभमयरलवशषसह".map(Char::toString)
-        assertThat(all).containsAtLeastElementsIn(consonants)
-        assertThat(base).containsAtLeastElementsIn("अआइईउऊएऐओऔ".map(Char::toString))
-        assertThat(afterConsonant).containsAtLeastElementsIn("ािीुूेैोौ्ं".map(Char::toString))
-        assertThat(all).containsAtLeast("ँ", "ः", "ृ", "ऋ", "क्ष", "त्र", "ज्ञ", "श्र", "ॐ")
-        assertThat(shifted).containsAtLeastElementsIn("०१२३४५६७८९".map(Char::toString))
+        val others = listOf("क्ष", "त्र", "ज्ञ", "ऽ", "ॐ")
+        val expected = signs + vowels + consonants + others
+        assertThat(expected).hasSize(63)
+
+        val typed = (reachable(devanagari()) + reachable(devanagari(shifted = true)))
+            .filter { text -> text.any { it in '\u0900'..'\u097F' } && text.none { it in '\u0964'..'\u096F' } }
+        // Each of the 63 is there exactly once: no key repeats another one.
+        assertThat(typed).containsExactlyElementsIn(expected)
     }
 
     @Test
-    fun `a vowel sign is drawn on a dotted circle so it can be read`() {
-        val layout = Layouts.build(LayoutRequest(InputLanguage.NEPALI_DEVANAGARI, afterConsonant = true))
-        val aaSign = layout.keys.single { (it.action as? KeyAction.Input)?.text == "ा" }
-        assertThat(aaSign.label).isEqualTo(Layouts.DOTTED_CIRCLE + "ा")
+    fun `the Devanagari keys sit where the classic keyboard had them`() {
+        fun rows(layout: KeyboardLayout) = layout.rows.drop(1).dropLast(1).map { row ->
+            row.keys.mapNotNull { key -> (key.action as? KeyAction.Input)?.text?.let { it + (held(key)?.let { h -> "|$h" } ?: "") } }
+        }
+        assertThat(rows(devanagari())).containsExactly(
+            "ा ि ी ु ू े ै ो ौ".split(" "),
+            "क ख ग घ च छ ज|ञ झ ट ठ".split(" "),
+            "य र ल व स श ह ँ|ॐ ं|ः ्|ऽ".split(" "),
+        ).inOrder()
+        assertThat(rows(devanagari(shifted = true))).containsExactly(
+            "अ आ इ ई उ ऊ ए ऐ ओ".split(" "),
+            "ड त थ द ध न प ब भ म".split(" "),
+            "औ ृ|ऋ ङ ढ ण फ ष क्ष त्र ज्ञ".split(" "),
+        ).inOrder()
+        // ⇧ and ⌫ frame the third row on both pages, so the way back is where the way in was.
+        for (layout in listOf(devanagari(), devanagari(shifted = true))) {
+            val third = layout.rows[3].keys
+            assertThat(third.first().action).isEqualTo(KeyAction.Shift)
+            assertThat(third.last().action).isEqualTo(KeyAction.Backspace)
+        }
+    }
+
+    @Test
+    fun `the Devanagari digit row types Nepali digits with the Latin ones on a hold`() {
+        val digits = devanagari().rows.first().keys
+        assertThat(digits.map { (it.action as KeyAction.Input).text }).containsExactlyElementsIn("१२३४५६७८९०".map(Char::toString)).inOrder()
+        assertThat(digits.map(::held)).containsExactlyElementsIn("1234567890".map(Char::toString)).inOrder()
+        assertThat(devanagari(numberRow = false).rows).hasSize(4)
+    }
+
+    @Test
+    fun `every Devanagari row fills the keyboard and the keyboard keeps its height between modes`() {
+        for (layout in listOf(devanagari(), devanagari(shifted = true))) {
+            layout.rows.forEach { row ->
+                val width = row.keys.sumOf { it.weight.toDouble() } + if (row.keys.any { it.stretch }) 10.0 else 0.0
+                assertWithMessage("${row.keys.map(Key::label)}").that(width).isAtLeast(layout.columns - 0.001)
+            }
+        }
+        val roman = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, numberRow = true))
+        assertThat(devanagari().rows.map { it.heightFactor }).isEqualTo(roman.rows.map { it.heightFactor })
+        assertThat(devanagari(shifted = true).rows.map { it.heightFactor }).isEqualTo(roman.rows.map { it.heightFactor })
+    }
+
+    @Test
+    fun `a sign that cannot stand alone is drawn on a dotted circle so it can be read`() {
+        val layout = devanagari()
+        assertThat(key(layout, "ा").label).isEqualTo(Layouts.DOTTED_CIRCLE + "ा")
+        assertThat(key(layout, "ं").hint).isEqualTo(Layouts.DOTTED_CIRCLE + "ः")
+        assertThat(key(layout, "ज").hint).isEqualTo("ञ")
+        assertThat(key(layout, "क").label).isEqualTo("क")
     }
 
     @Test

@@ -193,7 +193,11 @@ class KeyboardController(
             KeyAction.NextLanguage -> editor.batch { onNextLanguage() }
             is KeyAction.ShowLayer -> {
                 layer = action.layer
-                if (layer != Layer.LETTERS && shift != ShiftState.LOCKED) shift = ShiftState.OFF
+                // Caps lock survives a trip to the symbols; the second Devanagari page does not.
+                if (layer != Layer.LETTERS && (shift != ShiftState.LOCKED || language == InputLanguage.NEPALI_DEVANAGARI)) {
+                    shift = ShiftState.OFF
+                    shiftByUser = false
+                }
             }
         }
         render()
@@ -340,6 +344,13 @@ class KeyboardController(
     }
 
     private fun onShift() {
+        if (language == InputLanguage.NEPALI_DEVANAGARI && layer == Layer.LETTERS) {
+            // ⇧ turns the Devanagari keys over to their second page, which stays until it is
+            // tapped again: the letters there are typed in runs, not one at a time.
+            shift = if (shift == ShiftState.OFF) ShiftState.LOCKED else ShiftState.OFF
+            shiftByUser = shift != ShiftState.OFF
+            return
+        }
         shift = when (shift) {
             ShiftState.OFF -> ShiftState.ON
             ShiftState.ON -> if (shiftByUser) ShiftState.LOCKED else ShiftState.OFF
@@ -790,12 +801,6 @@ class KeyboardController(
         !policy.literal && !policy.startInEnglish &&
             (language == InputLanguage.NEPALI_DEVANAGARI || (language.isNepali && settings.typing.nepaliDigits))
 
-    private fun afterConsonant(): Boolean {
-        if (language != InputLanguage.NEPALI_DEVANAGARI || composing.isEmpty()) return false
-        val last = composing[composing.length - 1]
-        return Devanagari.isConsonant(last) || last == Devanagari.NUKTA
-    }
-
     private fun render() = host.render(buildState())
 
     private fun buildState(): KeyboardViewState {
@@ -805,7 +810,6 @@ class KeyboardController(
             layer = layer,
             shifted = shift != ShiftState.OFF,
             fieldKind = policy.kind,
-            afterConsonant = afterConsonant(),
             numberRow = settings.appearance.showNumberRow || (secret && policy.kind == FieldKind.PASSWORD),
             nepaliDigits = nepaliDigits(),
             purnaBiram = settings.typing.nepaliPurnaBiram,

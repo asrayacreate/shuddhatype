@@ -62,8 +62,6 @@ data class LayoutRequest(
     val layer: Layer = Layer.LETTERS,
     val shifted: Boolean = false,
     val fieldKind: FieldKind = FieldKind.TEXT,
-    /** Devanagari keys only: the cursor is after a consonant, so the vowel row shows vowel signs. */
-    val afterConsonant: Boolean = false,
     val numberRow: Boolean = false,
     /**
      * Digit keys type ०-९ in Nepali modes and give 0-9 when held; otherwise it is the other way

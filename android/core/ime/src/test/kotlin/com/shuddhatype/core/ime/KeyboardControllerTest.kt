@@ -205,16 +205,62 @@ class KeyboardControllerTest {
     // ---- Devanagari keys -------------------------------------------------------------------
 
     @Test
-    fun `Devanagari keys build a word and the vowel row follows the last letter`() {
+    fun `Devanagari keys build a word letter by letter`() {
         val rig = devanagari()
-        assertThat(rig.state.layout.afterConsonant).isFalse()
-        rig.key("क")
-        assertThat(rig.state.layout.afterConsonant).isTrue()
-        rig.key("ा")
-        assertThat(rig.state.layout.afterConsonant).isFalse()
+        rig.key("क").key("ा")
         assertThat(rig.editor.composingText).isEqualTo("का")
         rig.key("म").space()
         assertThat(rig.text).isEqualTo("काम ")
+    }
+
+    @Test
+    fun `the second Devanagari page stays until shift is tapped again`() {
+        val rig = devanagari()
+        assertThat(rig.state.layout.shifted).isFalse()
+        rig.controller.onKey(KeyAction.Shift)
+        assertThat(rig.state.layout.shifted).isTrue()
+        // Letters of the second page come in runs: typing one does not turn the page back.
+        rig.key("न").key("ा").key("म")
+        assertThat(rig.state.layout.shifted).isTrue()
+        rig.space().key("द")
+        assertThat(rig.state.layout.shifted).isTrue()
+        rig.controller.onKey(KeyAction.Shift)
+        assertThat(rig.state.layout.shifted).isFalse()
+        assertThat(rig.text).isEqualTo("नाम द")
+    }
+
+    @Test
+    fun `the second Devanagari page is left behind by the symbols and by a change of mode`() {
+        val rig = devanagari()
+        rig.controller.onKey(KeyAction.Shift)
+        rig.controller.onKey(KeyAction.ShowLayer(Layer.SYMBOLS))
+        rig.controller.onKey(KeyAction.ShowLayer(Layer.LETTERS))
+        assertThat(rig.state.layout.shifted).isFalse()
+
+        rig.controller.onKey(KeyAction.Shift)
+        rig.controller.onKey(KeyAction.NextLanguage)
+        assertThat(rig.state.language).isEqualTo(InputLanguage.NEPALI_ROMAN)
+        assertThat(rig.state.layout.shifted).isFalse()
+    }
+
+    @Test
+    fun `a Devanagari letter from a held key joins the word being typed`() {
+        // Holding ज gives ञ, holding ृ gives ऋ: letters, not punctuation.
+        val rig = devanagari().key("ज").key("्").key("ञ").key("ा").key("न").space()
+        assertThat(rig.text).isEqualTo("ज्ञान ")
+        val vowel = devanagari().key("ऋ").key("ष").key("ि").space()
+        assertThat(vowel.text).isEqualTo("ऋषि ")
+    }
+
+    @Test
+    fun `caps lock in English still survives a trip to the symbols`() {
+        val rig = english()
+        rig.controller.onKey(KeyAction.Shift)
+        rig.controller.onKey(KeyAction.Shift)
+        assertThat(rig.state.shift).isEqualTo(ShiftState.LOCKED)
+        rig.controller.onKey(KeyAction.ShowLayer(Layer.SYMBOLS))
+        rig.controller.onKey(KeyAction.ShowLayer(Layer.LETTERS))
+        assertThat(rig.state.shift).isEqualTo(ShiftState.LOCKED)
     }
 
     @Test
