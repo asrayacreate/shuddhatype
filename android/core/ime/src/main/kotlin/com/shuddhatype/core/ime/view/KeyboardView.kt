@@ -27,6 +27,7 @@ import com.shuddhatype.core.ime.layout.KeyboardLayout
 import com.shuddhatype.core.ime.layout.Layer
 import com.shuddhatype.core.ime.layout.ShiftState
 import com.shuddhatype.core.theme.KeyboardMetrics
+import com.shuddhatype.core.theme.KeyboardMetricsCalculator
 import com.shuddhatype.core.theme.KeyboardTheme
 import kotlin.math.abs
 import kotlin.math.hypot
@@ -108,7 +109,9 @@ class KeyboardView(context: Context) : View(context) {
             timers.postDelayed(this, REPEAT_INTERVAL_MILLIS)
         }
     }
-    private val longPressMillis = ViewConfiguration.getLongPressTimeout().toLong().coerceAtMost(400L)
+    // Every letter has a symbol on a hold, so a short hold must not fire: a slow, careful press
+    // has to give the letter. A longer delay set in the phone's accessibility settings is kept.
+    private val longPressMillis = ViewConfiguration.getLongPressTimeout().toLong().coerceAtLeast(MIN_LONG_PRESS_MILLIS)
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
 
     private val access = KeyAccess()
@@ -218,19 +221,31 @@ class KeyboardView(context: Context) : View(context) {
         }
         val label = key.label
         if (label.isEmpty()) return
+        val hint = key.hint?.takeIf { showHints && key.style != KeyStyle.SPACE }
         val devanagari = TextClassifier.containsDevanagari(label)
-        var size = if (devanagari) m.devanagariLabel.sizePx else m.latinLabel.sizePx
-        if (key.style == KeyStyle.SPACE) size = m.hint.sizePx * SPACE_LABEL_BOOST else if (label.length > 2 && !devanagari || label.length > 3) size *= LONG_LABEL_SCALE
+        val base = if (devanagari) m.devanagariLabel.sizePx else m.latinLabel.sizePx
+        val points = label.codePointCount(0, label.length)
+        val size = when {
+            key.style == KeyStyle.SPACE -> m.hint.sizePx * SPACE_LABEL_BOOST
+            // The flag on the mode key is a picture: full size, shrunk below only if it must.
+            Character.isSupplementaryCodePoint(label.codePointAt(0)) -> base
+            key.style == KeyStyle.FUNCTION && points > 1 -> base * FUNCTION_LABEL_SCALE
+            points > 3 || (points > 2 && !devanagari) -> base * LONG_LABEL_SCALE
+            else -> base
+        }
         text.textSize = size
         val room = keyRect.width() - 2 * inset
         val wide = text.measureText(label)
         if (wide > room && wide > 0f) text.textSize = size * room / wide
         text.color = if (key.style == KeyStyle.SPACE) palette.keyHint else labelColor
         val metricsFont = text.fontMetrics
-        canvas.drawText(label, keyRect.centerX(), keyRect.centerY() - (metricsFont.ascent + metricsFont.descent) / 2, text)
+        // A label under a hint sits a little lower, as far as its own marks leave room for.
+        val lineHeight = text.textSize * if (devanagari) KeyboardMetricsCalculator.DEVANAGARI_LINE_HEIGHT else KeyboardMetricsCalculator.LATIN_LINE_HEIGHT
+        val spare = ((keyRect.height() - lineHeight) / 2).coerceAtLeast(0f)
+        val drop = if (hint != null) minOf(m.hint.sizePx * HINT_LABEL_DROP, spare) else 0f
+        canvas.drawText(label, keyRect.centerX(), keyRect.centerY() + drop - (metricsFont.ascent + metricsFont.descent) / 2, text)
 
-        val hint = key.hint
-        if (hint != null && showHints && key.style == KeyStyle.CHARACTER) {
+        if (hint != null) {
             text.textSize = m.hint.sizePx
             text.color = palette.keyHint
             canvas.drawText(hint, keyRect.right - m.hint.sizePx * 0.75f, keyRect.top + m.hint.sizePx * 1.15f, text)
@@ -365,13 +380,13 @@ class KeyboardView(context: Context) : View(context) {
         longPressTouch = null
         if (touch.consumed || touch !in touches) return
         val key = touch.frame.key
-        val alternate = key.longPress
+        val held = key.longPress
         when {
-            alternate != null -> {
+            held != null -> {
                 touch.consumed = true
                 if (touch === glideTouch) glideTouch = null
-                listener?.onPress(key.action)
-                listener?.onKey(KeyAction.Input(alternate))
+                listener?.onPress(held)
+                listener?.onKey(held)
             }
             key.action == KeyAction.Space -> {
                 touch.consumed = true
@@ -461,13 +476,18 @@ class KeyboardView(context: Context) : View(context) {
             node.setBoundsInParent(bounds)
             node.className = "android.widget.Button"
             node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+            if (frame?.key?.longPress != null) node.addAction(AccessibilityNodeInfoCompat.ACTION_LONG_CLICK)
         }
 
         override fun onPerformActionForVirtualView(virtualViewId: Int, action: Int, arguments: Bundle?): Boolean {
-            if (action != AccessibilityNodeInfoCompat.ACTION_CLICK) return false
-            val frame = frames()?.frames?.getOrNull(virtualViewId) ?: return false
-            listener?.onPress(frame.key.action)
-            listener?.onKey(frame.key.action)
+            val key = frames()?.frames?.getOrNull(virtualViewId)?.key ?: return false
+            val wanted = when (action) {
+                AccessibilityNodeInfoCompat.ACTION_CLICK -> key.action
+                AccessibilityNodeInfoCompat.ACTION_LONG_CLICK -> key.longPress ?: return false
+                else -> return false
+            }
+            listener?.onPress(wanted)
+            listener?.onKey(wanted)
             return true
         }
     }
@@ -481,6 +501,11 @@ class KeyboardView(context: Context) : View(context) {
         const val SWIPE_STEP_KEYS = 0.45f
         const val ICON_SHARE = 0.42f
         const val LONG_LABEL_SCALE = 0.62f
+        const val FUNCTION_LABEL_SCALE = 0.72f
         const val SPACE_LABEL_BOOST = 1.25f
+        const val HINT_LABEL_DROP = 0.3f
+
+        /** The classic keyboard settled on this after 320 ms let stray symbols through. */
+        const val MIN_LONG_PRESS_MILLIS = 420L
     }
 }

@@ -30,7 +30,7 @@ class KeyboardMetricsTest {
     }
 
     @Test fun numberRowAddsHeight() {
-        val without = calc()
+        val without = calc(appearance = AppearanceSettings(showNumberRow = false))
         val with = calc(appearance = AppearanceSettings(showNumberRow = true))
         assertThat(with.keyboardHeightPx - without.keyboardHeightPx).isEqualTo(with.numberRowHeightPx)
     }

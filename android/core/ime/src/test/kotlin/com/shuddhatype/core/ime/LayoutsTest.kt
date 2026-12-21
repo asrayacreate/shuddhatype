@@ -76,15 +76,95 @@ class LayoutsTest {
         assertThat(upper).containsAtLeastElementsIn(('A'..'Z').map(Char::toString))
     }
 
+    private fun key(layout: KeyboardLayout, text: String): Key = layout.keys.single { (it.action as? KeyAction.Input)?.text == text }
+
+    private fun held(key: Key): String? = (key.longPress as? KeyAction.Input)?.text
+
     @Test
-    fun `Roman Nepali keys show the Devanagari letter they give`() {
-        val layout = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, devanagariHints = true))
-        fun hint(letter: String) = layout.keys.single { (it.action as? KeyAction.Input)?.text == letter }.hint
-        assertThat(hint("k")).isEqualTo("क")
-        assertThat(hint("m")).isEqualTo("म")
-        assertThat(hint("a")).isEqualTo("अ")
-        val english = Layouts.build(LayoutRequest(InputLanguage.ENGLISH, devanagariHints = true))
-        assertThat(english.keys.single { (it.action as? KeyAction.Input)?.text == "k" }.hint).isNull()
+    fun `holding a letter types the symbol shown in its corner`() {
+        val expected = mapOf("qwertyuiop" to "@#\$_&-+()/", "asdfghjkl" to "*\"':;!?~=", "zxcvbnm" to "%\\|<>[]")
+        for (language in listOf(InputLanguage.NEPALI_ROMAN, InputLanguage.ENGLISH)) {
+            for (shifted in listOf(false, true)) {
+                val layout = Layouts.build(LayoutRequest(language, shifted = shifted, numberRow = true))
+                expected.forEach { (letters, symbols) ->
+                    letters.forEachIndexed { index, letter ->
+                        val typed = if (shifted) letter.uppercaseChar().toString() else letter.toString()
+                        val symbol = symbols[index].toString()
+                        assertWithMessage("$language $typed").that(key(layout, typed).hint).isEqualTo(symbol)
+                        assertWithMessage("$language $typed").that(held(key(layout, typed))).isEqualTo(symbol)
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `a digit key gives the same digit in the other script when it is held`() {
+        val latinFirst = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, numberRow = true))
+        "1234567890".zip("१२३४५६७८९०").forEach { (latin, nepali) ->
+            assertThat(key(latinFirst, latin.toString()).hint).isEqualTo(nepali.toString())
+            assertThat(held(key(latinFirst, latin.toString()))).isEqualTo(nepali.toString())
+        }
+        val nepaliFirst = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, numberRow = true, nepaliDigits = true))
+        "1234567890".zip("१२३४५६७८९०").forEach { (latin, nepali) ->
+            assertThat(held(key(nepaliFirst, nepali.toString()))).isEqualTo(latin.toString())
+        }
+        val symbols = Layouts.build(LayoutRequest(InputLanguage.NEPALI_DEVANAGARI, layer = Layer.SYMBOLS, nepaliDigits = true))
+        assertThat(held(key(symbols, "५"))).isEqualTo("5")
+    }
+
+    @Test
+    fun `fields that must stay Latin have nothing on a hold of the digits`() {
+        for (kind in listOf(FieldKind.PASSWORD, FieldKind.EMAIL, FieldKind.URI)) {
+            val layout = Layouts.build(LayoutRequest(InputLanguage.ENGLISH, fieldKind = kind, numberRow = true, nepaliDigits = true))
+            "1234567890".forEach { digit ->
+                assertWithMessage("$kind $digit").that(key(layout, digit.toString()).longPress).isNull()
+                assertWithMessage("$kind $digit").that(key(layout, digit.toString()).hint).isNull()
+            }
+        }
+    }
+
+    @Test
+    fun `the bottom row is mode then 123 then space then the sentence mark then enter`() {
+        val row = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, numberRow = true)).rows.last().keys
+        assertThat(row.map { it.action }).containsExactly(
+            KeyAction.NextLanguage,
+            KeyAction.ShowLayer(Layer.SYMBOLS),
+            KeyAction.Space,
+            KeyAction.Input("।"),
+            KeyAction.Enter,
+        ).inOrder()
+        assertThat(row[1].label).isEqualTo("123")
+        assertThat(row[3].hint).isEqualTo(",")
+        assertThat(held(row[3])).isEqualTo(",")
+        assertThat(row.maxByOrNull { it.weight }!!.weight).isLessThan(1.2f)
+        assertThat(row.single { it.stretch }.action).isEqualTo(KeyAction.Space)
+    }
+
+    @Test
+    fun `the mode key shows the mode in use`() {
+        fun label(language: InputLanguage) =
+            Layouts.build(LayoutRequest(language)).keys.single { it.action == KeyAction.NextLanguage }.label
+        assertThat(label(InputLanguage.NEPALI_ROMAN)).isEqualTo("\uD83C\uDDF3\uD83C\uDDF5")
+        assertThat(label(InputLanguage.ENGLISH)).isEqualTo("EN")
+        assertThat(label(InputLanguage.NEPALI_DEVANAGARI)).isEqualTo("दे")
+    }
+
+    @Test
+    fun `the symbols page has the sentence mark the letters do not`() {
+        fun mark(language: InputLanguage, layer: Layer, purnaBiram: Boolean = true) =
+            inputs(Layouts.build(LayoutRequest(language, layer, purnaBiram = purnaBiram))).last()
+        assertThat(mark(InputLanguage.NEPALI_ROMAN, Layer.SYMBOLS)).isEqualTo(".")
+        assertThat(mark(InputLanguage.NEPALI_ROMAN, Layer.SYMBOLS, purnaBiram = false)).isEqualTo("।")
+        assertThat(mark(InputLanguage.ENGLISH, Layer.SYMBOLS)).isEqualTo(".")
+        assertThat(mark(InputLanguage.ENGLISH, Layer.LETTERS)).isEqualTo(".")
+    }
+
+    @Test
+    fun `the rupee sign is on the symbols page`() {
+        val symbols = Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, layer = Layer.SYMBOLS))
+        assertThat(held(key(symbols, "$"))).isEqualTo("रु")
+        assertThat(inputs(Layouts.build(LayoutRequest(InputLanguage.NEPALI_ROMAN, layer = Layer.SYMBOLS_MORE)))).contains("रु")
     }
 
     @Test
@@ -141,8 +221,13 @@ class LayoutsTest {
 
     @Test
     fun `e-mail and web address fields put their own key beside the space bar`() {
-        assertThat(inputs(Layouts.build(LayoutRequest(InputLanguage.ENGLISH, fieldKind = FieldKind.EMAIL)))).contains("@")
-        assertThat(inputs(Layouts.build(LayoutRequest(InputLanguage.ENGLISH, fieldKind = FieldKind.URI)))).contains("/")
+        fun beforeSpace(kind: FieldKind): KeyAction {
+            val row = Layouts.build(LayoutRequest(InputLanguage.ENGLISH, fieldKind = kind)).rows.last().keys
+            return row[row.indexOfFirst { it.action == KeyAction.Space } - 1].action
+        }
+        assertThat(beforeSpace(FieldKind.EMAIL)).isEqualTo(KeyAction.Input("@"))
+        assertThat(beforeSpace(FieldKind.URI)).isEqualTo(KeyAction.Input("/"))
+        assertThat(beforeSpace(FieldKind.TEXT)).isEqualTo(KeyAction.ShowLayer(Layer.SYMBOLS))
     }
 
     @Test
@@ -187,7 +272,8 @@ class LayoutsTest {
         assertThat(row.first().left).isWithin(0.01f).of(0f)
         assertThat(row.last().right).isWithin(0.01f).of(1000f)
         val space = row.single { it.key.action == KeyAction.Space }
-        assertThat(space.width).isWithin(0.5f).of(400f)
+        // Mode 1.05 + 123 1.05 + mark 0.85 + enter 1.1 leave 5.95 of the ten key widths.
+        assertThat(space.width).isWithin(0.5f).of(595f)
     }
 
     @Test

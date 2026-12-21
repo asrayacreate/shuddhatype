@@ -25,12 +25,12 @@ import com.shuddhatype.core.theme.ThemeResolver
 @Composable
 internal fun KeyboardPreview(appearance: AppearanceSettings, language: InputLanguage, modifier: Modifier = Modifier) {
     val systemDark = isSystemInDarkTheme()
-    val layout = remember(language, appearance.showNumberRow, appearance.showKeyHints) {
+    val layout = remember(language, appearance.showNumberRow) {
         Layouts.build(
             LayoutRequest(
                 language = language,
                 numberRow = appearance.showNumberRow,
-                devanagariHints = appearance.showKeyHints,
+                nepaliDigits = language == InputLanguage.NEPALI_DEVANAGARI,
             ),
         )
     }

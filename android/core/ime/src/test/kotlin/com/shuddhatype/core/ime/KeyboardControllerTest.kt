@@ -236,7 +236,7 @@ class KeyboardControllerTest {
     // ---- Language key ----------------------------------------------------------------------
 
     @Test
-    fun `the language key goes round the enabled languages and is remembered`() {
+    fun `the mode key goes round Roman Nepali then English then Devanagari and is remembered`() {
         val rig = roman().type("ghar")
         rig.controller.onKey(KeyAction.NextLanguage)
         assertThat(rig.text).isEqualTo("घर")
@@ -244,8 +244,46 @@ class KeyboardControllerTest {
         rig.type(" hello")
         assertThat(rig.text).isEqualTo("घर hello")
         rig.controller.onKey(KeyAction.NextLanguage)
+        assertThat(rig.state.language).isEqualTo(InputLanguage.NEPALI_DEVANAGARI)
+        rig.controller.onKey(KeyAction.NextLanguage)
         assertThat(rig.state.language).isEqualTo(InputLanguage.NEPALI_ROMAN)
-        assertThat(rig.languageChanges).containsExactly(InputLanguage.ENGLISH, InputLanguage.NEPALI_ROMAN).inOrder()
+        assertThat(rig.languageChanges)
+            .containsExactly(InputLanguage.ENGLISH, InputLanguage.NEPALI_DEVANAGARI, InputLanguage.NEPALI_ROMAN).inOrder()
+    }
+
+    @Test
+    fun `a mode the user switched off is skipped by the mode key`() {
+        val settings = KeyboardSettings(enabledLanguages = setOf(InputLanguage.NEPALI_ROMAN, InputLanguage.ENGLISH))
+        val rig = Rig().start(settings = settings, language = InputLanguage.NEPALI_ROMAN)
+        rig.controller.onKey(KeyAction.NextLanguage)
+        assertThat(rig.state.language).isEqualTo(InputLanguage.ENGLISH)
+        rig.controller.onKey(KeyAction.NextLanguage)
+        assertThat(rig.state.language).isEqualTo(InputLanguage.NEPALI_ROMAN)
+    }
+
+    @Test
+    fun `a symbol from a held key finishes the word first`() {
+        // What the key view sends when "h" is held: the "!" in its corner.
+        val rig = roman().type("namaste").key("!")
+        assertThat(rig.text).isEqualTo("नमस्ते!")
+        rig.type(" ghar").key("?")
+        assertThat(rig.text).isEqualTo("नमस्ते! घर?")
+        val english = english().type("hello").key("@")
+        assertThat(english.text).isEqualTo("hello@")
+    }
+
+    @Test
+    fun `direct Devanagari gets Nepali digits and Roman Nepali only when asked`() {
+        assertThat(roman().state.layout.nepaliDigits).isFalse()
+        assertThat(english().state.layout.nepaliDigits).isFalse()
+        assertThat(Rig().start(language = InputLanguage.NEPALI_DEVANAGARI).state.layout.nepaliDigits).isTrue()
+
+        val asked = KeyboardSettings().let { it.copy(typing = it.typing.copy(nepaliDigits = true)) }
+        assertThat(Rig().start(settings = asked, language = InputLanguage.NEPALI_ROMAN).state.layout.nepaliDigits).isTrue()
+        assertThat(Rig().start(settings = asked, language = InputLanguage.ENGLISH).state.layout.nepaliDigits).isFalse()
+        // Addresses and passwords are read by machines: plain digits whatever the mode.
+        assertThat(Rig().start(Fields.EMAIL, asked, InputLanguage.NEPALI_DEVANAGARI).state.layout.nepaliDigits).isFalse()
+        assertThat(Rig().start(Fields.PASSWORD, asked).state.layout.nepaliDigits).isFalse()
     }
 
     @Test

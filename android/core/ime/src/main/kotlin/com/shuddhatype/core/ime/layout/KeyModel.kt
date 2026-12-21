@@ -11,7 +11,7 @@ enum class ShiftState { OFF, ON, LOCKED }
 enum class KeyStyle { CHARACTER, FUNCTION, ACTION, SPACE }
 
 /** Keys drawn as a picture instead of a label. */
-enum class KeyIcon { SHIFT, BACKSPACE, ENTER, SEARCH, GO, DONE, LANGUAGE }
+enum class KeyIcon { SHIFT, BACKSPACE, ENTER, SEARCH, GO, DONE }
 
 sealed interface KeyAction {
     /** Types [text]: one character, or a short ready-made cluster such as "क्ष". */
@@ -33,10 +33,10 @@ data class Key(
     val weight: Float = 1f,
     /** Takes whatever width the row has left (the space bar). */
     val stretch: Boolean = false,
-    /** Small label in the corner. */
+    /** Small label in the corner: what holding the key gives. */
     val hint: String? = null,
-    /** Typed when the key is held down. */
-    val longPress: String? = null,
+    /** Done when the key is held down, instead of [action]. */
+    val longPress: KeyAction? = null,
     /** Keeps firing while held (backspace). */
     val repeatable: Boolean = false,
 )
@@ -65,9 +65,10 @@ data class LayoutRequest(
     /** Devanagari keys only: the cursor is after a consonant, so the vowel row shows vowel signs. */
     val afterConsonant: Boolean = false,
     val numberRow: Boolean = false,
-    /** Small Devanagari letter on each QWERTY key in Roman Nepali. */
-    val devanagariHints: Boolean = false,
-    /** Digits are typed as ०-९ in Nepali modes. Never applies to number fields. */
+    /**
+     * Digit keys type ०-९ in Nepali modes and give 0-9 when held; otherwise it is the other way
+     * round. Never applies to number fields.
+     */
     val nepaliDigits: Boolean = false,
     /** The full-stop key types "।" in Nepali modes. */
     val purnaBiram: Boolean = true,

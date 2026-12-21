@@ -782,6 +782,14 @@ class KeyboardController(
         return if (language in cycle) cycle else InputLanguage.entries.filter { it in cycle || it == language }
     }
 
+    /**
+     * Direct Devanagari types ०-९, and Roman Nepali does when the user asked for it. Fields that
+     * are read by machines (addresses, codes, passwords) always get 0-9.
+     */
+    private fun nepaliDigits(): Boolean =
+        !policy.literal && !policy.startInEnglish &&
+            (language == InputLanguage.NEPALI_DEVANAGARI || (language.isNepali && settings.typing.nepaliDigits))
+
     private fun afterConsonant(): Boolean {
         if (language != InputLanguage.NEPALI_DEVANAGARI || composing.isEmpty()) return false
         val last = composing[composing.length - 1]
@@ -799,8 +807,7 @@ class KeyboardController(
             fieldKind = policy.kind,
             afterConsonant = afterConsonant(),
             numberRow = settings.appearance.showNumberRow || (secret && policy.kind == FieldKind.PASSWORD),
-            devanagariHints = settings.appearance.showKeyHints,
-            nepaliDigits = settings.typing.nepaliDigits && !policy.literal && !policy.startInEnglish,
+            nepaliDigits = nepaliDigits(),
             purnaBiram = settings.typing.nepaliPurnaBiram,
             languageKey = !policy.latinOnly && languageCycle().size > 1,
             enter = enter,

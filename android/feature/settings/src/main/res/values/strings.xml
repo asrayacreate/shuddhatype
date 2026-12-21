@@ -27,10 +27,10 @@
     <string name="settings_lang_devanagari_summary">The keys themselves are क ख ग</string>
     <string name="settings_lang_english">English</string>
     <string name="settings_lang_english_summary">Plain English keyboard</string>
-    <string name="settings_lang_note">At least one keyboard stays on. To change language while typing, tap the language key to the left of the space bar.</string>
+    <string name="settings_lang_note">At least one keyboard stays on. To change while typing, tap the mode key at the bottom left: 🇳🇵 is Roman Nepali, EN is English and दे is Devanagari keys.</string>
     <string name="settings_lang_section_nepali">Nepali writing</string>
     <string name="settings_lang_digits">Nepali digits (०-९)</string>
-    <string name="settings_lang_digits_summary">In Nepali, number keys type ०१२३</string>
+    <string name="settings_lang_digits_summary">Roman Nepali types ०१२३; hold a key for 0123. Devanagari keys always type ०१२३.</string>
     <string name="settings_lang_purna">Purna biram (।)</string>
     <string name="settings_lang_purna_summary">In Nepali, the full-stop key types ।</string>
 
@@ -67,8 +67,8 @@
     <string name="settings_look_section_keys">Keys</string>
     <string name="settings_look_number_row">Number row on top</string>
     <string name="settings_look_borders">Key borders</string>
-    <string name="settings_look_hints">Devanagari hints on keys</string>
-    <string name="settings_look_hints_summary">A small क ख ग on the letters in Roman Nepali</string>
+    <string name="settings_look_hints">Symbol hints on keys</string>
+    <string name="settings_look_hints_summary">The small symbol in a key’s corner is typed by holding that key</string>
 
     <!-- Vibration and sound -->
     <string name="settings_feedback_haptic">Vibration on key press</string>

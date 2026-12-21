@@ -27,10 +27,10 @@
     <string name="settings_lang_devanagari_summary">किहरू नै क ख ग हुन्छन्</string>
     <string name="settings_lang_english">अंग्रेजी</string>
     <string name="settings_lang_english_summary">सादा अंग्रेजी किबोर्ड</string>
-    <string name="settings_lang_note">कम्तीमा एउटा किबोर्ड खुला रहन्छ। टाइप गर्दै गर्दा भाषा फेर्न स्पेस बारको देब्रेतिरको भाषा कि थिच्नुहोस्।</string>
+    <string name="settings_lang_note">कम्तीमा एउटा किबोर्ड खुला रहन्छ। टाइप गर्दै गर्दा फेर्न तल देब्रेतिरको मोड कि थिच्नुहोस्: 🇳🇵 रोमन नेपाली, EN अंग्रेजी र दे देवनागरी किबोर्ड हो।</string>
     <string name="settings_lang_section_nepali">नेपाली लेखाइ</string>
     <string name="settings_lang_digits">नेपाली अंक (०-९)</string>
-    <string name="settings_lang_digits_summary">नेपालीमा अंकका किले ०१२३ लेख्छन्</string>
+    <string name="settings_lang_digits_summary">रोमन नेपालीमा ०१२३ लेखिन्छ; 0123 चाहिए कि थिचिराख्नुहोस्। देवनागरी किबोर्डले सधैँ ०१२३ लेख्छ।</string>
     <string name="settings_lang_purna">पूर्णविराम (।)</string>
     <string name="settings_lang_purna_summary">नेपालीमा थोप्लोको किले । लेख्छ</string>
 
@@ -67,8 +67,8 @@
     <string name="settings_look_section_keys">किहरू</string>
     <string name="settings_look_number_row">माथि अंकको लहर</string>
     <string name="settings_look_borders">किको किनारा</string>
-    <string name="settings_look_hints">किमा देवनागरी संकेत</string>
-    <string name="settings_look_hints_summary">रोमन नेपालीमा अक्षरमाथि सानो क ख ग</string>
+    <string name="settings_look_hints">किमा चिह्नको संकेत</string>
+    <string name="settings_look_hints_summary">किको कुनामा देखिने सानो चिह्न त्यो कि थिचिराख्दा लेखिन्छ</string>
 
     <!-- Vibration and sound -->
     <string name="settings_feedback_haptic">कि थिच्दा कम्पन</string>

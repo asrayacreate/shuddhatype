@@ -30,7 +30,13 @@ import java.io.IOException
  */
 
 private val DEFAULTS = KeyboardSettings()
-internal const val SETTINGS_VERSION = 1
+
+/**
+ * 1: two typing modes switched on, no digit row.
+ * 2: the classic ShuddhaType keyboard: the mode key steps through all three modes and the digit
+ *    row is shown. A version 1 file is moved to this starting point once, see [upgraded].
+ */
+internal const val SETTINGS_VERSION = 2
 
 @Serializable
 internal data class SettingsFile(
@@ -95,6 +101,20 @@ internal data class FeedbackFile(
     val soundVolume: Float = DEFAULTS.feedback.soundVolume,
     val keyPopup: Boolean = DEFAULTS.feedback.keyPopup,
 )
+
+/**
+ * Brings a file written by an older version of the app up to date. It runs every time the file
+ * is read and costs nothing once the file has been written again, which stores the new version.
+ * From then on whatever the user switches off stays off.
+ */
+internal fun SettingsFile.upgraded(): SettingsFile {
+    if (version >= SETTINGS_VERSION) return this
+    return copy(
+        version = SETTINGS_VERSION,
+        enabledLanguages = (enabledLanguages + InputLanguage.NEPALI_DEVANAGARI.name).distinct(),
+        appearance = appearance.copy(showNumberRow = true),
+    )
+}
 
 /** Languages in the fixed order of the enum, so the same settings always give the same file. */
 private fun languageNames(languages: Set<InputLanguage>): List<String> =
@@ -177,7 +197,9 @@ internal fun KeyboardSettings.toFile(): SettingsFile = SettingsFile(
     onboardingDone = onboardingDone,
 )
 
-internal fun SettingsFile.toModel(): KeyboardSettings = KeyboardSettings(
+internal fun SettingsFile.toModel(): KeyboardSettings = upgraded().readModel()
+
+private fun SettingsFile.readModel(): KeyboardSettings = KeyboardSettings(
     enabledLanguages = enabledLanguages.mapNotNull(InputLanguage::fromName).toSet(),
     lastLanguage = InputLanguage.fromName(lastLanguage) ?: DEFAULTS.lastLanguage,
     typing = TypingSettings(

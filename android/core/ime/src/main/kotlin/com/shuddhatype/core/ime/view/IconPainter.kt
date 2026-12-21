@@ -82,14 +82,6 @@ internal class IconPainter {
                 path.lineTo(cx - h * 0.2f, cy + h * 0.5f)
                 path.lineTo(cx + h * 0.75f, cy - h * 0.5f)
             }
-            KeyIcon.LANGUAGE -> {
-                val r = h * 0.85f
-                path.addCircle(cx, cy, r, Path.Direction.CW)
-                rect.set(cx - r * 0.45f, cy - r, cx + r * 0.45f, cy + r)
-                path.addOval(rect, Path.Direction.CW)
-                path.moveTo(cx - r, cy)
-                path.lineTo(cx + r, cy)
-            }
         }
         canvas.drawPath(path, paint)
     }

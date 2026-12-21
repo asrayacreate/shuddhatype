@@ -4,7 +4,6 @@ import com.shuddhatype.core.common.InputLanguage
 import com.shuddhatype.core.ime.privacy.EnterAction
 import com.shuddhatype.core.ime.privacy.FieldKind
 import com.shuddhatype.core.transliteration.Devanagari
-import com.shuddhatype.core.transliteration.RomanToDevanagari
 
 /**
  * Builds the key layouts. Pure data: no Android classes, so every layout is checked in unit
@@ -21,6 +20,14 @@ object Layouts {
     const val DOTTED_CIRCLE = "\u25CC"
 
     private const val WIDE = 1.5f
+
+    // Bottom row widths, in key units. The space bar takes what is left: about six keys on a
+    // ten-key row, the widest it goes before the mode and 123 keys become hard to hit.
+    private const val MODE_KEY = 1.05f
+    private const val LAYER_KEY = 1.05f
+    private const val LETTERS_KEY = 1.15f
+    private const val MARK_KEY = 0.85f
+    private const val ENTER_KEY = 1.1f
 
     fun build(request: LayoutRequest): KeyboardLayout = when {
         request.fieldKind == FieldKind.NUMBER || request.fieldKind == FieldKind.NUMBER_PASSWORD ->
@@ -44,31 +51,25 @@ object Layouts {
 
     private val QWERTY_ROWS = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
 
-    /** The Devanagari letter each Roman key gives, taken from the converter so the two agree. */
-    private val ROMAN_HINTS: Map<Char, String> by lazy {
-        val converter = RomanToDevanagari()
-        ('a'..'z').associateWith { letter ->
-            val vowel = letter in "aeiou"
-            converter.transliterate(if (vowel) letter.toString() else "${letter}a")
-        }.filterValues { hint -> hint.isNotEmpty() && hint.all(Devanagari::isDevanagari) }
-    }
+    /**
+     * What each letter key types when it is held, position by position. The same symbols in the
+     * same places as the classic ShuddhaType keyboard, so a thumb that knows them keeps them.
+     */
+    private val QWERTY_HOLD = listOf("@#\$_&-+()/", "*\"':;!?~=", "%\\|<>[]")
 
     private fun qwerty(request: LayoutRequest): KeyboardLayout {
-        val digits = digits(request)
         val rows = ArrayList<KeyRow>()
-        if (request.numberRow) rows += KeyRow(digits.map { char(it) }, SMALL_ROW)
-
-        rows += KeyRow(QWERTY_ROWS[0].mapIndexed { index, c -> letter(c, request, if (request.numberRow) null else digits[index]) })
-        rows += KeyRow(QWERTY_ROWS[1].map { letter(it, request, null) })
-        rows += KeyRow(listOf(shiftKey()) + QWERTY_ROWS[2].map { letter(it, request, null) } + backspaceKey())
-        rows += bottomRow(request, lettersLabel = null)
+        if (request.numberRow) rows += KeyRow(digitKeys(request), SMALL_ROW)
+        rows += KeyRow(letterKeys(0, request))
+        rows += KeyRow(letterKeys(1, request))
+        rows += KeyRow(listOf(shiftKey()) + letterKeys(2, request) + backspaceKey())
+        rows += lettersBottomRow(request)
         return KeyboardLayout("qwerty", QWERTY_COLUMNS, rows)
     }
 
-    private fun letter(c: Char, request: LayoutRequest, digit: String?): Key {
+    private fun letterKeys(row: Int, request: LayoutRequest): List<Key> = QWERTY_ROWS[row].mapIndexed { index, c ->
         val text = if (request.shifted) c.uppercaseChar().toString() else c.toString()
-        val devanagariHint = if (request.devanagariHints && request.language == InputLanguage.NEPALI_ROMAN) ROMAN_HINTS[c] else null
-        return Key(KeyAction.Input(text), label = text, hint = devanagariHint ?: digit, longPress = digit)
+        char(text, hold = QWERTY_HOLD[row][index].toString())
     }
 
     // ---- Devanagari: letters in alphabet order ----------------------------------------------
@@ -104,7 +105,7 @@ object Layouts {
             rows += KeyRow(CONSONANT_ROWS[1].map(::devanagariKey))
             rows += KeyRow(listOf(shiftKey()) + CONSONANT_ROWS[2].map(::devanagariKey) + backspaceKey())
         }
-        rows += bottomRow(request, lettersLabel = null)
+        rows += lettersBottomRow(request)
         return KeyboardLayout("devanagari", DEVANAGARI_COLUMNS, rows)
     }
 
@@ -125,14 +126,15 @@ object Layouts {
 
     private fun symbols(request: LayoutRequest): KeyboardLayout {
         val rows = listOf(
-            KeyRow(digits(request).map { char(it) }),
-            KeyRow(listOf("@", "#", "रु", "_", "&", "-", "+", "(", ")", "/").map { char(it) }),
+            KeyRow(digitKeys(request)),
+            // The rupee sign hangs on the dollar key: it is the one a Nepali price needs.
+            KeyRow("@#\$_&-+()/".map { if (it == '$') char("$", hold = "रु") else char(it.toString()) }),
             KeyRow(
                 listOf(layerKey("=\\<", Layer.SYMBOLS_MORE)) +
-                    listOf("*", "\"", "'", ":", ";", "!", "?").map { char(it) } +
+                    "*\"':;!?".map { char(it.toString()) } +
                     backspaceKey(),
             ),
-            bottomRow(request, lettersLabel = lettersLabel(request)),
+            symbolsBottomRow(request),
         )
         return KeyboardLayout("symbols", QWERTY_COLUMNS, rows)
     }
@@ -140,13 +142,13 @@ object Layouts {
     private fun symbolsMore(request: LayoutRequest): KeyboardLayout {
         val rows = listOf(
             KeyRow(listOf("~", "`", "|", "•", "√", "π", "÷", "×", "¶", "∆").map { char(it) }),
-            KeyRow(listOf("£", "$", "€", "¥", "^", "°", "=", "{", "}", "\\").map { char(it) }),
+            KeyRow(listOf("£", "रु", "€", "¥", "^", "°", "=", "{", "}", "\\").map { char(it) }),
             KeyRow(
                 listOf(layerKey(symbolsLabel(request), Layer.SYMBOLS)) +
                     listOf("%", "©", "™", "[", "]", "<", ">").map { char(it) } +
                     backspaceKey(),
             ),
-            bottomRow(request, lettersLabel = lettersLabel(request)),
+            symbolsBottomRow(request),
         )
         return KeyboardLayout("symbols_more", QWERTY_COLUMNS, rows)
     }
@@ -167,41 +169,78 @@ object Layouts {
 
     // ---- Shared keys -----------------------------------------------------------------------
 
-    private fun bottomRow(request: LayoutRequest, lettersLabel: String?): KeyRow {
-        val nepali = request.language.isNepali
+    /**
+     * Five keys: mode, 123, space, sentence mark, enter. The comma sits on a hold of the
+     * sentence mark; a key that is not there leaves its room to the space bar.
+     */
+    private fun lettersBottomRow(request: LayoutRequest): KeyRow {
         val keys = ArrayList<Key>()
-        keys += if (lettersLabel != null) layerKey(lettersLabel, Layer.LETTERS) else layerKey(symbolsLabel(request), Layer.SYMBOLS)
         if (request.languageKey) {
-            keys += Key(KeyAction.NextLanguage, icon = KeyIcon.LANGUAGE, style = KeyStyle.FUNCTION)
+            // Shows the mode in use; a tap moves to the next one.
+            keys += Key(KeyAction.NextLanguage, label = request.language.shortLabel, style = KeyStyle.FUNCTION, weight = MODE_KEY)
         }
-        keys += when (request.fieldKind) {
-            FieldKind.EMAIL -> char("@", longPress = ",")
-            FieldKind.URI -> char("/", longPress = ",")
-            else -> char(",", longPress = "!")
+        keys += layerKey(symbolsLabel(request), Layer.SYMBOLS, LAYER_KEY)
+        // Address fields get the one character every address needs.
+        when (request.fieldKind) {
+            FieldKind.EMAIL -> keys += char("@", weight = MARK_KEY)
+            FieldKind.URI -> keys += char("/", weight = MARK_KEY)
+            else -> Unit
         }
-        keys += Key(KeyAction.Space, label = spaceLabel(request.language), style = KeyStyle.SPACE, stretch = true)
-        keys += when {
-            nepali && request.purnaBiram -> char("।", longPress = ".")
-            nepali -> char(".", longPress = "।")
-            else -> char(".", longPress = "?")
-        }
-        keys += enterKey(request.enter, weight = WIDE)
+        keys += spaceKey(request)
+        keys += sentenceKey(request, symbolsLayer = false)
+        keys += enterKey(request.enter, ENTER_KEY)
         return KeyRow(keys)
     }
 
-    private fun digits(request: LayoutRequest): List<String> {
-        val nepali = request.language.isNepali && request.nepaliDigits
-        return "1234567890".map { if (nepali) Devanagari.toDevanagariDigit(it).toString() else it.toString() }
+    private fun symbolsBottomRow(request: LayoutRequest): KeyRow = KeyRow(
+        listOf(
+            layerKey(lettersLabel(request), Layer.LETTERS, LETTERS_KEY),
+            spaceKey(request),
+            sentenceKey(request, symbolsLayer = true),
+            enterKey(request.enter, ENTER_KEY),
+        ),
+    )
+
+    private fun spaceKey(request: LayoutRequest) =
+        Key(KeyAction.Space, label = spaceLabel(request.language), style = KeyStyle.SPACE, stretch = true)
+
+    /**
+     * The key that ends a sentence, with the comma on a hold. Nepali modes give the purna biram
+     * on the letters and the full stop on the symbols page, so both are one key away; with the
+     * purna biram switched off it is the other way round.
+     */
+    private fun sentenceKey(request: LayoutRequest, symbolsLayer: Boolean): Key {
+        val purnaBiram = request.language.isNepali && request.purnaBiram != symbolsLayer
+        return char(if (purnaBiram) "।" else ".", hold = ",", weight = MARK_KEY)
     }
 
-    private fun symbolsLabel(request: LayoutRequest): String =
-        if (request.language.isNepali && request.nepaliDigits) "?१२३" else "?123"
+    /** Fields whose text must stay Latin: holding a digit gives nothing else there. */
+    private val LATIN_FIELDS = setOf(FieldKind.PASSWORD, FieldKind.EMAIL, FieldKind.URI)
+
+    /** The digit keys: the digit in one script, and the same digit in the other on a hold. */
+    private fun digitKeys(request: LayoutRequest): List<Key> {
+        val nepaliFirst = nepaliDigits(request)
+        val bothScripts = request.fieldKind !in LATIN_FIELDS
+        return "1234567890".map { latin ->
+            val nepali = Devanagari.toDevanagariDigit(latin).toString()
+            when {
+                !bothScripts -> char(latin.toString())
+                nepaliFirst -> char(nepali, hold = latin.toString())
+                else -> char(latin.toString(), hold = nepali)
+            }
+        }
+    }
+
+    private fun nepaliDigits(request: LayoutRequest): Boolean = request.language.isNepali && request.nepaliDigits
+
+    private fun symbolsLabel(request: LayoutRequest): String = if (nepaliDigits(request)) "१२३" else "123"
 
     private fun lettersLabel(request: LayoutRequest): String =
         if (request.language == InputLanguage.NEPALI_DEVANAGARI) "कखग" else "ABC"
 
-    private fun char(text: String, longPress: String? = null) =
-        Key(KeyAction.Input(text), label = text, hint = longPress, longPress = longPress)
+    /** A key that types [text]; [hold] is typed instead when the key is held. */
+    private fun char(text: String, hold: String? = null, weight: Float = 1f) =
+        Key(KeyAction.Input(text), label = text, weight = weight, hint = hold, longPress = hold?.let { KeyAction.Input(it) })
 
     private fun function(text: String) = Key(KeyAction.Input(text), label = text, style = KeyStyle.FUNCTION)
 
@@ -210,8 +249,8 @@ object Layouts {
     private fun backspaceKey(weight: Float = WIDE) =
         Key(KeyAction.Backspace, icon = KeyIcon.BACKSPACE, style = KeyStyle.FUNCTION, weight = weight, repeatable = true)
 
-    private fun layerKey(label: String, layer: Layer) =
-        Key(KeyAction.ShowLayer(layer), label = label, style = KeyStyle.FUNCTION, weight = WIDE)
+    private fun layerKey(label: String, layer: Layer, weight: Float = WIDE) =
+        Key(KeyAction.ShowLayer(layer), label = label, style = KeyStyle.FUNCTION, weight = weight)
 
     private fun enterKey(action: EnterAction, weight: Float): Key {
         val icon = when (action) {

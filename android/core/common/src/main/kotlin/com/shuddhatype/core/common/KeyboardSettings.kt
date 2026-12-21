@@ -4,7 +4,8 @@ import kotlinx.coroutines.flow.Flow
 
 /** Snapshot of every user preference. Immutable: changes go through [SettingsRepository.update]. */
 data class KeyboardSettings(
-    val enabledLanguages: Set<InputLanguage> = setOf(InputLanguage.NEPALI_ROMAN, InputLanguage.ENGLISH),
+    /** The modes the mode key steps through. All three by default. */
+    val enabledLanguages: Set<InputLanguage> = InputLanguage.entries.toSet(),
     val lastLanguage: InputLanguage = InputLanguage.NEPALI_ROMAN,
     val typing: TypingSettings = TypingSettings(),
     val translation: TranslationSettings = TranslationSettings(),
@@ -32,7 +33,10 @@ data class TypingSettings(
     val doubleSpacePeriod: Boolean = true,
     /** In Nepali modes "." is typed as the danda "।". */
     val nepaliPurnaBiram: Boolean = true,
-    /** In Nepali modes digits are typed as ०-९. */
+    /**
+     * Roman Nepali types digits as ०-९ (0-9 on a hold). Direct Devanagari always does; without
+     * this switch Roman Nepali types 0-9 and gives ०-९ on a hold.
+     */
     val nepaliDigits: Boolean = false,
     val autoCapitalizeEnglish: Boolean = true,
     val shortcutsEnabled: Boolean = true,
@@ -73,9 +77,9 @@ data class AppearanceSettings(
     val highContrast: Boolean = false,
     /** Keyboard height multiplier, clamped to [MIN_HEIGHT_SCALE]..[MAX_HEIGHT_SCALE]. */
     val heightScale: Float = 1.0f,
-    val showNumberRow: Boolean = false,
+    val showNumberRow: Boolean = true,
     val keyBorders: Boolean = true,
-    /** Small Devanagari hint on QWERTY keys in Roman Nepali mode. */
+    /** Small label in the corner of a key: the symbol that holding the key types. */
     val showKeyHints: Boolean = true,
     /** Label size multiplier for readability. */
     val labelScale: Float = 1.0f,

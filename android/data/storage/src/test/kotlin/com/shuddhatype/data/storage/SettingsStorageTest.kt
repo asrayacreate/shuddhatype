@@ -47,7 +47,7 @@ class SettingsStorageTest : StorageTestBase() {
             themeMode = ThemeMode.DARK,
             highContrast = true,
             heightScale = 1.2f,
-            showNumberRow = true,
+            showNumberRow = false,
             keyBorders = false,
             showKeyHints = false,
             labelScale = 1.15f,
@@ -122,8 +122,8 @@ class SettingsStorageTest : StorageTestBase() {
         open().settings.update { changed }
         val text = raw(SETTINGS_FILE)
         val expected = listOf(
-            "\"version\":1",
-            "\"enabledLanguages\":[\"NEPALI_DEVANAGARI\",\"ENGLISH\"]",
+            "\"version\":2",
+            "\"enabledLanguages\":[\"ENGLISH\",\"NEPALI_DEVANAGARI\"]",
             "\"lastLanguage\":\"ENGLISH\"",
             "\"themeMode\":\"DARK\"",
             "\"heightScale\":1.2",
@@ -141,6 +141,37 @@ class SettingsStorageTest : StorageTestBase() {
         writeRaw(SETTINGS_FILE, """{"version":1,"appearance":{"themeMode":"DARK"}}""")
         val expected = KeyboardSettings().let { it.copy(appearance = it.appearance.copy(themeMode = ThemeMode.DARK)) }
         assertThat(open().settings.settings.first()).isEqualTo(expected)
+    }
+
+    @Test
+    fun `a file from the first version gets all three modes and the digit row once`() = storageTest {
+        writeRaw(
+            SETTINGS_FILE,
+            """
+            {"version":1,"enabledLanguages":["NEPALI_ROMAN","ENGLISH"],"lastLanguage":"ENGLISH",
+             "appearance":{"themeMode":"DARK","showNumberRow":false},"incognito":true}
+            """.trimIndent(),
+        )
+        val storage = open()
+        val upgraded = storage.settings.settings.first()
+        assertThat(upgraded.enabledLanguages).containsExactlyElementsIn(InputLanguage.entries)
+        assertThat(upgraded.appearance.showNumberRow).isTrue()
+        // Everything else the user had chosen is kept.
+        assertThat(upgraded.lastLanguage).isEqualTo(InputLanguage.ENGLISH)
+        assertThat(upgraded.appearance.themeMode).isEqualTo(ThemeMode.DARK)
+        assertThat(upgraded.incognito).isTrue()
+
+        // After the upgrade the user's own choices stand: switching these off again is kept.
+        storage.settings.update {
+            it.copy(
+                enabledLanguages = setOf(InputLanguage.NEPALI_ROMAN, InputLanguage.ENGLISH),
+                appearance = it.appearance.copy(showNumberRow = false),
+            )
+        }
+        assertThat(raw(SETTINGS_FILE)).contains("\"version\":2")
+        val reopened = open().settings.settings.first()
+        assertThat(reopened.enabledLanguages).containsExactly(InputLanguage.NEPALI_ROMAN, InputLanguage.ENGLISH)
+        assertThat(reopened.appearance.showNumberRow).isFalse()
     }
 
     @Test
