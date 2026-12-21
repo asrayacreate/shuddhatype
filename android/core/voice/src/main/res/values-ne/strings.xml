@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="voice_permission_denied">आवाज टाइपिङका लागि माइक्रोफोन अनुमति चाहिन्छ।</string>
+</resources>

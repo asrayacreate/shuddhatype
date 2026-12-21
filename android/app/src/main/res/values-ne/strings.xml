@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">शुद्ध टाइप</string>
+
+    <string name="setup_title">शुद्ध टाइप सुरु गरौँ</string>
+    <string name="setup_intro">दुई छोटा चरणपछि तपाईंको नेपाली किबोर्ड तयार हुन्छ।</string>
+    <string name="setup_step_enable_title">शुद्ध टाइप खोल्नुहोस्</string>
+    <string name="setup_step_enable_text">खुल्ने सूचीमा शुद्ध टाइप खोल्नुहोस्। एन्ड्रोइडले हरेक किबोर्डका लागि उही चेतावनी देखाउँछ। शुद्ध टाइपसँग इन्टरनेट अनुमति छैन, त्यसैले तपाईंले लेखेको कुरा इन्टरनेटबाट कतै पठाउन सक्दैन।</string>
+    <string name="setup_step_enable_button">किबोर्डको सूची खोल्नुहोस्</string>
+    <string name="setup_step_select_title">शुद्ध टाइप छान्नुहोस्</string>
+    <string name="setup_step_select_text">लेख्ने किबोर्डका रूपमा शुद्ध टाइप छान्नुहोस्।</string>
+    <string name="setup_step_select_button">किबोर्ड छान्नुहोस्</string>
+    <string name="setup_step_done">भयो</string>
+    <string name="setup_ready_title">शुद्ध टाइप तयार छ</string>
+    <string name="setup_ready_text">यहाँ लेखेर हेर्नुहोस्। “namaste” लेख्दा नमस्ते आउँछ। नेपाली र अंग्रेजी फेर्न स्पेस बारको देब्रेतिरको भाषा कि थिच्नुहोस्।</string>
+    <string name="setup_try_label">यहाँ लेख्नुहोस्</string>
+    <string name="setup_open_settings">किबोर्ड सेटिङ</string>
+    <string name="setup_settings_summary">भाषा, रूप, सर्टकट र गोपनीयता</string>
+    <string name="setup_no_keyboard_list">किबोर्डको सूची खुल्न सकेन। फोनको सेटिङमा “On-screen keyboard” खोजेर शुद्ध टाइप खोल्नुहोस्।</string>
+    <string name="setup_step_number">चरण %1$d</string>
+</resources>

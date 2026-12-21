@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The one folder a word sticker is handed out from: "stickers" inside the app's cache.
+    Nothing else of the app can be reached through the sticker provider.
+-->
+<paths>
+    <cache-path
+        name="stickers"
+        path="stickers/" />
+</paths>

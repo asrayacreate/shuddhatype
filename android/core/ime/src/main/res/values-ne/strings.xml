@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ime_subtype_label">नेपाली र अंग्रेजी</string>
+
+    <string name="ime_private_field">गोप्य फिल्ड: यहाँ सुझाव र सिकाइ बन्द छ</string>
+
+    <string name="ime_tool_voice">आवाज</string>
+    <string name="ime_tool_shortcuts">सर्टकट</string>
+    <string name="ime_tool_translate">अनुवाद</string>
+    <string name="ime_tool_incognito">गोप्य मोड</string>
+    <string name="ime_tool_settings">सेटिङ</string>
+    <string name="ime_tool_back">‹ पछाडि</string>
+    <string name="ime_snippet_add">+ सर्टकट थप्नुहोस्</string>
+
+    <string name="ime_shortcuts_blocked">यो फिल्डमा सर्टकट बन्द छ</string>
+    <string name="ime_translate_blocked">यो फिल्डमा अनुवाद बन्द छ</string>
+    <string name="ime_translate_soon">अफलाइन अनुवाद पछिको संस्करणमा आउनेछ</string>
+    <string name="ime_settings_missing">यो बदल्न शुद्ध टाइप एप खोल्नुहोस्</string>
+
+    <string name="ime_voice_blocked">यो फिल्डमा आवाज टाइपिङ बन्द छ</string>
+    <string name="ime_voice_permission">आवाज टाइपिङका लागि माइक्रोफोनको अनुमति दिनुहोस्</string>
+    <string name="ime_voice_unavailable">यो फोनमा आवाज टाइपिङ उपलब्ध छैन</string>
+    <string name="ime_voice_starting">माइक सुरु हुँदै छ…</string>
+    <string name="ime_voice_listening">सुन्दै छु… बोल्नुहोस्</string>
+    <string name="ime_voice_finishing">पाठमा बदल्दै छु…</string>
+    <string name="ime_voice_no_match">सुनिएन। माइक थिचेर फेरि बोल्नुहोस्</string>
+    <string name="ime_voice_network">यो फोनमा आवाज टाइपिङका लागि इन्टरनेट चाहिन्छ</string>
+    <string name="ime_voice_language">फोनको बोली सेवाले यो भाषा जान्दैन</string>
+    <string name="ime_voice_no_response">फोनको बोली सेवाले जवाफ दिएन</string>
+    <string name="ime_voice_service_permission">फोनको बोली सेवा (Google एप) लाई माइक्रोफोनको अनुमति दिनुहोस्</string>
+    <string name="ime_voice_busy">माइक्रोफोन व्यस्त छ। एकछिनपछि फेरि प्रयास गर्नुहोस्</string>
+    <string name="ime_voice_error">आवाज टाइपिङ चलेन। फेरि माइक थिच्नुहोस्</string>
+    <string name="ime_voice_code">%1$s (कोड %2$s)</string>
+
+    <string name="ime_desc_tools">थप सुविधा</string>
+    <string name="ime_desc_mic">आवाज टाइपिङ</string>
+    <string name="ime_key_shift">सिफ्ट</string>
+    <string name="ime_key_backspace">मेट्नुहोस्</string>
+    <string name="ime_key_space">स्पेस</string>
+    <string name="ime_key_enter">इन्टर</string>
+    <string name="ime_key_language">भाषा बदल्नुहोस्</string>
+    <string name="ime_key_symbols">चिह्नहरू</string>
+    <string name="ime_key_letters">अक्षरहरू</string>
+    <string name="ime_key_date">आजको मिति</string>
+    <string name="ime_key_templates">पत्रका ढाँचा</string>
+
+    <string name="ime_key_emoji">इमोजी</string>
+    <string name="ime_emoji_recent_empty">पछिल्लो प्रयोग गरेका इमोजी यहाँ देखिनेछन्।</string>
+    <string name="ime_emoji_tab_recent">पछिल्लो प्रयोग गरेका</string>
+    <string name="ime_emoji_tab_faces">अनुहार</string>
+    <string name="ime_emoji_tab_hands">हात र माया</string>
+    <string name="ime_emoji_tab_nature">प्रकृति र मौसम</string>
+    <string name="ime_emoji_tab_food">खानेकुरा</string>
+    <string name="ime_emoji_tab_places">ठाउँ र यात्रा</string>
+    <string name="ime_emoji_tab_signs">चिह्न र सामान</string>
+    <string name="ime_emoji_tab_stickers">शब्द स्टिकर</string>
+    <string name="ime_sticker_prompt">“%1$s” — डिजाइन छान्नुहोस्</string>
+    <string name="ime_sticker_design">डिजाइन %1$d: %2$s</string>
+    <string name="ime_sticker_not_here">यहाँ तस्बिर पठाउन मिल्दैन। च्याट एपको सन्देश बाकसमा प्रयास गर्नुहोस्।</string>
+    <string name="ime_sticker_failed">स्टिकर बनाउन सकिएन।</string>
+    <string name="ime_sticker_not_sent">अहिले पठाउन मिलेन।</string>
+    <string name="ime_sticker_label">शुद्ध टाइप स्टिकर</string>
+</resources>

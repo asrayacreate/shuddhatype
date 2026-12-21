@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!--
+        This module asks for no permission at all: everything is kept in app-private files.
+
+        Backup is switched off here so that learned words, shortcuts and settings never leave
+        the phone through Google cloud backup or a device-to-device transfer. An app manifest
+        that tries to turn backup back on fails the manifest merge instead of silently winning.
+    -->
+    <application
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/shuddha_data_extraction_rules"
+        android:fullBackupContent="@xml/shuddha_backup_rules" />
+</manifest>

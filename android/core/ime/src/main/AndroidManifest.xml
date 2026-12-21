@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+        Key-press vibration only. A "normal" permission: no prompt and no access to data.
+        This module declares no INTERNET permission; the keyboard is fully offline.
+    -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+
+    <application>
+        <!-- Only the system may bind to an input method: BIND_INPUT_METHOD is a signature permission. -->
+        <service
+            android:name=".ShuddhaInputMethodService"
+            android:exported="true"
+            android:label="@string/ime_label"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/shuddha_method" />
+        </service>
+
+        <!--
+            Hands a word sticker to the chat app it is sent to. Not exported: no app can ask for
+            a picture by itself. The keyboard lets one app read one picture, at the moment that
+            picture is sent, and only pictures in the "stickers" folder of the app's cache.
+        -->
+        <provider
+            android:name=".sticker.StickerProvider"
+            android:authorities="${applicationId}.stickers"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/sticker_paths" />
+        </provider>
+    </application>
+</manifest>

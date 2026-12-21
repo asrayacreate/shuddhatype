@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Replaces the keyboard module's file of the same name to add the screen the phone's settings
+    open for "ShuddhaType settings". Keep the subtype identical to the keyboard module's copy.
+-->
+<input-method xmlns:android="http://schemas.android.com/apk/res/android"
+    android:settingsActivity="com.shuddhatype.app.MainActivity"
+    android:supportsSwitchingToNextInputMethod="true">
+    <subtype
+        android:imeSubtypeLocale="ne_NP"
+        android:imeSubtypeMode="keyboard"
+        android:isAsciiCapable="true"
+        android:label="@string/ime_subtype_label"
+        android:languageTag="ne-NP" />
+</input-method>

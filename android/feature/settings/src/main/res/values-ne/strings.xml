@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">शुद्ध टाइप सेटिङ</string>
+    <string name="settings_back">पछाडि</string>
+    <string name="settings_cancel">रद्द गर्नुहोस्</string>
+    <string name="settings_percent">%1$d%%</string>
+    <string name="settings_storage_failed">सेभ हुन सकेन। फोनको भण्डारण भरिएको हुन सक्छ।</string>
+
+    <!-- First page -->
+    <string name="settings_home_languages">भाषा</string>
+    <string name="settings_home_typing">टाइपिङ</string>
+    <string name="settings_home_typing_summary">सुझाव, शुद्धीकरण, ग्लाइड टाइपिङ</string>
+    <string name="settings_home_appearance">रूप र आकार</string>
+    <string name="settings_home_feedback">कम्पन र आवाज</string>
+    <string name="settings_home_feedback_summary">कि थिच्दा महसुस हुने र सुनिने कुरा</string>
+    <string name="settings_home_voice">आवाजबाट टाइप</string>
+    <string name="settings_home_voice_summary">नेपाली वा अंग्रेजीमा बोलेर लेख्नुहोस्</string>
+    <string name="settings_home_shortcuts">सर्टकट</string>
+    <string name="settings_home_templates">पत्रका ढाँचा</string>
+    <string name="settings_home_converter">Preeti ↔ युनिकोड</string>
+    <string name="settings_home_converter_summary">पुराना Preeti लेख युनिकोडमा, वा युनिकोड लेख Preeti मा बदल्नुहोस्</string>
+    <string name="settings_home_privacy">गोपनीयता र सिकेका शब्द</string>
+    <string name="settings_home_about">बारेमा</string>
+    <string name="settings_home_offline">तपाईंले टाइप गरेको कुरा फोनबाहिर जाँदैन — शुद्ध टाइपसँग इन्टरनेट अनुमति छैन। सिकेका शब्द, सर्टकट, ढाँचा र सेटिङ यही फोनमा मात्र रहन्छन्।</string>
+
+    <!-- Languages -->
+    <string name="settings_lang_section_keyboards">किबोर्ड</string>
+    <string name="settings_lang_roman">नेपाली (रोमन)</string>
+    <string name="settings_lang_roman_summary">“namaste” लेख्दा नमस्ते आउँछ</string>
+    <string name="settings_lang_devanagari">नेपाली (देवनागरी किबोर्ड)</string>
+    <string name="settings_lang_devanagari_summary">किहरू नै क ख ग हुन्छन्</string>
+    <string name="settings_lang_english">अंग्रेजी</string>
+    <string name="settings_lang_english_summary">सादा अंग्रेजी किबोर्ड</string>
+    <string name="settings_lang_note">कम्तीमा एउटा किबोर्ड खुला रहन्छ। टाइप गर्दै गर्दा फेर्न तल देब्रेतिरको मोड कि थिच्नुहोस्: 🇳🇵 रोमन नेपाली, EN अंग्रेजी र दे देवनागरी किबोर्ड हो।</string>
+    <string name="settings_lang_section_nepali">नेपाली लेखाइ</string>
+    <string name="settings_lang_digits">नेपाली अंक (०-९)</string>
+    <string name="settings_lang_digits_summary">रोमन नेपालीमा ०१२३ लेखिन्छ; 0123 चाहिए कि थिचिराख्नुहोस्। देवनागरी किबोर्डले सधैँ ०१२३ लेख्छ।</string>
+    <string name="settings_lang_purna">पूर्णविराम (।)</string>
+    <string name="settings_lang_purna_summary">नेपालीमा थोप्लोको किले । लेख्छ</string>
+
+    <!-- Typing -->
+    <string name="settings_typing_section_words">शब्द</string>
+    <string name="settings_typing_suggestions">शब्द सुझाव</string>
+    <string name="settings_typing_suggestions_summary">टाइप गर्दा किबोर्डमाथि शब्द देखाउँछ</string>
+    <string name="settings_typing_autocorrect">आफैँ शुद्ध पार्ने</string>
+    <string name="settings_typing_autocorrect_summary">स्पेस थिच्दा शुद्ध हिज्जे राख्छ</string>
+    <string name="settings_typing_next_word">अर्को शब्द सुझाउने</string>
+    <string name="settings_typing_learning">मेरा शब्द सिक्ने</string>
+    <string name="settings_typing_learning_summary">तपाईंले धेरै लेख्ने शब्द यही फोनमा मात्र सम्झन्छ। पासवर्ड लेख्ने ठाउँमा कहिल्यै सिक्दैन।</string>
+    <string name="settings_typing_shortcuts">टाइप गर्दा सर्टकट फैलाउने</string>
+    <string name="settings_typing_shortcuts_summary">छोटो नाम लेखेर स्पेस थिच्दा पूरा पाठ आउँछ। शब्द सुझाव बन्द हुँदा पनि चल्छ।</string>
+    <string name="settings_typing_amount">रकम अक्षरमा</string>
+    <string name="settings_typing_amount_summary">२ देखि ९ अंकको रकम टाइप गर्दा त्यही रकम शब्दमा देखाउँछ: एक लाख तेइस हजार…, १,२३,४५६ र अंग्रेजीमा।</string>
+    <string name="settings_typing_respect">आदरको तह (तँ, तिमी, तपाईं)</string>
+    <string name="settings_typing_respect_summary">क्रियापद लेखेपछि त्यही क्रियापद अर्को तहमा देखाउँछ: गर्यौ → गर्नुभयो। तपाईंले नथिचेसम्म केही बदलिँदैन।</string>
+    <string name="settings_typing_section_gestures">औंलाको चाल</string>
+    <string name="settings_typing_glide">ग्लाइड टाइपिङ</string>
+    <string name="settings_typing_glide_summary">अक्षरमाथि औंला सार्दै शब्द लेख्नुहोस्</string>
+    <string name="settings_typing_trail">औंलामुनिको रेखा देखाउने</string>
+    <string name="settings_typing_cursor">स्पेस बारमा औंला सारेर कर्सर सार्ने</string>
+    <string name="settings_typing_section_punctuation">वाक्य</string>
+    <string name="settings_typing_double_space">दुई पटक स्पेसले वाक्य टुंग्याउने</string>
+    <string name="settings_typing_capitalize">अंग्रेजी वाक्यको सुरुमा ठूलो अक्षर</string>
+
+    <!-- Look -->
+    <string name="settings_look_preview">नमुना</string>
+    <string name="settings_look_theme">रूप</string>
+    <string name="settings_look_theme_system">फोनको जस्तै</string>
+    <string name="settings_look_theme_light">उज्यालो</string>
+    <string name="settings_look_theme_dark">अँध्यारो</string>
+    <string name="settings_look_theme_note">“फोनको जस्तै” छान्दा फोनको उज्यालो वा अँध्यारो मोडसँगै किबोर्ड पनि फेरिन्छ।</string>
+    <string name="settings_look_contrast">उच्च कन्ट्रास्ट</string>
+    <string name="settings_look_contrast_summary">पढ्न सजिलो हुने गाढा रङ</string>
+    <string name="settings_look_section_size">आकार</string>
+    <string name="settings_look_height">किको उचाइ</string>
+    <string name="settings_look_label">अक्षरको आकार</string>
+    <string name="settings_look_section_keys">किहरू</string>
+    <string name="settings_look_number_row">माथि अंकको लहर</string>
+    <string name="settings_look_borders">किको किनारा</string>
+    <string name="settings_look_hints">किमा चिह्नको संकेत</string>
+    <string name="settings_look_hints_summary">किको कुनामा देखिने सानो चिह्न त्यो कि थिचिराख्दा लेखिन्छ</string>
+
+    <!-- Vibration and sound -->
+    <string name="settings_feedback_haptic">कि थिच्दा कम्पन</string>
+    <string name="settings_haptic_off">बन्द</string>
+    <string name="settings_haptic_system">फोनको आफ्नै</string>
+    <string name="settings_haptic_light">हल्का</string>
+    <string name="settings_haptic_medium">मध्यम</string>
+    <string name="settings_haptic_strong">बलियो</string>
+    <string name="settings_feedback_section_sound">आवाज</string>
+    <string name="settings_feedback_sound">कि थिच्दा आवाज</string>
+    <string name="settings_feedback_volume">आवाजको मात्रा</string>
+    <string name="settings_feedback_section_popup">थिचेको कि</string>
+    <string name="settings_feedback_popup">थिचेको अक्षर ठूलो देखाउने</string>
+    <string name="settings_feedback_popup_summary">पासवर्ड लेख्ने ठाउँमा कहिल्यै देखिँदैन</string>
+
+    <!-- Voice -->
+    <string name="settings_voice_offline">अफलाइन पहिचानलाई प्राथमिकता</string>
+    <string name="settings_voice_offline_summary">फोनमा भाषा प्याक राखिएको छ भने त्यही प्रयोग हुन्छ</string>
+    <string name="settings_voice_section_about">जान्नुपर्ने कुरा</string>
+    <string name="settings_voice_note_service">तपाईंको बोली पाठमा बदल्ने काम फोनको आफ्नै बोली सेवाले गर्छ, शुद्ध टाइपले होइन। त्यो सेवाले इन्टरनेट प्रयोग गर्न सक्छ। शुद्ध टाइपले आवाज कहिल्यै रेकर्ड गर्दैन र राख्दैन।</string>
+    <string name="settings_voice_note_permission">किबोर्डको माइक पहिलो पटक थिच्दा माइक्रोफोनको अनुमति मागिन्छ।</string>
+    <string name="settings_voice_note_private">पासवर्ड, OTP र PIN लेख्ने ठाउँमा माइक बन्द हुन्छ।</string>
+
+    <!-- Shortcuts -->
+    <string name="settings_shortcuts_intro">ठेगाना, फोन नम्बर वा अभिवादन जस्ता बारम्बार लेख्ने कुरा सेभ गर्नुहोस्। छोटो नाम लेखेर स्पेस थिच्नुहोस्, वा किबोर्डको औजार लहरबाट छान्नुहोस्।</string>
+    <string name="settings_shortcuts_add">सर्टकट थप्नुहोस्</string>
+    <string name="settings_shortcuts_empty">अहिलेसम्म कुनै सर्टकट छैन।</string>
+    <string name="settings_shortcuts_examples">उदाहरण: ठेगानाका लागि “addr”, फोन नम्बरका लागि “ph”, शुभ प्रभातका लागि “gm”।</string>
+    <string name="settings_shortcuts_count">%1$d वटा सेभ भएका</string>
+    <string name="settings_shortcut_new">नयाँ सर्टकट</string>
+    <string name="settings_shortcut_edit">सर्टकट फेर्नुहोस्</string>
+    <string name="settings_shortcut_trigger">छोटो नाम</string>
+    <string name="settings_shortcut_trigger_hint">addr</string>
+    <string name="settings_shortcut_text">पूरा पाठ</string>
+    <string name="settings_shortcut_text_hint">यो नामले जनाउने पाठ</string>
+    <string name="settings_shortcut_save">सेभ गर्नुहोस्</string>
+    <string name="settings_shortcut_delete">मेटाउनुहोस्</string>
+    <string name="settings_shortcut_saved">सर्टकट सेभ भयो</string>
+    <string name="settings_shortcut_deleted">सर्टकट मेटियो</string>
+    <string name="settings_shortcut_secret_note">यहाँ पासवर्ड, OTP वा PIN नराख्नुहोस्। pw, otp, pin वा password जस्ता नाम स्वीकार हुँदैनन्।</string>
+    <string name="settings_shortcut_note_devanagari">देवनागरी नाम देवनागरी किबोर्ड (दे) मा मात्र आफैँ फैलिन्छ। रोमनमा टाइप गर्दा फैलियोस् भन्न अंग्रेजी अक्षरको नाम राख्नुहोस्।</string>
+    <string name="settings_shortcut_note_tap_only">अंक, चिह्न वा दुई लिपि मिसिएको नाम टाइप गर्दा आफैँ फैलिँदैन। यो सर्टकट किबोर्डको औजार लहरबाट थिचेर भने राख्न मिल्छ।</string>
+    <string name="settings_shortcut_error_empty_trigger">छोटो नाम लेख्नुहोस्।</string>
+    <string name="settings_shortcut_error_space">छोटो नाममा खाली ठाउँ हुनु हुँदैन।</string>
+    <string name="settings_shortcut_error_short_trigger">छोटो नाम कम्तीमा %1$d अक्षरको हुनुपर्छ।</string>
+    <string name="settings_shortcut_error_long_trigger">छोटो नाम धेरै लामो भयो। %1$d वा कम अक्षर राख्नुहोस्।</string>
+    <string name="settings_shortcut_error_empty_text">पूरा पाठ लेख्नुहोस्।</string>
+    <string name="settings_shortcut_error_long_text">पाठ धेरै लामो भयो। %1$d वा कम अक्षर राख्नुहोस्।</string>
+    <string name="settings_shortcut_error_secret">यो पासवर्ड, OTP वा PIN जस्तो देखियो, त्यसैले सेभ भएन।</string>
+    <string name="settings_shortcut_error_limit">सर्टकटको सीमा पुगिसक्यो। पहिले एउटा मेटाउनुहोस्।</string>
+
+    <!-- Letter templates -->
+    <string name="settings_templates_summary">%1$d तयारी, %2$d आफ्नै</string>
+    <string name="settings_templates_intro">भर्न तयार औपचारिक नेपाली पत्र। किबोर्डको १२३ पानामा ढाँचा कि थिच्नुहोस्: किमाथि पत्रका नाम देखिन्छन्, र छानेको पत्र लेख्दै गरेको ठाउँमै पूरा आउँछ। भर्नुपर्ने ठाउँ [ ] भित्र छन्।</string>
+    <string name="settings_templates_section_ready">तयारी ढाँचा</string>
+    <string name="settings_templates_ready_note">यहीँ भरेर कपी गर्न कुनै ढाँचा थिच्नुहोस्।</string>
+    <string name="settings_templates_replaced">किबोर्डमा यही नामको तपाईंको आफ्नै ढाँचा प्रयोग हुन्छ</string>
+    <string name="settings_templates_section_own">आफ्नै ढाँचा</string>
+    <string name="settings_templates_add">आफ्नै ढाँचा थप्नुहोस्</string>
+    <string name="settings_templates_empty">अहिलेसम्म आफ्नो कुनै ढाँचा छैन।</string>
+    <string name="settings_templates_count">%1$d वटा सेभ भएका</string>
+    <string name="settings_template_fill_note">[ ] भित्रका ठाउँ भर्नुहोस्, अनि पत्र कपी गरेर चाहिएको ठाउँमा टाँस्नुहोस्।</string>
+    <string name="settings_template_blanks_left">भर्न बाँकी ठाउँ: %1$d</string>
+    <string name="settings_template_copy">कपी गर्नुहोस्</string>
+    <string name="settings_template_copied">कपी भयो</string>
+    <string name="settings_template_copy_failed">कपी हुन सकेन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="settings_template_clip_label">पत्र</string>
+    <string name="settings_template_make_own">आफ्नो ढाँचामा सेभ गर्नुहोस्</string>
+    <string name="settings_template_close">बन्द गर्नुहोस्</string>
+    <string name="settings_template_new">नयाँ ढाँचा</string>
+    <string name="settings_template_edit">ढाँचा फेर्नुहोस्</string>
+    <string name="settings_template_name">नाम</string>
+    <string name="settings_template_name_hint">जस्तै: काम सम्पन्न पत्र</string>
+    <string name="settings_template_body">बेहोरा</string>
+    <string name="settings_template_body_hint">भर्नुपर्ने ठाउँमा [ ] राख्नुहोस्</string>
+    <string name="settings_template_saved">ढाँचा सेभ भयो</string>
+    <string name="settings_template_deleted">ढाँचा मेटियो</string>
+    <string name="settings_template_form_note">भर्नुपर्ने हरेक ठाउँमा [ ] राख्नुहोस्, जस्तै [नाम] वा [मिति]। तयारी ढाँचाकै नाममा सेभ गरेको ढाँचा त्यसको सट्टा प्रयोग हुन्छ। यहाँ पासवर्ड, OTP वा PIN नराख्नुहोस्।</string>
+    <string name="settings_template_error_short_name">नाम कम्तीमा %1$d अक्षरको हुनुपर्छ।</string>
+    <string name="settings_template_error_long_name">नाम धेरै लामो भयो। %1$d वा कम अक्षर राख्नुहोस्।</string>
+    <string name="settings_template_error_name_line">नाम एउटै लहरमा हुनुपर्छ।</string>
+    <string name="settings_template_error_empty_body">बेहोरा खाली छ।</string>
+    <string name="settings_template_error_long_body">धेरै लामो भयो। %1$d वा कम अक्षर राख्नुहोस्।</string>
+    <string name="settings_template_error_secret">यो पासवर्ड, OTP वा PIN राख्ने ठाउँ जस्तो देखियो, त्यसैले सेभ भएन।</string>
+    <string name="settings_template_error_limit">ढाँचाको सीमा पुगिसक्यो। पहिले एउटा मेटाउनुहोस्।</string>
+
+    <!-- Privacy -->
+    <string name="settings_privacy_incognito">निजी मोड</string>
+    <string name="settings_privacy_incognito_summary">यो खुला हुँदा तपाईंले लेखेको केही पनि सिकिँदैन</string>
+    <string name="settings_privacy_incognito_on">निजी मोड खुला छ</string>
+    <string name="settings_privacy_section_learned">सिकेका शब्द</string>
+    <string name="settings_privacy_learned">सिकेका शब्द: %1$d</string>
+    <string name="settings_privacy_learned_note">छिटो सुझाव दिन किबोर्डले तपाईंले प्रयोग गर्ने शब्द र पछिल्लो पटक प्रयोग गरेका इमोजी सम्झन्छ। ती यही फोनमा मात्र रहन्छन्, र सफा गर्दा दुवै मेटिन्छन्।</string>
+    <string name="settings_privacy_clear">सिकेको डाटा सफा गर्नुहोस्</string>
+    <string name="settings_privacy_cleared">सिकेको डाटा सफा भयो</string>
+    <string name="settings_privacy_section_reset">फेरि सुरुदेखि</string>
+    <string name="settings_privacy_reset_note">सिकेका शब्द बिर्सन्छ, तपाईंका सर्टकट र आफ्नै ढाँचा मेटाउँछ, र सबै सेटिङ सुरुको अवस्थामा फर्काउँछ।</string>
+    <string name="settings_privacy_reset">सबै कुरा रिसेट गर्नुहोस्</string>
+    <string name="settings_privacy_reset_title">सबै कुरा रिसेट गर्ने?</string>
+    <string name="settings_privacy_reset_message">सिकेका सबै शब्द, तपाईंका सबै सर्टकट र आफ्नै सबै ढाँचा मेटिन्छन्, र सबै सेटिङ सुरुको अवस्थामा फर्कन्छन्। यो फिर्ता गर्न मिल्दैन।</string>
+    <string name="settings_privacy_reset_confirm">रिसेट गर्नुहोस्</string>
+    <string name="settings_privacy_reset_done">सबै कुरा रिसेट भयो</string>
+    <string name="settings_privacy_section_promises">तपाईंको लेखाइ कसरी सुरक्षित छ</string>
+    <string name="settings_privacy_never">पासवर्ड, OTP र PIN लेख्ने ठाउँमा किबोर्डले सुझाव दिँदैन, सिक्दैन र सुन्दैन।</string>
+    <string name="settings_privacy_backup">सिकेका शब्द, सर्टकट र ढाँचा क्लाउड ब्याकअपमा जाँदैनन्।</string>
+    <string name="settings_privacy_voice">बोलेर लेख्दा मात्र तपाईंको बोली फोनको आफ्नै बोली सेवामा जान्छ, र त्यो सेवाले इन्टरनेट प्रयोग गर्न सक्छ।</string>
+    <string name="settings_about_version">संस्करण %1$s</string>
+    <string name="settings_about_developer">विकासकर्ता</string>
+    <string name="settings_about_address">हेटौंडा-२, मकवानपुर, नेपाल</string>
+    <string name="settings_about_section_privacy">गोपनीयता</string>
+    <string name="settings_about_section_credits">आभार</string>
+    <string name="settings_about_preeti_credit">Preeti बदल्ने तालिका %2$s ले बनाएको %1$s परियोजनामा आधारित छ, र MIT लाइसेन्स अनुसार प्रयोग गरिएको छ।</string>
+    <string name="settings_about_licence_show">लाइसेन्स हेर्नुहोस्</string>
+
+    <!-- Preeti converter -->
+    <string name="settings_converter_intro">Preeti फन्टमा लेखिएका पुराना कागजात, पत्र र सूचनालाई युनिकोडमा बदल्नुहोस्, वा युनिकोड लेखलाई Preeti मा। लेख टाँस्नुहोस्, “बदल्नुहोस्” थिच्नुहोस्, अनि नतिजा कपी गर्नुहोस्।</string>
+    <string name="settings_converter_to_unicode">Preeti → युनिकोड</string>
+    <string name="settings_converter_to_preeti">युनिकोड → Preeti</string>
+    <string name="settings_converter_to_unicode_spoken">Preeti बाट युनिकोडमा</string>
+    <string name="settings_converter_to_preeti_spoken">युनिकोडबाट Preeti मा</string>
+    <string name="settings_converter_to_unicode_note">Preeti फन्ट नभएको ठाउँमा यस्तो लेख अंग्रेजी अक्षर जस्तो देखिन्छ, जस्तै “g]kfn”। त्यही अक्षर यहाँ टाँस्नुहोस्। बीचमा परेका अंग्रेजी शब्द पनि नेपाली अक्षरमा बदलिन्छन्, त्यसैले नतिजा एक पटक पढेर सच्याउनुहोस्।</string>
+    <string name="settings_converter_to_preeti_note">नतिजा अंग्रेजी अक्षर जस्तो देखिन्छ। त्यसलाई Preeti फन्ट भएको ठाउँमा (जस्तै Word) टाँसेर फन्ट Preeti छानेपछि नेपालीमा देखिन्छ। अंग्रेजी शब्द, इमेल र लिंक जस्ताको तस्तै रहन्छन् (तिनमा अर्को फन्ट छान्नुहोस्), र अंक नेपाली अंकमा देखिन्छन्।</string>
+    <string name="settings_converter_preeti_text">Preeti लेख</string>
+    <string name="settings_converter_unicode_text">युनिकोड लेख</string>
+    <string name="settings_converter_paste_preeti">Preeti लेख यहाँ टाँस्नुहोस्</string>
+    <string name="settings_converter_paste_unicode">युनिकोड लेख यहाँ टाँस्नुहोस्</string>
+    <string name="settings_converter_result_hint">बदलिएको लेख यहाँ आउँछ</string>
+    <string name="settings_converter_paste">टाँस्नुहोस्</string>
+    <string name="settings_converter_clear">खाली गर्नुहोस्</string>
+    <string name="settings_converter_convert">बदल्नुहोस्</string>
+    <string name="settings_converter_working">बदलिँदै छ…</string>
+    <string name="settings_converter_copy">नतिजा कपी गर्नुहोस्</string>
+    <string name="settings_converter_clip_label">बदलिएको लेख</string>
+    <string name="settings_converter_out_of_date">माथिको लेख वा बदल्ने दिशा फेरिएको छ। नयाँ नतिजाका लागि फेरि “बदल्नुहोस्” थिच्नुहोस्।</string>
+    <string name="settings_converter_lacking">Preeti फन्टले यी चिह्न देखाउन सक्दैन: %1$s। त्यो फन्टमा यी अर्कै अक्षर भएर देखिन्छन्, त्यसैले टाँसेपछि यी चिह्नमा मात्र अर्को फन्ट छान्नुहोस्।</string>
+    <string name="settings_converter_privacy">यो काम फोनभित्रै हुन्छ। यहाँ टाँसेको लेख कतै सेभ हुँदैन र फोनबाहिर जाँदैन।</string>
+    <string name="settings_converter_error_empty">पहिले माथिको बाकसमा लेख टाँस्नुहोस्।</string>
+    <string name="settings_converter_error_already_unicode">यो लेख पहिले नै युनिकोडमा छ। यसलाई Preeti मा बदल्न माथि “युनिकोड → Preeti” छान्नुहोस्।</string>
+    <string name="settings_converter_error_not_preeti">यो Preeti लेख जस्तो देखिएन।</string>
+    <string name="settings_converter_error_no_devanagari">यस लेखमा देवनागरी अक्षर भेटिएन। यो Preeti लेख हो भने माथि “Preeti → युनिकोड” छान्नुहोस्।</string>
+    <string name="settings_converter_error_too_long">एक पटकमा %1$d अक्षरसम्म मात्र बदल्न मिल्छ। लामो लेख टुक्रा-टुक्रा गरेर टाँस्नुहोस्।</string>
+    <string name="settings_converter_error_nothing_to_paste">क्लिपबोर्डमा कुनै लेख छैन। पहिले बदल्नुपर्ने लेख कपी गर्नुहोस्।</string>
+    <string name="settings_converter_error_nothing_to_copy">पहिले “बदल्नुहोस्” थिच्नुहोस्।</string>
+    <string name="settings_converter_error_failed">यो लेख बदल्न सकिएन। लेखको सानो भाग टाँसेर फेरि प्रयास गर्नुहोस्।</string>
+</resources>
