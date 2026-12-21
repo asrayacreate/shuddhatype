@@ -4,9 +4,13 @@ import com.google.common.truth.Truth.assertThat
 import com.shuddhatype.core.common.AppearanceSettings
 import com.shuddhatype.core.common.InputLanguage
 import com.shuddhatype.core.common.KeyboardSettings
+import com.shuddhatype.core.nepali.LetterTemplates
+import com.shuddhatype.core.nepali.TemplateProblem
 import com.shuddhatype.core.suggest.ShortcutError
 import com.shuddhatype.data.storage.SaveShortcutResult
+import com.shuddhatype.data.storage.SaveTemplateResult
 import com.shuddhatype.data.storage.ShortcutRejection
+import com.shuddhatype.data.storage.TemplateRejection
 import org.junit.Test
 
 class SettingsRulesTest {
@@ -77,5 +81,38 @@ class SettingsRulesTest {
             val mapped = SettingsRules.errorOf(SaveShortcutResult.Rejected(ShortcutRejection.Invalid(error)))
             assertThat(mapped?.name).isEqualTo(error.name)
         }
+    }
+
+    @Test
+    fun `the form explains what is wrong with a letter`() {
+        assertThat(SettingsRules.checkTemplate("काम सम्पन्न पत्र", "श्रीमान् [नाम] ज्यू,")).isNull()
+        assertThat(SettingsRules.checkTemplate("क", "बेहोरा")).isEqualTo(TemplateFormError.NAME_TOO_SHORT)
+        assertThat(SettingsRules.checkTemplate("  क  ", "बेहोरा")).isEqualTo(TemplateFormError.NAME_TOO_SHORT)
+        assertThat(SettingsRules.checkTemplate("क".repeat(LetterTemplates.MAX_NAME + 1), "बेहोरा")).isEqualTo(TemplateFormError.NAME_TOO_LONG)
+        assertThat(SettingsRules.checkTemplate("दुई\nलहर", "बेहोरा")).isEqualTo(TemplateFormError.NAME_HAS_LINE_BREAK)
+        assertThat(SettingsRules.checkTemplate("निवेदन", "  \n ")).isEqualTo(TemplateFormError.BODY_EMPTY)
+        assertThat(SettingsRules.checkTemplate("निवेदन", "क".repeat(LetterTemplates.MAX_BODY + 1))).isEqualTo(TemplateFormError.BODY_TOO_LONG)
+        // Exactly at the limits is fine.
+        assertThat(SettingsRules.checkTemplate("क".repeat(LetterTemplates.MAX_NAME), "क".repeat(LetterTemplates.MAX_BODY))).isNull()
+    }
+
+    @Test
+    fun `every answer from storage about a letter has a message`() {
+        assertThat(SettingsRules.errorOf(SaveTemplateResult.Saved(1))).isNull()
+        assertThat(SettingsRules.errorOf(SaveTemplateResult.Rejected(TemplateRejection.SensitiveContent))).isEqualTo(TemplateFormError.SECRET)
+        assertThat(SettingsRules.errorOf(SaveTemplateResult.Rejected(TemplateRejection.LimitReached))).isEqualTo(TemplateFormError.LIMIT)
+        TemplateProblem.entries.forEach { problem ->
+            val mapped = SettingsRules.errorOf(SaveTemplateResult.Rejected(TemplateRejection.Invalid(problem)))
+            assertThat(mapped?.name).isEqualTo(problem.name)
+        }
+    }
+
+    @Test
+    fun `a list shows the first line of a letter that says something`() {
+        assertThat(SettingsRules.firstLine("श्रीमान् [पद] ज्यू,\n[कार्यालयको नाम]")).isEqualTo("श्रीमान् [पद] ज्यू,")
+        assertThat(SettingsRules.firstLine("\n\n   मिति: [मिति]  \nबाँकी")).isEqualTo("मिति: [मिति]")
+        assertThat(SettingsRules.firstLine("")).isEmpty()
+        assertThat(SettingsRules.firstLine(" \n ")).isEmpty()
+        LetterTemplates.BUILT_IN.forEach { assertThat(SettingsRules.firstLine(it.body)).isNotEmpty() }
     }
 }

@@ -45,6 +45,7 @@ import com.shuddhatype.core.common.HapticStrength
 import com.shuddhatype.core.common.InputLanguage
 import com.shuddhatype.core.common.KeyboardSettings
 import com.shuddhatype.core.common.ThemeMode
+import com.shuddhatype.core.nepali.LetterTemplates
 import kotlinx.coroutines.launch
 
 /** The pages of the settings screen. HOME lists the others. */
@@ -56,6 +57,7 @@ enum class SettingsPage(@StringRes val title: Int) {
     FEEDBACK(R.string.settings_home_feedback),
     VOICE(R.string.settings_home_voice),
     SHORTCUTS(R.string.settings_home_shortcuts),
+    TEMPLATES(R.string.settings_home_templates),
     PRIVACY(R.string.settings_home_privacy),
 }
 
@@ -103,6 +105,7 @@ fun SettingsApp(state: SettingsUiState?, actions: SettingsActions, startPage: Se
                 SettingsPage.FEEDBACK -> FeedbackPage(settings, actions, padding)
                 SettingsPage.VOICE -> VoicePage(settings, actions, padding)
                 SettingsPage.SHORTCUTS -> ShortcutsPage(state.shortcuts, actions, padding, notify)
+                SettingsPage.TEMPLATES -> TemplatesPage(state.templates, actions, padding, notify)
                 SettingsPage.PRIVACY -> PrivacyPage(state, actions, padding, notify)
             }
         }
@@ -168,6 +171,11 @@ private fun HomePage(state: SettingsUiState, padding: PaddingValues, onOpen: (Se
             stringResource(R.string.settings_home_shortcuts),
             stringResource(R.string.settings_shortcuts_count, state.shortcuts.size),
         ) { onOpen(SettingsPage.SHORTCUTS) }
+        RowDivider()
+        NavRow(
+            stringResource(R.string.settings_home_templates),
+            stringResource(R.string.settings_templates_summary, LetterTemplates.BUILT_IN.size, state.templates.size),
+        ) { onOpen(SettingsPage.TEMPLATES) }
         RowDivider()
         val privacy = if (settings.incognito) {
             stringResource(R.string.settings_privacy_incognito_on)

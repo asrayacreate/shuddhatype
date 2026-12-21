@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.shuddhatype.core.common.KeyboardSettings
 import com.shuddhatype.core.common.SafeLog
 import com.shuddhatype.core.suggest.Shortcut
+import com.shuddhatype.data.storage.SavedTemplate
 import com.shuddhatype.data.storage.ShuddhaStorage
 import java.io.IOException
 import kotlinx.coroutines.flow.SharingStarted
@@ -19,6 +20,7 @@ data class SettingsUiState(
     val settings: KeyboardSettings,
     val shortcuts: List<Shortcut>,
     val learnedWords: Int,
+    val templates: List<SavedTemplate> = emptyList(),
 )
 
 /** What the screen can ask for. Results come back on the main thread. */
@@ -29,6 +31,11 @@ interface SettingsActions {
     fun saveShortcut(id: Long, trigger: String, expansion: String, onResult: (ShortcutFormError?) -> Unit)
 
     fun deleteShortcut(id: Long, onDone: () -> Unit)
+
+    /** [onResult] gets null when the letter was saved, otherwise why it was refused. */
+    fun saveTemplate(id: Long, name: String, body: String, onResult: (TemplateFormError?) -> Unit)
+
+    fun deleteTemplate(id: Long, onDone: () -> Unit)
 
     /** [onDone] gets false when the phone could not write the change. */
     fun clearLearnedData(onDone: (Boolean) -> Unit)
@@ -45,8 +52,13 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
 
     /** Null until the saved settings have been read. */
     val state: StateFlow<SettingsUiState?> =
-        combine(controller.settings, controller.shortcuts, controller.learnedWords) { settings, shortcuts, learned ->
-            SettingsUiState(settings, shortcuts, learned)
+        combine(
+            controller.settings,
+            controller.shortcuts,
+            controller.learnedWords,
+            controller.templates,
+        ) { settings, shortcuts, learned, templates ->
+            SettingsUiState(settings, shortcuts, learned, templates)
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
 
     override fun update(transform: (KeyboardSettings) -> KeyboardSettings) {
@@ -64,6 +76,21 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
     override fun deleteShortcut(id: Long, onDone: () -> Unit) {
         viewModelScope.launch {
             writing("shortcut") { controller.deleteShortcut(id) }
+            onDone()
+        }
+    }
+
+    override fun saveTemplate(id: Long, name: String, body: String, onResult: (TemplateFormError?) -> Unit) {
+        viewModelScope.launch {
+            var error: TemplateFormError? = null
+            val written = writing("letter") { error = controller.saveTemplate(id, name, body) }
+            onResult(if (written) error else TemplateFormError.STORAGE)
+        }
+    }
+
+    override fun deleteTemplate(id: Long, onDone: () -> Unit) {
+        viewModelScope.launch {
+            writing("letter") { controller.deleteTemplate(id) }
             onDone()
         }
     }

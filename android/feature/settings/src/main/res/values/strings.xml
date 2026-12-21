@@ -16,8 +16,9 @@
     <string name="settings_home_voice">Voice typing</string>
     <string name="settings_home_voice_summary">Speak in Nepali or English</string>
     <string name="settings_home_shortcuts">Shortcuts</string>
+    <string name="settings_home_templates">Letter templates</string>
     <string name="settings_home_privacy">Privacy and learned words</string>
-    <string name="settings_home_offline">ShuddhaType has no internet permission. Learned words, shortcuts and settings are kept only on this phone.</string>
+    <string name="settings_home_offline">ShuddhaType has no internet permission. Learned words, shortcuts, letters and settings are kept only on this phone.</string>
 
     <!-- Languages -->
     <string name="settings_lang_section_keyboards">Keyboards</string>
@@ -119,6 +120,41 @@
     <string name="settings_shortcut_error_secret">This looks like a password, OTP or PIN, so it was not saved.</string>
     <string name="settings_shortcut_error_limit">You already have the most shortcuts allowed. Delete one first.</string>
 
+    <!-- Letter templates -->
+    <string name="settings_templates_summary">%1$d ready, %2$d of your own</string>
+    <string name="settings_templates_intro">Formal Nepali letters, ready to fill in. On the keyboard, open the 123 page and tap ढाँचा: the names appear above the keys, and the one you pick is written whole into the place you are typing. The places to fill in are inside [ ].</string>
+    <string name="settings_templates_section_ready">Ready letters</string>
+    <string name="settings_templates_ready_note">Tap a letter to fill it in here and copy it.</string>
+    <string name="settings_templates_replaced">Your own letter with this name is used on the keyboard</string>
+    <string name="settings_templates_section_own">Your own letters</string>
+    <string name="settings_templates_add">Add your own letter</string>
+    <string name="settings_templates_empty">You have no letters of your own yet.</string>
+    <string name="settings_templates_count">%1$d saved</string>
+    <string name="settings_template_fill_note">Fill in the places inside [ ], then copy the letter and paste it where you need it.</string>
+    <string name="settings_template_blanks_left">Places still to fill in: %1$d</string>
+    <string name="settings_template_copy">Copy</string>
+    <string name="settings_template_copied">Copied</string>
+    <string name="settings_template_copy_failed">Could not copy. Please try again.</string>
+    <string name="settings_template_clip_label">Letter</string>
+    <string name="settings_template_make_own">Save as my own letter</string>
+    <string name="settings_template_close">Close</string>
+    <string name="settings_template_new">New letter</string>
+    <string name="settings_template_edit">Change letter</string>
+    <string name="settings_template_name">Name</string>
+    <string name="settings_template_name_hint">For example: काम सम्पन्न पत्र</string>
+    <string name="settings_template_body">Text of the letter</string>
+    <string name="settings_template_body_hint">Put [ ] where something has to be filled in</string>
+    <string name="settings_template_saved">Letter saved</string>
+    <string name="settings_template_deleted">Letter deleted</string>
+    <string name="settings_template_form_note">Mark each place to fill in with [ ], such as [नाम] or [मिति]. A letter saved under the name of a ready letter is used in its place. Do not keep passwords, OTPs or PINs here.</string>
+    <string name="settings_template_error_short_name">The name needs at least %1$d letters.</string>
+    <string name="settings_template_error_long_name">The name is too long. Use %1$d characters or fewer.</string>
+    <string name="settings_template_error_name_line">The name must be on one line.</string>
+    <string name="settings_template_error_empty_body">The letter is empty.</string>
+    <string name="settings_template_error_long_body">The letter is too long. Use %1$d characters or fewer.</string>
+    <string name="settings_template_error_secret">This looks like a place to keep a password, OTP or PIN, so it was not saved.</string>
+    <string name="settings_template_error_limit">You have reached the limit of letters. Delete one first.</string>
+
     <!-- Privacy -->
     <string name="settings_privacy_incognito">Private mode</string>
     <string name="settings_privacy_incognito_summary">While this is on, nothing you type is learned</string>
@@ -129,13 +165,13 @@
     <string name="settings_privacy_clear">Clear learned data</string>
     <string name="settings_privacy_cleared">Learned data cleared</string>
     <string name="settings_privacy_section_reset">Start again</string>
-    <string name="settings_privacy_reset_note">Forgets learned words, deletes your shortcuts and puts every setting back to how it started.</string>
+    <string name="settings_privacy_reset_note">Forgets learned words, deletes your shortcuts and your own letters, and puts every setting back to how it started.</string>
     <string name="settings_privacy_reset">Reset everything</string>
     <string name="settings_privacy_reset_title">Reset everything?</string>
-    <string name="settings_privacy_reset_message">All learned words and all your shortcuts will be deleted, and every setting goes back to how it started. This cannot be undone.</string>
+    <string name="settings_privacy_reset_message">All learned words, all your shortcuts and all your own letters will be deleted, and every setting goes back to how it started. This cannot be undone.</string>
     <string name="settings_privacy_reset_confirm">Reset</string>
     <string name="settings_privacy_reset_done">Everything was reset</string>
     <string name="settings_privacy_section_promises">How your typing is protected</string>
     <string name="settings_privacy_never">In password, OTP and PIN fields the keyboard does not suggest, learn or listen.</string>
-    <string name="settings_privacy_backup">Your learned words and shortcuts are not copied to cloud backups.</string>
+    <string name="settings_privacy_backup">Your learned words, shortcuts and letters are not copied to cloud backups.</string>
 </resources>

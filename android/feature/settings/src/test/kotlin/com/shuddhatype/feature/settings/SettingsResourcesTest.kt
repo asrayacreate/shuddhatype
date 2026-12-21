@@ -71,7 +71,7 @@ class SettingsResourcesTest {
     @Test
     fun `every page of the screen has a title`() {
         assertThat(SettingsPage.entries.map { it.name }).containsExactly(
-            "HOME", "LANGUAGES", "TYPING", "APPEARANCE", "FEEDBACK", "VOICE", "SHORTCUTS", "PRIVACY",
+            "HOME", "LANGUAGES", "TYPING", "APPEARANCE", "FEEDBACK", "VOICE", "SHORTCUTS", "TEMPLATES", "PRIVACY",
         )
     }
 }

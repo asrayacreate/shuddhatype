@@ -3,10 +3,14 @@ package com.shuddhatype.feature.settings
 import com.shuddhatype.core.common.AppearanceSettings
 import com.shuddhatype.core.common.InputLanguage
 import com.shuddhatype.core.common.KeyboardSettings
+import com.shuddhatype.core.nepali.LetterTemplates
+import com.shuddhatype.core.nepali.TemplateProblem
 import com.shuddhatype.core.suggest.Shortcut
 import com.shuddhatype.core.suggest.ShortcutError
 import com.shuddhatype.data.storage.SaveShortcutResult
+import com.shuddhatype.data.storage.SaveTemplateResult
 import com.shuddhatype.data.storage.ShortcutRejection
+import com.shuddhatype.data.storage.TemplateRejection
 import kotlin.math.roundToInt
 
 /** Why a shortcut cannot be saved, in terms the screen can explain. */
@@ -21,6 +25,24 @@ enum class ShortcutFormError {
     SECRET,
 
     /** The maximum number of shortcuts is already saved. */
+    LIMIT,
+
+    /** The phone could not write the file (for example, storage is full). */
+    STORAGE,
+}
+
+/** Why a letter of the user's own cannot be saved, in terms the screen can explain. */
+enum class TemplateFormError {
+    NAME_TOO_SHORT,
+    NAME_TOO_LONG,
+    NAME_HAS_LINE_BREAK,
+    BODY_EMPTY,
+    BODY_TOO_LONG,
+
+    /** Named after a password, OTP or PIN, or holds a labelled one. */
+    SECRET,
+
+    /** The maximum number of letters is already saved. */
     LIMIT,
 
     /** The phone could not write the file (for example, storage is full). */
@@ -73,6 +95,30 @@ object SettingsRules {
             ShortcutRejection.SensitiveContent -> ShortcutFormError.SECRET
             ShortcutRejection.LimitReached -> ShortcutFormError.LIMIT
         }
+    }
+
+    /** Problems with a letter that the form can show before anything is written. */
+    fun checkTemplate(name: String, body: String): TemplateFormError? = LetterTemplates.check(name.trim(), body.trim())?.toFormError()
+
+    /** What storage said about saving a letter; null when it was saved. */
+    fun errorOf(result: SaveTemplateResult): TemplateFormError? = when (result) {
+        is SaveTemplateResult.Saved -> null
+        is SaveTemplateResult.Rejected -> when (val reason = result.reason) {
+            is TemplateRejection.Invalid -> reason.problem.toFormError()
+            TemplateRejection.SensitiveContent -> TemplateFormError.SECRET
+            TemplateRejection.LimitReached -> TemplateFormError.LIMIT
+        }
+    }
+
+    /** The first line of a letter that says something: what a list shows under its name. */
+    fun firstLine(body: String): String = body.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() }.orEmpty()
+
+    private fun TemplateProblem.toFormError(): TemplateFormError = when (this) {
+        TemplateProblem.NAME_TOO_SHORT -> TemplateFormError.NAME_TOO_SHORT
+        TemplateProblem.NAME_TOO_LONG -> TemplateFormError.NAME_TOO_LONG
+        TemplateProblem.NAME_HAS_LINE_BREAK -> TemplateFormError.NAME_HAS_LINE_BREAK
+        TemplateProblem.BODY_EMPTY -> TemplateFormError.BODY_EMPTY
+        TemplateProblem.BODY_TOO_LONG -> TemplateFormError.BODY_TOO_LONG
     }
 
     private fun ShortcutError.toFormError(): ShortcutFormError = when (this) {

@@ -16,8 +16,9 @@
     <string name="settings_home_voice">आवाजबाट टाइप</string>
     <string name="settings_home_voice_summary">नेपाली वा अंग्रेजीमा बोलेर लेख्नुहोस्</string>
     <string name="settings_home_shortcuts">सर्टकट</string>
+    <string name="settings_home_templates">पत्रका ढाँचा</string>
     <string name="settings_home_privacy">गोपनीयता र सिकेका शब्द</string>
-    <string name="settings_home_offline">शुद्ध टाइपसँग इन्टरनेट अनुमति छैन। सिकेका शब्द, सर्टकट र सेटिङ यही फोनमा मात्र रहन्छन्।</string>
+    <string name="settings_home_offline">शुद्ध टाइपसँग इन्टरनेट अनुमति छैन। सिकेका शब्द, सर्टकट, ढाँचा र सेटिङ यही फोनमा मात्र रहन्छन्।</string>
 
     <!-- Languages -->
     <string name="settings_lang_section_keyboards">किबोर्ड</string>
@@ -119,6 +120,41 @@
     <string name="settings_shortcut_error_secret">यो पासवर्ड, OTP वा PIN जस्तो देखियो, त्यसैले सेभ भएन।</string>
     <string name="settings_shortcut_error_limit">सर्टकटको सीमा पुगिसक्यो। पहिले एउटा मेटाउनुहोस्।</string>
 
+    <!-- Letter templates -->
+    <string name="settings_templates_summary">%1$d तयारी, %2$d आफ्नै</string>
+    <string name="settings_templates_intro">भर्न तयार औपचारिक नेपाली पत्र। किबोर्डको १२३ पानामा ढाँचा कि थिच्नुहोस्: किमाथि पत्रका नाम देखिन्छन्, र छानेको पत्र लेख्दै गरेको ठाउँमै पूरा आउँछ। भर्नुपर्ने ठाउँ [ ] भित्र छन्।</string>
+    <string name="settings_templates_section_ready">तयारी ढाँचा</string>
+    <string name="settings_templates_ready_note">यहीँ भरेर कपी गर्न कुनै ढाँचा थिच्नुहोस्।</string>
+    <string name="settings_templates_replaced">किबोर्डमा यही नामको तपाईंको आफ्नै ढाँचा प्रयोग हुन्छ</string>
+    <string name="settings_templates_section_own">आफ्नै ढाँचा</string>
+    <string name="settings_templates_add">आफ्नै ढाँचा थप्नुहोस्</string>
+    <string name="settings_templates_empty">अहिलेसम्म आफ्नो कुनै ढाँचा छैन।</string>
+    <string name="settings_templates_count">%1$d वटा सेभ भएका</string>
+    <string name="settings_template_fill_note">[ ] भित्रका ठाउँ भर्नुहोस्, अनि पत्र कपी गरेर चाहिएको ठाउँमा टाँस्नुहोस्।</string>
+    <string name="settings_template_blanks_left">भर्न बाँकी ठाउँ: %1$d</string>
+    <string name="settings_template_copy">कपी गर्नुहोस्</string>
+    <string name="settings_template_copied">कपी भयो</string>
+    <string name="settings_template_copy_failed">कपी हुन सकेन। फेरि प्रयास गर्नुहोस्।</string>
+    <string name="settings_template_clip_label">पत्र</string>
+    <string name="settings_template_make_own">आफ्नो ढाँचामा सेभ गर्नुहोस्</string>
+    <string name="settings_template_close">बन्द गर्नुहोस्</string>
+    <string name="settings_template_new">नयाँ ढाँचा</string>
+    <string name="settings_template_edit">ढाँचा फेर्नुहोस्</string>
+    <string name="settings_template_name">नाम</string>
+    <string name="settings_template_name_hint">जस्तै: काम सम्पन्न पत्र</string>
+    <string name="settings_template_body">बेहोरा</string>
+    <string name="settings_template_body_hint">भर्नुपर्ने ठाउँमा [ ] राख्नुहोस्</string>
+    <string name="settings_template_saved">ढाँचा सेभ भयो</string>
+    <string name="settings_template_deleted">ढाँचा मेटियो</string>
+    <string name="settings_template_form_note">भर्नुपर्ने हरेक ठाउँमा [ ] राख्नुहोस्, जस्तै [नाम] वा [मिति]। तयारी ढाँचाकै नाममा सेभ गरेको ढाँचा त्यसको सट्टा प्रयोग हुन्छ। यहाँ पासवर्ड, OTP वा PIN नराख्नुहोस्।</string>
+    <string name="settings_template_error_short_name">नाम कम्तीमा %1$d अक्षरको हुनुपर्छ।</string>
+    <string name="settings_template_error_long_name">नाम धेरै लामो भयो। %1$d वा कम अक्षर राख्नुहोस्।</string>
+    <string name="settings_template_error_name_line">नाम एउटै लहरमा हुनुपर्छ।</string>
+    <string name="settings_template_error_empty_body">बेहोरा खाली छ।</string>
+    <string name="settings_template_error_long_body">धेरै लामो भयो। %1$d वा कम अक्षर राख्नुहोस्।</string>
+    <string name="settings_template_error_secret">यो पासवर्ड, OTP वा PIN राख्ने ठाउँ जस्तो देखियो, त्यसैले सेभ भएन।</string>
+    <string name="settings_template_error_limit">ढाँचाको सीमा पुगिसक्यो। पहिले एउटा मेटाउनुहोस्।</string>
+
     <!-- Privacy -->
     <string name="settings_privacy_incognito">निजी मोड</string>
     <string name="settings_privacy_incognito_summary">यो खुला हुँदा तपाईंले लेखेको केही पनि सिकिँदैन</string>
@@ -129,13 +165,13 @@
     <string name="settings_privacy_clear">सिकेको डाटा सफा गर्नुहोस्</string>
     <string name="settings_privacy_cleared">सिकेको डाटा सफा भयो</string>
     <string name="settings_privacy_section_reset">फेरि सुरुदेखि</string>
-    <string name="settings_privacy_reset_note">सिकेका शब्द बिर्सन्छ, तपाईंका सर्टकट मेटाउँछ र सबै सेटिङ सुरुको अवस्थामा फर्काउँछ।</string>
+    <string name="settings_privacy_reset_note">सिकेका शब्द बिर्सन्छ, तपाईंका सर्टकट र आफ्नै ढाँचा मेटाउँछ, र सबै सेटिङ सुरुको अवस्थामा फर्काउँछ।</string>
     <string name="settings_privacy_reset">सबै कुरा रिसेट गर्नुहोस्</string>
     <string name="settings_privacy_reset_title">सबै कुरा रिसेट गर्ने?</string>
-    <string name="settings_privacy_reset_message">सिकेका सबै शब्द र तपाईंका सबै सर्टकट मेटिन्छन्, र सबै सेटिङ सुरुको अवस्थामा फर्कन्छन्। यो फिर्ता गर्न मिल्दैन।</string>
+    <string name="settings_privacy_reset_message">सिकेका सबै शब्द, तपाईंका सबै सर्टकट र आफ्नै सबै ढाँचा मेटिन्छन्, र सबै सेटिङ सुरुको अवस्थामा फर्कन्छन्। यो फिर्ता गर्न मिल्दैन।</string>
     <string name="settings_privacy_reset_confirm">रिसेट गर्नुहोस्</string>
     <string name="settings_privacy_reset_done">सबै कुरा रिसेट भयो</string>
     <string name="settings_privacy_section_promises">तपाईंको लेखाइ कसरी सुरक्षित छ</string>
     <string name="settings_privacy_never">पासवर्ड, OTP र PIN लेख्ने ठाउँमा किबोर्डले सुझाव दिँदैन, सिक्दैन र सुन्दैन।</string>
-    <string name="settings_privacy_backup">सिकेका शब्द र सर्टकट क्लाउड ब्याकअपमा जाँदैनन्।</string>
+    <string name="settings_privacy_backup">सिकेका शब्द, सर्टकट र ढाँचा क्लाउड ब्याकअपमा जाँदैनन्।</string>
 </resources>
