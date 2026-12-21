@@ -68,11 +68,20 @@ class AppManifestTest {
         listOf("ic_launcher", "ic_launcher_round").forEach { name ->
             val icon = File("src/main/res/mipmap-anydpi-v26/$name.xml").readText()
             assertWithMessage(name).that(icon).contains("<background")
-            assertWithMessage(name).that(icon).contains("@drawable/ic_launcher_foreground")
-            assertWithMessage(name).that(icon).contains("@drawable/ic_launcher_monochrome")
+            assertWithMessage(name).that(icon).contains("@mipmap/ic_launcher_foreground")
+            assertWithMessage(name).that(icon).contains("@mipmap/ic_launcher_monochrome")
         }
-        assertThat(File("src/main/res/drawable/ic_launcher_foreground.xml").exists()).isTrue()
-        assertThat(File("src/main/res/drawable/ic_launcher_monochrome.xml").exists()).isTrue()
+        // The artwork is a picture, so each layer comes in every screen density.
+        for (density in listOf("mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi")) {
+            for (layer in listOf("ic_launcher_foreground", "ic_launcher_monochrome")) {
+                val picture = File("src/main/res/mipmap-$density/$layer.png")
+                assertWithMessage(picture.path).that(picture.exists()).isTrue()
+                assertWithMessage(picture.path).that(picture.length()).isGreaterThan(500L)
+            }
+        }
+        // The colour behind the artwork is the one it was painted on.
+        assertThat(File("src/main/res/values/colors.xml").readText())
+            .contains("""<color name="ic_launcher_background">#0D0D0D</color>""")
     }
 
     @Test

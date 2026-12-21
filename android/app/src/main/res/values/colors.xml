@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="app_background">#FBF9F6</color>
-    <color name="ic_launcher_background">#C8232B</color>
+    <!-- The same near-black the icon's artwork is painted on, so the two meet without an edge. -->
+    <color name="ic_launcher_background">#0D0D0D</color>
 </resources>
