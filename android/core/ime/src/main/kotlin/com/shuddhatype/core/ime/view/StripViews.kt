@@ -23,7 +23,7 @@ import com.shuddhatype.core.ime.layout.KeyFrame
 import com.shuddhatype.core.theme.KeyboardMetrics
 import com.shuddhatype.core.theme.KeyboardTheme
 
-private fun View.useRipple() {
+internal fun View.useRipple() {
     val value = TypedValue()
     if (context.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)) {
         setBackgroundResource(value.resourceId)

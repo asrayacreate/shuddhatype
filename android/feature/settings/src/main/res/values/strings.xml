@@ -165,7 +165,7 @@
     <string name="settings_privacy_incognito_on">Private mode is on</string>
     <string name="settings_privacy_section_learned">Learned words</string>
     <string name="settings_privacy_learned">Learned words: %1$d</string>
-    <string name="settings_privacy_learned_note">The keyboard remembers words you use so it can suggest them sooner. They are kept only on this phone.</string>
+    <string name="settings_privacy_learned_note">The keyboard remembers words you use so it can suggest them sooner, and the emoji you used last. They are kept only on this phone, and clearing removes both.</string>
     <string name="settings_privacy_clear">Clear learned data</string>
     <string name="settings_privacy_cleared">Learned data cleared</string>
     <string name="settings_privacy_section_reset">Start again</string>

@@ -28,6 +28,9 @@ sealed interface KeyAction {
 
     /** Offers the letters by name; the one that is picked is typed whole. */
     data object Templates : KeyAction
+
+    /** Opens the emoji pad in place of the keys. */
+    data object Emoji : KeyAction
 }
 
 data class Key(
@@ -80,4 +83,6 @@ data class LayoutRequest(
     val enter: EnterAction = EnterAction.NEWLINE,
     /** The keys for writing papers (मिति, ढाँचा) are shown beside the space bar of the symbols page. */
     val documentKeys: Boolean = false,
+    /** Holding the 123 key, or the key that leads back to the letters, opens the emoji pad. */
+    val emojiKey: Boolean = false,
 )

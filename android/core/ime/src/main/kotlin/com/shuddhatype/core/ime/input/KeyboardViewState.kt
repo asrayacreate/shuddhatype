@@ -47,4 +47,6 @@ data class KeyboardViewState(
     val secret: Boolean,
     /** Nothing typed here is learned (incognito mode or a private tab). */
     val privateMode: Boolean,
+    /** The emoji pad is shown in place of the keys. */
+    val emojiPad: Boolean = false,
 )

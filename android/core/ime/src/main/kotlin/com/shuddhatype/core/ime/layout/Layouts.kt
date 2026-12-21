@@ -186,7 +186,7 @@ object Layouts {
             // Shows the mode in use; a tap moves to the next one.
             keys += Key(KeyAction.NextLanguage, label = request.language.shortLabel, style = KeyStyle.FUNCTION, weight = MODE_KEY)
         }
-        keys += layerKey(symbolsLabel(request), Layer.SYMBOLS, LAYER_KEY)
+        keys += layerKey(symbolsLabel(request), Layer.SYMBOLS, LAYER_KEY, emoji = request.emojiKey)
         // Address fields get the one character every address needs.
         when (request.fieldKind) {
             FieldKind.EMAIL -> keys += char("@", weight = MARK_KEY)
@@ -205,7 +205,7 @@ object Layouts {
      */
     private fun symbolsBottomRow(request: LayoutRequest): KeyRow {
         val keys = ArrayList<Key>()
-        keys += layerKey(lettersLabel(request), Layer.LETTERS, LETTERS_KEY)
+        keys += layerKey(lettersLabel(request.language), Layer.LETTERS, LETTERS_KEY, emoji = request.emojiKey)
         if (request.documentKeys) {
             keys += Key(KeyAction.Date, label = DATE_LABEL, style = KeyStyle.FUNCTION, weight = DATE_KEY)
             keys += Key(KeyAction.Templates, label = TEMPLATES_LABEL, style = KeyStyle.FUNCTION, weight = TEMPLATES_KEY)
@@ -254,8 +254,12 @@ object Layouts {
 
     private fun symbolsLabel(request: LayoutRequest): String = if (nepaliDigits(request)) "१२३" else "123"
 
-    private fun lettersLabel(request: LayoutRequest): String =
-        if (request.language == InputLanguage.NEPALI_DEVANAGARI) "कखग" else "ABC"
+    /** What the key that leads back to the letters says. */
+    fun lettersLabel(language: InputLanguage): String =
+        if (language == InputLanguage.NEPALI_DEVANAGARI) "कखग" else "ABC"
+
+    /** The corner mark of a key that opens the emoji pad when held. A plain sign, drawn by every font. */
+    const val EMOJI_HINT = "☺"
 
     /** A key that types [text]; [hold] is typed instead when the key is held. */
     private fun char(text: String, hold: String? = null, weight: Float = 1f) =
@@ -268,8 +272,14 @@ object Layouts {
     private fun backspaceKey(weight: Float = WIDE) =
         Key(KeyAction.Backspace, icon = KeyIcon.BACKSPACE, style = KeyStyle.FUNCTION, weight = weight, repeatable = true)
 
-    private fun layerKey(label: String, layer: Layer, weight: Float = WIDE) =
-        Key(KeyAction.ShowLayer(layer), label = label, style = KeyStyle.FUNCTION, weight = weight)
+    private fun layerKey(label: String, layer: Layer, weight: Float = WIDE, emoji: Boolean = false) = Key(
+        action = KeyAction.ShowLayer(layer),
+        label = label,
+        style = KeyStyle.FUNCTION,
+        weight = weight,
+        hint = if (emoji) EMOJI_HINT else null,
+        longPress = if (emoji) KeyAction.Emoji else null,
+    )
 
     private fun enterKey(action: EnterAction, weight: Float): Key {
         val icon = when (action) {

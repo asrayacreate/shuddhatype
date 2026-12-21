@@ -165,7 +165,7 @@
     <string name="settings_privacy_incognito_on">निजी मोड खुला छ</string>
     <string name="settings_privacy_section_learned">सिकेका शब्द</string>
     <string name="settings_privacy_learned">सिकेका शब्द: %1$d</string>
-    <string name="settings_privacy_learned_note">छिटो सुझाव दिन किबोर्डले तपाईंले प्रयोग गर्ने शब्द सम्झन्छ। ती यही फोनमा मात्र रहन्छन्।</string>
+    <string name="settings_privacy_learned_note">छिटो सुझाव दिन किबोर्डले तपाईंले प्रयोग गर्ने शब्द र पछिल्लो पटक प्रयोग गरेका इमोजी सम्झन्छ। ती यही फोनमा मात्र रहन्छन्, र सफा गर्दा दुवै मेटिन्छन्।</string>
     <string name="settings_privacy_clear">सिकेको डाटा सफा गर्नुहोस्</string>
     <string name="settings_privacy_cleared">सिकेको डाटा सफा भयो</string>
     <string name="settings_privacy_section_reset">फेरि सुरुदेखि</string>

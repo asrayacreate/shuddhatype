@@ -49,6 +49,69 @@ object TextClassifier {
         return pictures > 0
     }
 
+    private fun isFlagLetter(codePoint: Int): Boolean = codePoint in 0x1F1E6..0x1F1FF
+
+    private fun isSkinTone(codePoint: Int): Boolean = codePoint in 0x1F3FB..0x1F3FF
+
+    private fun isTag(codePoint: Int): Boolean = codePoint in 0xE0020..0xE007F
+
+    /**
+     * How many UTF-16 units one backspace takes off the end of [before]: one code point, or the
+     * whole emoji when the text ends in one. An emoji is often several code points (a heart and
+     * its colour mark, two flag letters, a family held together by joiners); taking only the
+     * last of them would leave half a picture behind. Devanagari is left as Android has it: one
+     * sign at a time.
+     */
+    fun backspaceLength(before: CharSequence): Int {
+        val end = before.length
+        if (end == 0) return 0
+        val last = Character.codePointBefore(before, end)
+        val one = Character.charCount(last)
+        if (isFlagLetter(last)) {
+            // A flag is two letters. Counting back tells whether the last letter closes a flag.
+            var letters = 0
+            var i = end
+            while (i > 0) {
+                val codePoint = Character.codePointBefore(before, i)
+                if (!isFlagLetter(codePoint)) break
+                letters++
+                i -= Character.charCount(codePoint)
+            }
+            return if (letters % 2 == 0) 2 * one else one
+        }
+        var start = pictureStart(before, end)
+        if (start == end) return one
+        while (start > 1 && before[start - 1].code == ZERO_WIDTH_JOINER) {
+            val previous = pictureStart(before, start - 1)
+            if (previous == start - 1) break
+            start = previous
+        }
+        return end - start
+    }
+
+    /**
+     * Where the picture that ends at [end] begins, counting its style mark, skin tone, keycap
+     * or region tags; [end] itself when no picture ends there.
+     */
+    private fun pictureStart(text: CharSequence, end: Int): Int {
+        var i = end
+        while (i > 1 && isTag(Character.codePointBefore(text, i))) i -= 2
+        if (text[i - 1].code == KEYCAP) {
+            var j = i - 1
+            if (j > 0 && text[j - 1].code == PICTURE_STYLE) j--
+            return if (j > 0 && (text[j - 1] in '0'..'9' || text[j - 1] == '#' || text[j - 1] == '*')) j - 1 else end
+        }
+        if (i > 1 && text[i - 1].code == PICTURE_STYLE) i--
+        val codePoint = Character.codePointBefore(text, i)
+        val own = i - Character.charCount(codePoint)
+        if (!isPictograph(codePoint)) return end
+        if (isSkinTone(codePoint) && own > 0) {
+            val base = Character.codePointBefore(text, own)
+            if (isPictograph(base) && !isSkinTone(base)) return own - Character.charCount(base)
+        }
+        return own
+    }
+
     private val EMAIL = Regex("""[^\s@]+@[^\s@]+\.[^\s@]+""")
     private val URL = Regex("""(?i)\b(?:https?://|www\.)\S+""")
 

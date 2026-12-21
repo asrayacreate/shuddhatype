@@ -50,6 +50,9 @@ interface ControllerHost {
     /** The cursor was moved while dictated words were on screen: the dictation must stop. */
     fun onDictationInterrupted() {}
 
+    /** An emoji was picked where remembering it is allowed. */
+    fun onEmojiUsed(emoji: String) {}
+
     /** The letters the ढाँचा key offers, in order: the user's own first, then the built-in ones. */
     fun letters(): List<LetterTemplate> = emptyList()
 }
@@ -120,6 +123,9 @@ class KeyboardController(
     /** A dictation is running: recognised words may arrive. */
     private var dictating = false
 
+    /** The emoji pad is shown in place of the keys. */
+    private var emojiOpen = false
+
     /** The space put in front of the dictated words; decided when the first of them arrives. */
     private var voicePrefix = ""
 
@@ -144,6 +150,9 @@ class KeyboardController(
         SPACE(true),
         SEPARATOR(true),
         ENTER(true),
+
+        /** An emoji follows the word directly. */
+        EMOJI(true),
 
         /** Something else took over (language key, glide, voice): keep the word as shown. */
         INTERRUPT(false),
@@ -188,6 +197,7 @@ class KeyboardController(
         periodOnNextSpace = false
         dictating = false
         voicePreview = false
+        emojiOpen = false
         clearStrip()
         autoShift()
         render()
@@ -200,6 +210,7 @@ class KeyboardController(
         previousWord = null
         dictating = false
         voicePreview = false
+        emojiOpen = false
     }
 
     /** Settings changed while the keyboard is open. The field's policy is passed in again. */
@@ -210,6 +221,7 @@ class KeyboardController(
         if (policy.literal && !wasLiteral) commitWord(CommitReason.INTERRUPT)
         if (!policy.suggestions || (figure.isNotEmpty() && !amountsAllowed())) clearStrip()
         if (!policy.latinOnly && language !in languageCycle()) language = languageCycle().first()
+        if (policy.sensitive) emojiOpen = false
         render()
     }
 
@@ -225,7 +237,11 @@ class KeyboardController(
             KeyAction.NextLanguage -> editor.batch { onNextLanguage() }
             KeyAction.Date -> editor.batch { onDateKey() }
             KeyAction.Templates -> editor.batch { onTemplatesKey() }
+            // Never where a password, a number or an address is typed: the key is not shown there.
+            KeyAction.Emoji -> if (!policy.sensitive) emojiOpen = true
             is KeyAction.ShowLayer -> {
+                // Also the way back from the emoji pad.
+                emojiOpen = false
                 layer = action.layer
                 // Caps lock survives a trip to the symbols; the second Devanagari page does not.
                 if (layer != Layer.LETTERS && (shift != ShiftState.LOCKED || language == InputLanguage.NEPALI_DEVANAGARI)) {
@@ -552,6 +568,29 @@ class KeyboardController(
         render()
     }
 
+    // ---- Emoji -----------------------------------------------------------------------------
+
+    /**
+     * An emoji picked on the pad. It ends the word being typed the way a space does, so that
+     * word is corrected and learned as usual, and it is remembered as recently used unless
+     * nothing typed here may be remembered.
+     */
+    fun onEmoji(emoji: String) {
+        if (emoji.isEmpty() || policy.sensitive) return
+        editor.batch {
+            commitWord(CommitReason.EMOJI)
+            settle()
+            editor.commitText(emoji)
+        }
+        previousWord = null
+        autoSpace = false
+        periodOnNextSpace = false
+        clearStrip()
+        autoShift()
+        if (!policy.privateMode) host.onEmojiUsed(emoji)
+        render()
+    }
+
     // ---- Glide typing ----------------------------------------------------------------------
 
     fun onGlide(candidates: List<GlideCandidate>) {
@@ -716,7 +755,7 @@ class KeyboardController(
         if (shortcutId == null && policy.learning && !wordTainted) {
             val spaced = separator.isNotEmpty() && separator.all { it.isWhitespace() }
             val closed = separator.isNotEmpty() && separator.all { it in CLOSERS }
-            if (reason != CommitReason.INTERRUPT && (spaced || closed)) {
+            if (reason != CommitReason.INTERRUPT && (spaced || closed || reason == CommitReason.EMOJI)) {
                 pendingLearn = PendingLearn(output, previousWord, phoneticKeyFor(typed), needsBoundary = closed)
             }
         }
@@ -965,7 +1004,8 @@ class KeyboardController(
     /** True when the cursor sits right after something that is not a clean start of a word. */
     private fun tokenBeforeCursorIsJoined(): Boolean {
         val token = editor.textBeforeCursor(TOKEN_WINDOW).takeLastWhile { !it.isWhitespace() }
-        return token.any { it !in OPENERS }
+        // A word written right after an emoji is still a word of its own.
+        return token.any { it !in OPENERS } && !TextClassifier.isEmoji(token)
     }
 
     private fun endsWithWordAndSpace(): Boolean {
@@ -1019,6 +1059,7 @@ class KeyboardController(
             languageKey = !policy.latinOnly && languageCycle().size > 1,
             enter = enter,
             documentKeys = !policy.sensitive,
+            emojiKey = !policy.sensitive,
         )
         val strip = when {
             secret -> StripState(StripMode.PRIVATE)
@@ -1038,6 +1079,7 @@ class KeyboardController(
             snippetsAllowed = policy.snippets,
             secret = policy.secret,
             privateMode = policy.privateMode,
+            emojiPad = emojiOpen,
         )
     }
 

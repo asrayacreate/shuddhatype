@@ -33,6 +33,35 @@ class TextClassifierTest {
     }
 
     @Test
+    fun oneBackspaceTakesOneCharacterOrOneWholeEmoji() {
+        val lengths = mapOf(
+            "" to 0,
+            "a" to 1,
+            "ab" to 1,
+            "नमस्ते" to 1,
+            "क्ष" to 1,
+            "x😀" to 2,
+            "❤️" to 2,
+            "🕉️" to 3,
+            "🇳🇵" to 4,
+            "🇳🇵🇮🇳" to 4,
+            "🇳🇵🇮" to 2,
+            "👍🏽" to 4,
+            "👨‍👩‍👧" to 8,
+            "1️⃣" to 3,
+            "🏴\uDB40\uDC67\uDB40\uDC62\uDB40\uDC65\uDB40\uDC6E\uDB40\uDC67\uDB40\uDC7F" to 14,
+            "a\uFE0F" to 1,
+            "क\u200D" to 1,
+            "😀\u200D" to 1,
+            "5" to 1,
+            "५" to 1,
+        )
+        for ((text, expected) in lengths) {
+            assertThat(TextClassifier.backspaceLength(text)).isEqualTo(expected)
+        }
+    }
+
+    @Test
     fun scriptDetection() {
         assertThat(TextClassifier.containsDevanagari("ke cha")).isFalse()
         assertThat(TextClassifier.containsDevanagari("के छ")).isTrue()

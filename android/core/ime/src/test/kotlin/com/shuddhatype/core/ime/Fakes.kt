@@ -52,7 +52,8 @@ class FakeEditor : EditorBridge {
         cursor = from
     }
 
-    override fun sendBackspace() = deleteBeforeCursor(1)
+    override fun sendBackspace() =
+        deleteBeforeCursor(com.shuddhatype.core.common.TextClassifier.backspaceLength(text.substring(0, cursor)))
 
     override fun textBeforeCursor(length: Int): String = text.substring((cursor - length).coerceAtLeast(0), cursor)
 
@@ -99,6 +100,9 @@ class Rig(nowMillis: Long = 1_000_000L) {
     val requests = ArrayList<SuggestionRequest>()
     var dictationInterruptions = 0
 
+    /** The emoji the keyboard asked to have remembered, oldest first. */
+    val usedEmoji = ArrayList<String>()
+
     /** What the ढाँचा key offers. */
     var letters: List<com.shuddhatype.core.nepali.LetterTemplate> = com.shuddhatype.core.nepali.LetterTemplates.BUILT_IN
     var states = 0
@@ -138,6 +142,10 @@ class Rig(nowMillis: Long = 1_000_000L) {
         }
 
         override fun letters() = letters
+
+        override fun onEmojiUsed(emoji: String) {
+            usedEmoji += emoji
+        }
     }
 
     val controller: KeyboardController =
@@ -179,6 +187,7 @@ class Rig(nowMillis: Long = 1_000_000L) {
     fun space(): Rig = apply { controller.onKey(KeyAction.Space) }
     fun backspace(times: Int = 1): Rig = apply { repeat(times) { controller.onKey(KeyAction.Backspace) } }
     fun enter(): Rig = apply { controller.onKey(KeyAction.Enter) }
+    fun emoji(text: String): Rig = apply { controller.onEmoji(text) }
     fun pick(text: String): Rig = apply {
         val index = stripTexts.indexOf(text)
         check(index >= 0) { "\"$text\" is not in the strip: $stripTexts" }

@@ -31,6 +31,7 @@ import com.shuddhatype.core.ime.privacy.EnterAction
 import com.shuddhatype.core.ime.privacy.FieldPolicy
 import com.shuddhatype.core.ime.privacy.FieldPolicyEvaluator
 import com.shuddhatype.core.ime.view.Chip
+import com.shuddhatype.core.ime.view.EmojiPadView
 import com.shuddhatype.core.ime.view.KeyboardRootView
 import com.shuddhatype.core.ime.view.KeyboardView
 import com.shuddhatype.core.ime.view.SuggestionStripView
@@ -96,6 +97,9 @@ class ShuddhaInputMethodService : InputMethodService() {
 
     /** What the ढाँचा key offers. The built-in letters until the user's own have been read. */
     private var letters: List<LetterTemplate> = LetterTemplates.BUILT_IN
+
+    /** The emoji used lately, newest first. Empty until the saved ones have been read. */
+    private var recentEmoji: List<String> = emptyList()
 
     private var root: KeyboardRootView? = null
     private var settings = KeyboardSettings()
@@ -169,6 +173,12 @@ class ShuddhaInputMethodService : InputMethodService() {
                 letters = LetterTemplates.merged(saved.map { LetterTemplate(it.name, it.body) })
             }
         }
+        scope.launch {
+            storage.recentEmoji.recent.collect { list ->
+                recentEmoji = list
+                root?.emoji?.setRecent(list)
+            }
+        }
         // "Clear learned data" in settings: forget in memory too, at once.
         scope.launch { storage.personalModel.clearedAtMillis.distinctUntilChanged().drop(1).collect { personal.clear() } }
         scope.launch { themes.theme.collect { applyLook() } }
@@ -198,6 +208,8 @@ class ShuddhaInputMethodService : InputMethodService() {
         view.keys.listener = keyListener
         view.strip.listener = stripListener
         view.chips.onChip = ::onChip
+        view.emoji.listener = emojiListener
+        view.emoji.setRecent(recentEmoji)
         root = view
         glideFrames = null
         decoderFor = null
@@ -349,6 +361,10 @@ class ShuddhaInputMethodService : InputMethodService() {
         override fun onDictationInterrupted() = voice.cancel()
 
         override fun letters(): List<LetterTemplate> = letters
+
+        override fun onEmojiUsed(emoji: String) {
+            scope.launch { storage.recentEmoji.recordUse(emoji) }
+        }
     }
 
     // ---- Keys ------------------------------------------------------------------------------
@@ -387,6 +403,24 @@ class ShuddhaInputMethodService : InputMethodService() {
         override fun onFramesChanged(frames: KeyFrames) {
             glideFrames = frames
             refreshDecoder()
+        }
+    }
+
+    // ---- Emoji pad -------------------------------------------------------------------------
+
+    private val emojiListener = object : EmojiPadView.Listener {
+        override fun onEmoji(emoji: String) {
+            root?.let { feedback.keyPressed(it.emoji, KeyAction.Input(emoji)) }
+            clearNotice()
+            endDictation()
+            controller.onEmoji(emoji)
+        }
+
+        override fun onPadKey(action: KeyAction) {
+            root?.let { feedback.keyPressed(it.emoji, action) }
+            clearNotice()
+            endDictation()
+            controller.onKey(action)
         }
     }
 

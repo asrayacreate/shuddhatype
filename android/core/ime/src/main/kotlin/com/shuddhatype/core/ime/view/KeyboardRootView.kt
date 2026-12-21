@@ -10,6 +10,7 @@ import androidx.core.view.WindowInsetsCompat
 import com.shuddhatype.core.common.AppearanceSettings
 import com.shuddhatype.core.ime.input.KeyboardViewState
 import com.shuddhatype.core.ime.layout.KeyFrame
+import com.shuddhatype.core.ime.layout.KeyFrames
 import com.shuddhatype.core.ime.layout.KeyboardLayout
 import com.shuddhatype.core.ime.layout.LayoutRequest
 import com.shuddhatype.core.ime.layout.Layouts
@@ -19,7 +20,8 @@ import com.shuddhatype.core.theme.KeyboardMetricsCalculator
 import com.shuddhatype.core.theme.KeyboardTheme
 
 /**
- * The whole keyboard: suggestion strip, tools row, keys and the key pop-up layer.
+ * The whole keyboard: suggestion strip, tools row, keys (or the emoji pad in their place) and
+ * the key pop-up layer.
  *
  * Edge to edge: the background runs under the system navigation bar and the keys are kept above
  * it by padding taken from the window insets, so nothing is hidden behind the gesture handle,
@@ -29,6 +31,7 @@ class KeyboardRootView(context: Context) : FrameLayout(context) {
     val strip = SuggestionStripView(context)
     val chips = ChipRowView(context)
     val keys = KeyboardView(context)
+    val emoji = EmojiPadView(context)
     private val overlay = KeyPreviewOverlay(context)
     private val column = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
 
@@ -45,7 +48,9 @@ class KeyboardRootView(context: Context) : FrameLayout(context) {
         column.addView(strip, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         column.addView(chips, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         column.addView(keys, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        column.addView(emoji, LinearLayout.LayoutParams(MATCH_PARENT, 0))
         chips.visibility = GONE
+        emoji.visibility = GONE
         addView(column, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         addView(overlay, LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
@@ -98,6 +103,24 @@ class KeyboardRootView(context: Context) : FrameLayout(context) {
             applyLook()
         }
         keys.setKeys(keyLayout, state.shift)
+        showEmojiPad(state, keyLayout)
+    }
+
+    /**
+     * The pad takes exactly the room of the keys it replaces, so the app above the keyboard
+     * does not jump when the pad opens or closes.
+     */
+    private fun showEmojiPad(state: KeyboardViewState, keyLayout: KeyboardLayout) {
+        val m = metrics ?: return
+        val height = KeyFrames.heightOf(keyLayout, m.rowHeightPx, m.verticalPaddingPx)
+        if (emoji.layoutParams.height != height) emoji.layoutParams = emoji.layoutParams.apply { this.height = height }
+        emoji.setLabels(Layouts.lettersLabel(state.language), Layouts.spaceLabel(state.language))
+        val open = state.emojiPad
+        if (open == (emoji.visibility == VISIBLE)) return
+        keys.visibility = if (open) GONE else VISIBLE
+        emoji.visibility = if (open) VISIBLE else GONE
+        overlay.hide()
+        if (open) emoji.onOpened()
     }
 
     fun showPreview(frame: KeyFrame?) {
@@ -130,6 +153,7 @@ class KeyboardRootView(context: Context) : FrameLayout(context) {
         chips.setLook(look, m)
         chips.layoutParams = chips.layoutParams.apply { height = m.stripHeightPx }
         keys.setLook(look, m)
+        emoji.setLook(look, m)
         overlay.setLook(look, m)
         requestLayout()
     }
