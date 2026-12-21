@@ -294,6 +294,12 @@ private fun TypingPage(settings: KeyboardSettings, actions: SettingsActions, pad
             checked = typing.amountInWords,
             onChange = { on -> actions.update { it.copy(typing = it.typing.copy(amountInWords = on)) } },
         )
+        SwitchRow(
+            title = stringResource(R.string.settings_typing_respect),
+            summary = stringResource(R.string.settings_typing_respect_summary),
+            checked = typing.respectLevels,
+            onChange = { on -> actions.update { it.copy(typing = it.typing.copy(respectLevels = on)) } },
+        )
 
         SectionTitle(stringResource(R.string.settings_typing_section_gestures))
         SwitchRow(

@@ -34,6 +34,7 @@ class SettingsStorageTest : StorageTestBase() {
             autoCapitalizeEnglish = false,
             shortcutsEnabled = false,
             amountInWords = false,
+            respectLevels = false,
             spaceBarCursorControl = false,
         ),
         translation = TranslationSettings(

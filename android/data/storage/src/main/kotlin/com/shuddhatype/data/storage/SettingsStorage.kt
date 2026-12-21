@@ -66,6 +66,7 @@ internal data class TypingFile(
     val autoCapitalizeEnglish: Boolean = DEFAULTS.typing.autoCapitalizeEnglish,
     val shortcutsEnabled: Boolean = DEFAULTS.typing.shortcutsEnabled,
     val amountInWords: Boolean = DEFAULTS.typing.amountInWords,
+    val respectLevels: Boolean = DEFAULTS.typing.respectLevels,
     val spaceBarCursorControl: Boolean = DEFAULTS.typing.spaceBarCursorControl,
 )
 
@@ -170,6 +171,7 @@ internal fun KeyboardSettings.toFile(): SettingsFile = SettingsFile(
         autoCapitalizeEnglish = typing.autoCapitalizeEnglish,
         shortcutsEnabled = typing.shortcutsEnabled,
         amountInWords = typing.amountInWords,
+        respectLevels = typing.respectLevels,
         spaceBarCursorControl = typing.spaceBarCursorControl,
     ),
     translation = TranslationFile(
@@ -217,6 +219,7 @@ private fun SettingsFile.readModel(): KeyboardSettings = KeyboardSettings(
         autoCapitalizeEnglish = typing.autoCapitalizeEnglish,
         shortcutsEnabled = typing.shortcutsEnabled,
         amountInWords = typing.amountInWords,
+        respectLevels = typing.respectLevels,
         spaceBarCursorControl = typing.spaceBarCursorControl,
     ),
     translation = TranslationSettings(

@@ -42,6 +42,8 @@ data class TypingSettings(
     val shortcutsEnabled: Boolean = true,
     /** While a figure of two to nine digits is typed, offer it written out in words. */
     val amountInWords: Boolean = true,
+    /** After a Nepali verb, offer the same verb at the other levels of respect (गर्यौ, गर्नुभयो). */
+    val respectLevels: Boolean = true,
     /** Long-press on the space bar moves the cursor instead of opening the language picker. */
     val spaceBarCursorControl: Boolean = true,
 )

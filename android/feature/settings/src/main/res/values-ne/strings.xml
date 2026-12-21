@@ -49,6 +49,8 @@
     <string name="settings_typing_shortcuts_summary">छोटो नाम लेखेर स्पेस थिच्दा पूरा पाठ आउँछ। शब्द सुझाव बन्द हुँदा पनि चल्छ।</string>
     <string name="settings_typing_amount">रकम अक्षरमा</string>
     <string name="settings_typing_amount_summary">२ देखि ९ अंकको रकम टाइप गर्दा त्यही रकम शब्दमा देखाउँछ: एक लाख तेइस हजार…, १,२३,४५६ र अंग्रेजीमा।</string>
+    <string name="settings_typing_respect">आदरको तह (तँ, तिमी, तपाईं)</string>
+    <string name="settings_typing_respect_summary">क्रियापद लेखेपछि त्यही क्रियापद अर्को तहमा देखाउँछ: गर्यौ → गर्नुभयो। तपाईंले नथिचेसम्म केही बदलिँदैन।</string>
     <string name="settings_typing_section_gestures">औंलाको चाल</string>
     <string name="settings_typing_glide">ग्लाइड टाइपिङ</string>
     <string name="settings_typing_glide_summary">अक्षरमाथि औंला सार्दै शब्द लेख्नुहोस्</string>

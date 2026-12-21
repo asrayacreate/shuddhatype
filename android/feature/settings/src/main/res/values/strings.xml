@@ -49,6 +49,8 @@
     <string name="settings_typing_shortcuts_summary">Type the short name and press space, and the full text is written. Works with word suggestions off too.</string>
     <string name="settings_typing_amount">Amount in words</string>
     <string name="settings_typing_amount_summary">Typing a figure of 2 to 9 digits offers it written out: एक लाख तेइस हजार…, १,२३,४५६ and in English.</string>
+    <string name="settings_typing_respect">Level of respect (तँ, तिमी, तपाईं)</string>
+    <string name="settings_typing_respect_summary">After a Nepali verb, offers the same verb at the other levels: गर्यौ → गर्नुभयो. Nothing changes until you tap one.</string>
     <string name="settings_typing_section_gestures">Finger movements</string>
     <string name="settings_typing_glide">Glide typing</string>
     <string name="settings_typing_glide_summary">Slide your finger across the letters to write a word</string>
