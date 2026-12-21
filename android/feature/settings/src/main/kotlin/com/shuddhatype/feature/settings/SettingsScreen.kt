@@ -51,6 +51,7 @@ import com.shuddhatype.core.common.InputLanguage
 import com.shuddhatype.core.common.KeyboardSettings
 import com.shuddhatype.core.common.ThemeMode
 import com.shuddhatype.core.nepali.LetterTemplates
+import com.shuddhatype.core.nepali.ThirdPartyNotices
 import kotlinx.coroutines.launch
 
 /** The pages of the settings screen. HOME lists the others. */
@@ -605,6 +606,7 @@ private fun AboutPage(padding: PaddingValues) {
     val context = LocalContext.current
     val name = remember(context) { AboutInfo.appName(context) }
     val version = remember(context) { AboutInfo.versionName(context) }
+    var licenceOpen by rememberSaveable { mutableStateOf(false) }
     Page(padding) {
         Text(
             text = name,
@@ -643,6 +645,39 @@ private fun AboutPage(padding: PaddingValues) {
         Spacer(Modifier.height(8.dp))
         Note(stringResource(R.string.settings_privacy_never))
         Note(stringResource(R.string.settings_privacy_voice))
+
+        // The licence of the project the Preeti table comes from asks for its notice to be kept
+        // with every copy, and the app is a copy.
+        SectionTitle(stringResource(R.string.settings_about_section_credits))
+        Note(
+            stringResource(
+                R.string.settings_about_preeti_credit,
+                ThirdPartyNotices.PREETI_SOURCE,
+                ThirdPartyNotices.PREETI_SOURCE_AUTHORS,
+            ),
+        )
+        TextButton(onClick = { licenceOpen = true }, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(stringResource(R.string.settings_about_licence_show))
+        }
+    }
+
+    if (licenceOpen) {
+        AlertDialog(
+            onDismissRequest = { licenceOpen = false },
+            title = { Text(ThirdPartyNotices.PREETI_SOURCE) },
+            text = {
+                SelectionContainer {
+                    Text(
+                        text = ThirdPartyNotices.PREETI_SOURCE_LICENCE,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.verticalScroll(rememberScrollState()),
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { licenceOpen = false }) { Text(stringResource(R.string.settings_template_close)) }
+            },
+        )
     }
 }
 

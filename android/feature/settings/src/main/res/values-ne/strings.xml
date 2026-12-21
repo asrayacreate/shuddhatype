@@ -189,6 +189,9 @@
     <string name="settings_about_developer">विकासकर्ता</string>
     <string name="settings_about_address">हेटौंडा-२, मकवानपुर, नेपाल</string>
     <string name="settings_about_section_privacy">गोपनीयता</string>
+    <string name="settings_about_section_credits">आभार</string>
+    <string name="settings_about_preeti_credit">Preeti बदल्ने तालिका %2$s ले बनाएको %1$s परियोजनामा आधारित छ, र MIT लाइसेन्स अनुसार प्रयोग गरिएको छ।</string>
+    <string name="settings_about_licence_show">लाइसेन्स हेर्नुहोस्</string>
 
     <!-- Preeti converter -->
     <string name="settings_converter_intro">Preeti फन्टमा लेखिएका पुराना कागजात, पत्र र सूचनालाई युनिकोडमा बदल्नुहोस्, वा युनिकोड लेखलाई Preeti मा। लेख टाँस्नुहोस्, “बदल्नुहोस्” थिच्नुहोस्, अनि नतिजा कपी गर्नुहोस्।</string>

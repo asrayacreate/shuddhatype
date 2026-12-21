@@ -103,6 +103,17 @@ class SettingsResourcesTest {
     }
 
     @Test
+    fun `the About page credits the project the Preeti table comes from`() {
+        // Its licence asks for the notice to be kept with every copy, and the app is a copy.
+        for (credit in listOf(english, nepali).map { it.getValue("settings_about_preeti_credit") }) {
+            assertThat(credit).contains("%1\$s")
+            assertThat(credit).contains("%2\$s")
+            assertThat(credit).contains("MIT")
+        }
+        assertThat(nepali.getValue("settings_about_section_credits")).isEqualTo("आभार")
+    }
+
+    @Test
     fun `the privacy promise says in plain words that nothing typed leaves the phone`() {
         val promise = nepali.getValue("settings_home_offline")
         assertThat(promise).contains("टाइप गरेको कुरा फोनबाहिर जाँदैन")

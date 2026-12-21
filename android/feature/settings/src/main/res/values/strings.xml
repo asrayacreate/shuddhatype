@@ -189,6 +189,9 @@
     <string name="settings_about_developer">Developer</string>
     <string name="settings_about_address">Hetauda-2, Makwanpur, Nepal</string>
     <string name="settings_about_section_privacy">Privacy</string>
+    <string name="settings_about_section_credits">Credits</string>
+    <string name="settings_about_preeti_credit">The table that converts Preeti is based on the project %1$s by %2$s, used under the MIT licence.</string>
+    <string name="settings_about_licence_show">Show the licence</string>
 
     <!-- Preeti converter -->
     <string name="settings_converter_intro">Turn old documents, letters and notices written in the Preeti font into Unicode, or Unicode text into Preeti. Paste the text, tap Convert, then copy the result.</string>
